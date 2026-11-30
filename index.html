@@ -9,9 +9,9 @@
 <noscript><link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;500;700&display=swap" rel="stylesheet"></noscript>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable.css" integrity="sha384-ibFbybJ6PggxRvIHmU1Ev0cJP1iQRYYeVs/vOrlRzPEyHM79xSfKH2pMLOlIbzJA" crossorigin="anonymous" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable.css" integrity="sha384-ibFbybJ6PggxRvIHmU1Ev0cJP1iQRYYeVs/vOrlRzPEyHM79xSfKH2pMLOlIbzJA" crossorigin="anonymous"></noscript>
-<!-- 장식 폰트(16종): 초기 렌더를 막지 않도록 비동기 로드. 설정에서 선택 시 즉시 사용 가능 -->
-<link href="https://fonts.googleapis.com/css2?family=Jua&family=Nanum+Pen+Script&family=Gowun+Dodum&family=Song+Myung&family=Gowun+Batang&family=Do+Hyeon&family=Black+Han+Sans&family=Gaegu&family=Gamja+Flower&family=Hi+Melody&family=Stylish&family=Diphylleia&family=Gugi&family=Playfair+Display:wght@400;600&family=Bebas+Neue&family=Abril+Fatface&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<noscript><link href="https://fonts.googleapis.com/css2?family=Jua&family=Nanum+Pen+Script&family=Gowun+Dodum&family=Song+Myung&family=Gowun+Batang&family=Do+Hyeon&family=Black+Han+Sans&family=Gaegu&family=Gamja+Flower&family=Hi+Melody&family=Stylish&family=Diphylleia&family=Gugi&family=Playfair+Display:wght@400;600&family=Bebas+Neue&family=Abril+Fatface&display=swap" rel="stylesheet"></noscript>
+<!-- 장식 폰트(18종): 초기 렌더를 막지 않도록 비동기 로드. 설정에서 선택 시 즉시 사용 가능 -->
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Nanum+Pen+Script&family=Gowun+Dodum&family=Song+Myung&family=Gowun+Batang&family=Do+Hyeon&family=Black+Han+Sans&family=Gaegu&family=Gamja+Flower&family=Hi+Melody&family=Stylish&family=Diphylleia&family=Gugi&family=Bagel+Fat+One&family=Hahmlet:wght@400;500;600;700&family=Playfair+Display:wght@400;600&family=Bebas+Neue&family=Abril+Fatface&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Jua&family=Nanum+Pen+Script&family=Gowun+Dodum&family=Song+Myung&family=Gowun+Batang&family=Do+Hyeon&family=Black+Han+Sans&family=Gaegu&family=Gamja+Flower&family=Hi+Melody&family=Stylish&family=Diphylleia&family=Gugi&family=Bagel+Fat+One&family=Hahmlet:wght@400;500;600;700&family=Playfair+Display:wght@400;600&family=Bebas+Neue&family=Abril+Fatface&display=swap" rel="stylesheet"></noscript>
 <meta name="color-scheme" content="only light" id="metaColorScheme">
 <meta name="supported-color-schemes" content="light">
 <meta name="theme-color" content="#f3e6cf">
@@ -175,6 +175,8 @@ body.ff-himelody{--ff-sans:"Hi Melody","Apple SD Gothic Neo","Noto Sans KR",curs
 body.ff-stylish{--ff-sans:"Stylish","Apple SD Gothic Neo","Noto Sans KR",sans-serif;--ff-serif:"Stylish","Noto Sans KR",sans-serif;--ff-num:"Stylish",sans-serif}
 body.ff-diphylleia{--ff-sans:"Diphylleia","Noto Serif KR",serif;--ff-serif:"Diphylleia","Noto Serif KR",serif;--ff-num:"Diphylleia",serif}
 body.ff-gugi{--ff-sans:"Gugi","Apple SD Gothic Neo","Noto Sans KR",cursive;--ff-serif:"Gugi","Noto Sans KR",cursive;--ff-num:"Gugi",cursive}
+body.ff-bagel{--ff-sans:"Bagel Fat One","Apple SD Gothic Neo","Noto Sans KR",sans-serif;--ff-serif:"Bagel Fat One","Noto Sans KR",sans-serif;--ff-num:"Bagel Fat One",sans-serif}
+body.ff-hahmlet{--ff-sans:"Hahmlet","Noto Serif KR",serif;--ff-serif:"Hahmlet","Noto Serif KR",serif;--ff-num:"Hahmlet",serif}
 /* ── 영문 (한글은 Noto fallback, 숫자·영문이 메인) ── */
 body.ff-playfair{--ff-sans:"Playfair Display","Noto Serif KR",serif;--ff-serif:"Playfair Display","Noto Serif KR",serif;--ff-num:"Playfair Display",serif}
 body.ff-bebas{--ff-sans:"Bebas Neue","Noto Sans KR",sans-serif;--ff-serif:"Bebas Neue","Noto Sans KR",sans-serif;--ff-num:"Bebas Neue",sans-serif}
@@ -11208,6 +11210,8 @@ const TEXT_THEMES=[
   {key:'stylish',     name:'스타일리시',   cat:'ko'},
   {key:'diphylleia',  name:'디필레이아',   cat:'ko'},
   {key:'gugi',        name:'구기',       cat:'ko'},
+  {key:'bagel',       name:'베이글',      cat:'ko'},   // 2026-11-30 새 글꼴(Bagel Fat One)
+  {key:'hahmlet',     name:'함렛',       cat:'ko'},   // 2026-11-30 새 글꼴(Hahmlet)
   {key:'playfair',    name:'Playfair',   cat:'en'},
   {key:'bebas',       name:'Bebas Neue', cat:'en'},
   {key:'abril',       name:'Abril',      cat:'en'},
@@ -25764,6 +25768,8 @@ const TEXT_THEME_FONT={
   'stylish':'"Stylish",sans-serif',
   'diphylleia':'"Diphylleia",serif',
   'gugi':'"Gugi",cursive',
+  'bagel':'"Bagel Fat One",sans-serif',
+  'hahmlet':'"Hahmlet",serif',
   'playfair':'"Playfair Display",serif',
   'bebas':'"Bebas Neue",sans-serif',
   'abril':'"Abril Fatface",serif',

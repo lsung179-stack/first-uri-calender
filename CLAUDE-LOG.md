@@ -1182,3 +1182,10 @@
 ## 2026-11-29 2.0.7 빌드 (uri-calendar-app `d217dac`)
 - 사용자 "빌드할게". pubspec `2.0.7+1`, codemagic 두 워크플로 `APP_VERSION` 2.0.7. analyze 0·전체 시험 1631개 통과. 2.0.6 이후: D-day 위젯 모든 방·3개 제한·중복 제거·빈 방 대신 다른 방, 이모지 0.95배·펜 글씨 보정.
 - ⚠️ iOS 위젯 `@Parameter(size: 3)` 은 이 환경에서 컴파일 확인 못 함 — Codemagic iOS 빌드가 실패하면 그 줄의 `size: 3` 을 빼고 다시 빌드(화면에서만 3개로 자르는 코드는 그대로 남아 있음).
+
+## 2026-11-30 스토어 새 글꼴 2종 — 베이글·함렛 (PWA + 2.0 + DB)
+- 사용자 "스토어에 글꼴을 새로 두가지 정도 출시해줘". 기존 16종(한글 13·영문 3)과 겹치지 않게 후보 12개(Poor Story·Dongle·Orbit·Sunflower·Single Day·Yeon Sung·Hahmlet·Bagel Fat One·Cute Font·Gasoek One·East Sea Dokdo·Nanum Myeongjo)를 일정 바 크기(9~11px)로 그려 비교 → **베이글(Bagel Fat One, key `bagel`)** = 통통 귀여운 굵은 글꼴(작은 글씨에서도 또렷), **함렛(Hahmlet, key `hahmlet`)** = 요즘 느낌의 단정한 명조.
+- PWA index.html: Google Fonts 링크 두 줄(Bagel+Fat+One, Hahmlet:wght@400;500;600;700), `body.ff-bagel`·`body.ff-hahmlet` 변수, `TEXT_THEMES`(구기 다음, cat ko), `TEXT_THEME_FONT`. CSP 는 이미 fonts.googleapis/gstatic 허용이라 그대로.
+- 2.0(uri-calendar-app `bd38e88`·`a4c4eaf`): `assets/catalog/catalog.json` TEXT_THEMES·TEXT_THEME_FONT(실제 index.html 을 띄워 다시 뽑은 것과 똑같음 확인 — 뽑기 도구는 playwright·lunar 라이브러리 경로를 맞춰야 돈다: `/tmp/pwnm`), `typo.dart` Google Fonts 이름, `ui_prefs.dart` 키·이름, 시험 글꼴 개수 19·'18가지'. 앱에는 **다음 빌드(2.0.8)부터**.
+- DB: `shop_items` font/bagel·hahmlet 10코인 active(라이브, 기록 `supabase/migrations/20261130_shop_items_new_fonts.sql`). 구독자는 바로, 무료는 코인 구매.
+- 확인: 2.0 visual_stress_test 글꼴 장면(fs_normal_bagel/hahmlet — 글꼴 파일은 google_fonts 의 fonts.gstatic 주소로 /tmp/gf 에 받음), PWA 스토어 글꼴 탭 헤드리스 그림(베이글·함렛 카드가 제 글꼴로).
