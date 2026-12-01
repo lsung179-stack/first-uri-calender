@@ -7277,7 +7277,7 @@ function _setupNativePushListeners(){
     PN.addListener('pushNotificationActionPerformed',(a)=>{
       try{
         const url=a&&a.notification&&a.notification.data&&a.notification.data.url;
-        if(url&&typeof url==='string'&&url.charAt(0)==='/'){ location.assign(url); }
+        if(url&&typeof url==='string'&&url.charAt(0)==='/'&&url.charAt(1)!=='/'&&url.charAt(1)!=='\\'&&new URL(url,location.origin).origin===location.origin){ location.assign(url); }
       }catch(_){}
     });
     // 앱이 켜져 있을 때(포그라운드) 도착한 알림 — 트레이에 자동 표시하지 않는 플랫폼이 있어
@@ -14209,7 +14209,7 @@ function _authorChipHtml(uid){
   const name=(m.name||'').trim();
   const initial=escapeHtml(name.slice(0,1)||'·');
   const avInner=m.avatar_url?avImg(m.avatar_url,initial):initial;
-  return '<span class="dp-member-chip dp-author-chip" title="'+escapeHtml(name)+'님이 등록"><span class="dp-member-chip-av" style="background:'+escapeHtml(m.color||'#8b3a2a')+'">'+avInner+'</span><span class="dp-member-chip-name">'+escapeHtml(name)+'</span></span>';
+  return '<span class="dp-member-chip dp-author-chip" title="'+escapeHtml(name)+'님이 등록"><span class="dp-member-chip-av" style="background:'+_safeColor(m.color)+'">'+avInner+'</span><span class="dp-member-chip-name">'+escapeHtml(name)+'</span></span>';
 }
 /* 시트 항목이 '기간(가로로 이어지는) 항목'인지 — 기간끼리 / 하루짜리끼리 각각 순서를 바꾼다. */
 function _sheetIsRangeItem(x){
@@ -14349,7 +14349,7 @@ function renderDateSheetList(){
         const name=(m.name||'').trim();
         const initial=escapeHtml(name.slice(0,1)||'·');
         const avInner=m.avatar_url?avImg(m.avatar_url,initial):initial;
-        return `<span class="dp-member-chip"><span class="dp-member-chip-av" style="background:${escapeHtml(m.color||'#8b3a2a')}">${avInner}</span><span class="dp-member-chip-name">${escapeHtml(name)}</span></span>`;
+        return `<span class="dp-member-chip"><span class="dp-member-chip-av" style="background:${_safeColor(m.color)}">${avInner}</span><span class="dp-member-chip-name">${escapeHtml(name)}</span></span>`;
       }).join('');
       const moreChip=remaining>0?`<span class="dp-member-chip dp-member-chip-more">+${remaining}명</span>`:'';
       memberChipsHtml=`<div class="dp-members-chips">${authorChip}${chipParts}${moreChip}</div>`;
@@ -14372,7 +14372,7 @@ function renderDateSheetList(){
         const isMineR=r.user_id===_currentUser?.id;
         const clickHandler=isMineR?`onclick="event.stopPropagation();openEmojiPick('${ev.id}','${_selectedDate}')"`:'';
         const avInnerR=m&&m.avatar_url?avImg(m.avatar_url,(m?.name||'·').slice(0,1)):escapeHtml((m?.name||'·').slice(0,1));
-        const avBgR=escapeHtml(m?.color||'#8b3a2a');
+        const avBgR=_safeColor(m?.color);
         const emojiContent=(r.emoji&&r.emoji.includes(':'))?svgEmoji(r.emoji):escapeHtml(r.emoji||'');
         reactionHtml+=`<span class="dp-reaction-chip${isMineR?' mine':''}" ${clickHandler} title="${escapeHtml(m?.name||'')}"><span class="dp-reaction-chip-av" style="background:${avBgR}">${avInnerR}</span><span class="dp-reaction-chip-emoji">${emojiContent}</span></span>`;
       });
@@ -29903,7 +29903,7 @@ function _todoMemberChip(m){
   const name=(m.name||'').trim();
   const initial=escapeHtml(name.slice(0,1)||'·');
   const avInner=m.avatar_url?avImg(m.avatar_url,initial):initial;
-  return '<span class="dp-member-chip"><span class="dp-member-chip-av" style="background:'+escapeHtml(m.color||'#8b3a2a')+'">'+avInner+'</span><span class="dp-member-chip-name">'+escapeHtml(name)+'</span></span>';
+  return '<span class="dp-member-chip"><span class="dp-member-chip-av" style="background:'+_safeColor(m.color)+'">'+avInner+'</span><span class="dp-member-chip-name">'+escapeHtml(name)+'</span></span>';
 }
 /* 할일 카드용 멤버 칩들 — 함께면 전원, 혼자면 작성자 */
 function todoMemberChipsHtml(t){

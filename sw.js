@@ -1,5 +1,5 @@
 /* 우리 캘린더 V2 — Service Worker (v10: HTML은 항상 최신 네트워크 우선(HTTP 캐시 우회) — 스토어/테마 등 코드 변경 즉시 반영) */
-const CACHE_NAME = 'uri-cal-v2-v10';
+const CACHE_NAME = 'uri-cal-v2-v11';
 const PRECACHE_URLS = [
   '/',
   '/index.html',
@@ -55,7 +55,10 @@ self.addEventListener('fetch', (e) => {
         .then((res) => {
           if (res && res.ok) {
             const clone = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put('/index.html', clone)).catch(() => {});
+            // 받은 그 페이지 이름으로만 저장(다른 페이지가 앱 첫 화면 자리를 덮지 않게 — 2026-12-01 보안 점검)
+            const p = new URL(req.url).pathname;
+            const key = (p === '/' || p === '/index.html') ? '/index.html' : p;
+            caches.open(CACHE_NAME).then((cache) => cache.put(key, clone)).catch(() => {});
           }
           return res;
         })
@@ -94,7 +97,7 @@ self.addEventListener('push', (e) => {
     // tag: 송신측이 지정하면 그대로(다이제스트 등 묶기), 없으면 일정마다 unique
     // → 같은 tag로 덮여서 heads-up 안 뜨는 문제 방지
     tag: data.tag || ('wuri-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8)),
-    data: { url: data.url || '/' },
+    data: { url: _safePushUrl(data.url) },
     vibrate: [200, 100, 200],
     renotify: !!data.tag,                         // 송신측이 tag 지정한 경우만 renotify
     silent: false,
@@ -106,10 +109,16 @@ self.addEventListener('push', (e) => {
   e.waitUntil(self.registration.showNotification(title, opts));
 });
 
+/* 알림 주소는 이 앱 안의 경로만('/…', '//' 와 '/\' 금지) — 다른 사이트로 보내는 알림 막기(2026-12-01 보안 점검) */
+function _safePushUrl(u) {
+  if (typeof u !== 'string' || u.charAt(0) !== '/' || u.charAt(1) === '/' || u.charAt(1) === '\\') return '/';
+  try { return new URL(u, self.location.origin).origin === self.location.origin ? u : '/'; } catch (_) { return '/'; }
+}
+
 /* 알림 클릭 시 앱 열기/포커스 + URL 전달 */
 self.addEventListener('notificationclick', (e) => {
   e.notification.close();
-  const targetUrl = (e.notification.data && e.notification.data.url) || '/';
+  const targetUrl = _safePushUrl(e.notification.data && e.notification.data.url);
   const fullUrl = new URL(targetUrl, self.location.origin).href;
   
   e.waitUntil(

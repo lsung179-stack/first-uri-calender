@@ -1189,3 +1189,15 @@
 - 2.0(uri-calendar-app `bd38e88`·`a4c4eaf`): `assets/catalog/catalog.json` TEXT_THEMES·TEXT_THEME_FONT(실제 index.html 을 띄워 다시 뽑은 것과 똑같음 확인 — 뽑기 도구는 playwright·lunar 라이브러리 경로를 맞춰야 돈다: `/tmp/pwnm`), `typo.dart` Google Fonts 이름, `ui_prefs.dart` 키·이름, 시험 글꼴 개수 19·'18가지'. 앱에는 **다음 빌드(2.0.8)부터**.
 - DB: `shop_items` font/bagel·hahmlet 10코인 active(라이브, 기록 `supabase/migrations/20261130_shop_items_new_fonts.sql`). 구독자는 바로, 무료는 코인 구매.
 - 확인: 2.0 visual_stress_test 글꼴 장면(fs_normal_bagel/hahmlet — 글꼴 파일은 google_fonts 의 fonts.gstatic 주소로 /tmp/gf 에 받음), PWA 스토어 글꼴 탭 헤드리스 그림(베이글·함렛 카드가 제 글꼴로).
+
+
+## 2026-12-01 보안 점검(전체) — 알림 주소·색·오프라인 캐시·위젯 설정·로그인 오류 문구 (+ 서버 3건 대기)
+사용자 "앱 보안점검을 한번 싹 하고 스토어에 글꼴을 새로 두가지 정도 출시해줘" 의 보안 쪽.
+- **점검해서 괜찮았던 것**: RLS(구독·코인·소유 표는 서버만 씀, 알림 insert 는 보낸 사람=본인·같은 방, 방 수정·삭제는 방장만, 방 입장은 코드 조회 허가 필요), 관리자 함수 전부 `is distinct from`/`!=` 확인 + anon 실행 불가, 코인 적립 함수(credit_coin_purchase·refund·credit_ad_reward) 로그인 사용자 실행 불가, send-push 받는 사람은 같은 방 멤버만, 두 저장소에 비밀값 커밋 없음.
+- **고친 것(라이브/커밋)**:
+  - `send-push` v13(소스를 이 저장소 `supabase/functions/send-push/index.ts` 에 처음 넣음) — 알림을 누르면 열 주소(url)를 아무 값이나 받던 것 → '/' 로 시작하는 앱 안 경로만(`//다른사이트`·`/\`·제어 문자 → '/'), 제목·본문·tag 길이 제한, 받는 사람 200명 상한, 500 오류에 내부 메시지 안 보냄. 지금 앱(PWA·2.0)이 보내는 주소는 모두 `/?room=…&date=…` 라 영향 없음.
+  - PWA `sw.js`(캐시 v11): 알림 주소 `_safePushUrl` 로 같은 사이트 경로만, 페이지 캐시를 받은 그 경로 이름으로 저장(예전엔 terms·admin 등 모든 페이지를 '/index.html' 자리에 덮어써 오프라인 때 엉뚱한 페이지가 뜰 수 있었음).
+  - PWA index.html: 네이티브 알림 탭 주소에 `//`·`/\` 거르기 + 같은 출처 확인, 멤버 색 4곳 `escapeHtml(m.color)` → `_safeColor(m.color)`(style 안 CSS 끼워넣기 방지).
+  - 2.0(uri-calendar-app `abb7d1c`, 다음 빌드부터): `DdayConfigActivity` 가 이 앱 위젯 번호일 때만 열림(`getAppWidgetInfo` 패키지 확인), 로그인 돌아오기 주소의 `error_description` 을 그대로 토스트하지 않고 `authErrorMessage` 정해진 문구로(누구나 만든 링크로 앱 안에 가짜 안내를 띄우지 못하게). 2.0 알림 탭은 원래 room·date 만 꺼내 써서 안전.
+- **대기(서버 승인 질문에 답이 없어 아직 적용 안 됨)** — 마이그레이션 `security_hardening_20261201`: ① `lookup_room_by_code` 에 틀린 코드 횟수 제한(로그인 계정 15분 20번 / 비로그인 접속 주소 200번, 표 `app_private.room_code_misses`) — 6자리 초대 코드를 마구 넣어 남의 방을 찾는 것 막기, ② 트리거 `anniversaries_event_same_room`(D-day 연결 일정은 같은 방 일정만 — 지금 어긋난 행 0개 확인), ③ 트리거 `todos_done_by_self`(할 일 '완료한 사람'은 완료 처리한 본인으로). 적용하면 이 항목과 CLAUDE.md 를 갱신할 것.
+- **사용자 결정이 필요한 권고(손대지 않음)**: 친구 초대 보상 횟수 무제한(예전 결정 — 가짜 계정으로 코인 모으기 가능), 테스트(샌드박스) 결제도 실제 코인·프리미엄 지급, `profiles.email` 을 앱이 직접 바꿀 수 있음, `audit_log` insert 를 앱이 아무 내용으로 넣을 수 있음(통계 왜곡 정도), anon 실행 가능한 보조 함수·`pg_net` public 스키마(Supabase 권고 경고). 2.0 안드로이드 백업은 켜 둠(새 휴대폰에서 로그인 유지 — 구글 계정으로 보호됨).
