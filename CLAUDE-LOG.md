@@ -1202,3 +1202,12 @@
 - **대기(서버 승인 질문에 답이 없어 아직 적용 안 됨)** — 마이그레이션 `security_hardening_20261201`: ① `lookup_room_by_code` 에 틀린 코드 횟수 제한(로그인 계정 15분 20번 / 비로그인 접속 주소 200번, 표 `app_private.room_code_misses`) — 6자리 초대 코드를 마구 넣어 남의 방을 찾는 것 막기, ② 트리거 `anniversaries_event_same_room`(D-day 연결 일정은 같은 방 일정만 — 지금 어긋난 행 0개 확인), ③ 트리거 `todos_done_by_self`(할 일 '완료한 사람'은 완료 처리한 본인으로). 적용하면 이 항목과 CLAUDE.md 를 갱신할 것.
 - **사용자 결정이 필요한 권고(손대지 않음)**: 친구 초대 보상 횟수 무제한(예전 결정 — 가짜 계정으로 코인 모으기 가능), 테스트(샌드박스) 결제도 실제 코인·프리미엄 지급, `profiles.email` 을 앱이 직접 바꿀 수 있음, `audit_log` insert 를 앱이 아무 내용으로 넣을 수 있음(통계 왜곡 정도), anon 실행 가능한 보조 함수·`pg_net` public 스키마(Supabase 권고 경고). 2.0 안드로이드 백업은 켜 둠(새 휴대폰에서 로그인 유지 — 구글 계정으로 보호됨).
 - **배포**: 웹 반영 확인(Vercel e0ce3bf READY) 뒤 `deploy_version` = `2026-12-01 11:31:13`(KST) — 새 글꼴 베이글·함렛도 이때 PWA 사용자에게 열림.
+
+
+## 2026-12-01 해킹·AI 위험 대비 — 보안 감시(sec-watch)·주간 점검·SECURITY.md (+ 초대 코드 횟수 제한 마이그레이션 대기)
+사용자 "초대 코드 마구 넣어보기 막고 해킹에 대한 위험의 점검과 대비도 해줘 / ai에 대한 위험 그리고 대책을 마련해 주기적으로 … 생기면 바로바로 알려줘".
+- **점검**: Supabase 보안 권고(새 항목 없음 — 남겨 둔 이유는 SECURITY.md 7절), Edge Function 11개 전부 호출자 확인(서버 전용은 service_role, admin-broadcast 는 관리자 id, send-push 는 로그인+같은 방) 또는 회수됨(410: asset-pipe·asset-resize·apns-probe), 최근 24시간 로그(403 43건 = 만료 로그인 `/auth/v1/user`, 공격 흔적 없음), 30일 평소 최댓값(가입 2/시간, 한 사람 일정 150/시간, 알림 52/시간, 초대 보상 1/일, 방 입장 1/시간).
+- **보안 감시 `sec-watch`(Edge Function v1, 라이브)**: 위 값의 몇 배를 기준으로 7가지 신호를 찾아 관리자에게 푸시+앱 알림+`audit_log`(`sec_watch_alert`). 시험 호출(test:true) 200 — 7가지 검사 오류 없음, iPhone 으로 시험 알림 1건 발송 확인. push-cron 에 넣으려다(42KB 다시 배포 위험) 따로 작은 함수로 뺐다.
+- **마이그레이션 `20261201_security_hardening.sql`(승인 대기 — 서버 승인 창에 두 번 답이 없어 미적용)**: ① `lookup_room_by_code` 틀린 코드 횟수 제한(`app_private.room_code_misses`, 계정 15분 20번·비로그인 접속 주소 200번) + 정리 cron ② D-day 연결 일정은 같은 방만(트리거) ③ 할 일 `done_by` 는 본인으로(트리거) ④ `sec_code_miss_stats()`(service_role 전용) ⑤ pg_cron `sec-watch` 매시 7분. **적용 전엔 sec-watch 가 자동으로 돌지 않는다**(손으로 부를 때만).
+- **주간 점검 예약 작업** '주간 보안·AI 위험 점검'(`trig_01QWbJJfCbM7gYkq8JrAYCc5`, 매주 월 10:23 KST, 새 세션, 푸시 알림) — 보안 권고·서버 함수·로그·라이브러리 취약점·AI 관련 새 위협을 찾아 보고만. ⚠️ 이 세션에서 만들 때 Supabase 연결을 넘길 수 없어 **예약 작업엔 Supabase 도구가 없다** → 서버 항목은 '확인 못 함'으로 나옴. claude.ai 의 예약 작업(루틴) 화면에서 Supabase 연결을 더해야 전부 본다.
+- **`docs/SECURITY.md` 새로**: 지켜지는 것, 해킹 시나리오별 위험·대비, AI 위험(자동화 공격·AI 피싱·AI 개발 도구 사용 위험·외부 AI 로 정보 유출·복제 앱), 사고 대응 순서(차단 → 키 교체 주의점 → 72시간 내 통지·신고), 사람이 할 2단계 인증 점검표, 감시 기준표.
