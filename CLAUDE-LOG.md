@@ -1211,3 +1211,7 @@
 - **마이그레이션 `20261201_security_hardening.sql`(승인 대기 — 서버 승인 창에 두 번 답이 없어 미적용)**: ① `lookup_room_by_code` 틀린 코드 횟수 제한(`app_private.room_code_misses`, 계정 15분 20번·비로그인 접속 주소 200번) + 정리 cron ② D-day 연결 일정은 같은 방만(트리거) ③ 할 일 `done_by` 는 본인으로(트리거) ④ `sec_code_miss_stats()`(service_role 전용) ⑤ pg_cron `sec-watch` 매시 7분. **적용 전엔 sec-watch 가 자동으로 돌지 않는다**(손으로 부를 때만).
 - **주간 점검 예약 작업** '주간 보안·AI 위험 점검'(`trig_01QWbJJfCbM7gYkq8JrAYCc5`, 매주 월 10:23 KST, 새 세션, 푸시 알림) — 보안 권고·서버 함수·로그·라이브러리 취약점·AI 관련 새 위협을 찾아 보고만. ⚠️ 이 세션에서 만들 때 Supabase 연결을 넘길 수 없어 **예약 작업엔 Supabase 도구가 없다** → 서버 항목은 '확인 못 함'으로 나옴. claude.ai 의 예약 작업(루틴) 화면에서 Supabase 연결을 더해야 전부 본다.
 - **`docs/SECURITY.md` 새로**: 지켜지는 것, 해킹 시나리오별 위험·대비, AI 위험(자동화 공격·AI 피싱·AI 개발 도구 사용 위험·외부 AI 로 정보 유출·복제 앱), 사고 대응 순서(차단 → 키 교체 주의점 → 72시간 내 통지·신고), 사람이 할 2단계 인증 점검표, 감시 기준표.
+
+
+## 2026-12-03 2.0.8 빌드
+사용자 "이제 다시 빌드할게". uri-calendar-app `808bd86` — pubspec `2.0.8+1`, codemagic 두 워크플로 `APP_VERSION` 2.0.8. 2.0.7 이후 앱에 들어간 것: 새 글꼴 베이글·함렛(`bd38e88`), D-day 위젯 설정 화면은 이 앱 위젯 번호만·로그인 오류는 정해진 문구(`abb7d1c`). 전체 시험 1632개 통과(`auth_deeplink_test` 로그인 오류 토스트 기대값을 '로그인을 취소했어요'로 바꿈). flutter analyze 남은 4개는 tool/ 안 정보 수준(예전부터). 다음 빌드는 2.0.9.
