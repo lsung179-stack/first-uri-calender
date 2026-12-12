@@ -1216,3 +1216,13 @@
 ## 2026-12-03 2.0.8 빌드
 사용자 "이제 다시 빌드할게". uri-calendar-app `808bd86` — pubspec `2.0.8+1`, codemagic 두 워크플로 `APP_VERSION` 2.0.8. 2.0.7 이후 앱에 들어간 것: 새 글꼴 베이글·함렛(`bd38e88`), D-day 위젯 설정 화면은 이 앱 위젯 번호만·로그인 오류는 정해진 문구(`abb7d1c`). 전체 시험 1632개 통과(`auth_deeplink_test` 로그인 오류 토스트 기대값을 '로그인을 취소했어요'로 바꿈). flutter analyze 남은 4개는 tool/ 안 정보 수준(예전부터). 다음 빌드는 2.0.9.
 - **같은 날 변경**: 사용자 "2.0.7로 해줘" → 버전을 2.0.7 로 되돌려 **2.0.7 로 다시 빌드**(uri-calendar-app `122a0c8`, pubspec `2.0.7+1`, codemagic `APP_VERSION` 2.0.7). 시험 기대값 수정은 그대로. 다음 빌드는 2.0.8.
+
+
+## 2026-12-12 2.0 일정 복사 창: '선택한 방에 똑같이 적용' + 다른 방 전체 선택
+사용자 "복사하기 버튼에 일정 내용을 다른방이랑 동일하게 적용하기 버튼을 만들어줘 원하는 방 누르고 동일하게 적용하기 누르면 해당방이랑 완전 똑같이 적용되도록 / 원하믄 방을 선택할수도 있고 모든방을 다 적용시킬수도 있게".
+- uri-calendar-app `7a44fce`(다음 빌드부터). 복사 창(`pick_sheets.dart` `showCopyRoomPick`)에 '다른 방 전체 선택' 줄, 버튼 '복사하기'(예전 '확인') + '선택한 방에 똑같이 적용'. '이미 있어요' 방도 고를 수 있게(복사에선 예전처럼 빠짐 — 똑같이 적용엔 필요).
+- `copy.dart` `applySame`/`counterparts`: 같은 일정 찾기 = 같은 multi_group_id → 없으면 같은 날짜·제목·시간 줄과 그 range_group_id·shared_id 묶음. 새 줄 insert → 옛 줄 delete(넣기 실패 시 그대로). 혼자/함께 일정 모두(함께는 대상 방 멤버에 맞춰 함께·혼자). 반복 제외(repeat_except)까지 같게. D-day(anniversaries.event_id) 연결된 방은 건너뜀. 원본에 묶음 번호가 없으면 달아 준다.
+- 확인 창 '똑같이 적용할까요?'(`event_editor.dart` `copyEventToRoomsImpl`, vConfirm '적용').
+- 시험: 새 `test/events_apply_same_test.dart` 9개 + 위젯 시험(전체 선택 → 똑같이 적용 → 확인), 기존 복사 시험·parity 그대로 통과(함께 복사는 멤버 조회 → 겹침 확인 순서 유지). 전체 1642개 통과. 화면 그림으로 확인.
+- 새 작업 환경이라 Flutter 3.47.5 를 /opt/flutter-sdk 에 다시 설치함.
+- PWA(index.html)엔 넣지 않음.
