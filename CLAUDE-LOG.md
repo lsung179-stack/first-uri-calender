@@ -1247,3 +1247,7 @@ ChatGPT·Claude Code 가 비공개 저장소 kwon-network 로 비동기 협업(�
 
 ## 2026-12-14 보안 마이그레이션 라이브 적용
 `supabase/migrations/20261201_security_hardening.sql` 을 라이브 DB 에 적용(앱 재빌드 불필요, 기존 사용자 데이터 변경 없음). 초대 코드 조회 제한·`sec-watch` 매시 7분 예약·기록 정리 예약 동작 확인, `sec-watch` 수동 실행 정상.
+
+
+## 2026-12-15 Supabase SQL 도구 자동 허용
+사용자 "Sql도구 권한 허용 무조건 허용하니까 물어보지마". `.claude/settings.json` 에 Supabase SQL 실행·마이그레이션 적용·조회 도구 허용 규칙 추가(새 클라우드 세션도 이 파일을 읽음). 프로젝트 생성·Edge Function 배포·일시정지 같은 도구는 넣지 않음. 사용자 데이터 직접 수정 금지 규칙은 그대로.
