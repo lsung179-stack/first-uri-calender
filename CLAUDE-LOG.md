@@ -1243,3 +1243,7 @@
 
 ## 2026-12-14 공동 업무 본부(kwon-network) 연결 규칙
 ChatGPT·Claude Code 가 비공개 저장소 kwon-network 로 비동기 협업(읽기·쓰기 검증 XC-001 완료). CLAUDE.md 유지보수 규칙에 🏢 항목 — 업무 시작·종료 때 그 저장소 HANDOFF.md 확인·기록, 사업 판단은 이 공개 저장소에 쓰지 않음.
+
+
+## 2026-12-14 보안 마이그레이션 라이브 적용
+`supabase/migrations/20261201_security_hardening.sql` 을 라이브 DB 에 적용(앱 재빌드 불필요, 기존 사용자 데이터 변경 없음). 초대 코드 조회 제한·`sec-watch` 매시 7분 예약·기록 정리 예약 동작 확인, `sec-watch` 수동 실행 정상.
