@@ -20,6 +20,9 @@
 //   1시간 전 알림에 나오고, 반복 일정만 있는 방은 '오늘 일정 없어요' 안내까지 받았다(사용자 이탈 점검).
 //   eventsOn() = 오늘 날짜 줄 + 오늘 이전에 시작한 반복 줄 중 오늘 발생하는 것(recur.ts — 앱과 같은 규칙, 실데이터 224개·2년치 대조 일치).
 //   1시간 전 알림은 reminder_sent_at 이 '오늘(KST)'이면 보낸 것으로 본다(반복 줄은 한 줄로 날마다 보내야 해서).
+// v23(2026-12-16): 맞춤 알림 — events.reminders / todos.reminders(시작 몇 분 전, 최대 5개·7일). 일정은 reminders 가 null 일 때만
+//   예전 1시간 전 알림, 값이 있으면(빈 목록 = 알림 없음) 그 시간에만. 할 일은 정한 것만. pg_cron 1분마다로 바꾸고
+//   1시간 전 알림 창도 '60~50분 전, 그날 한 번'으로(늦게 돌아도 놓치지 않게). 보낸 기록 public.reminder_log(10일 뒤 지움).
 // v22(2026-10-29): mode 'trial-end' — 무료 체험이 12~36시간 뒤 끝나는 사람에게 한 번 알림(subscriptions.trial_reminded_at), pg_cron 매일 11:17 KST.
 
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts'
@@ -425,16 +428,22 @@ async function handleReminder(supa: any) {
   const today = kstDateStr()
   const nowKstMin = kstMinutesOfDay()
 
+  // 맞춤 알림(v23) — 정한 일정·할 일은 그 시간에만(실패해도 기본 알림은 보낸다)
+  let custom: any
+  try { custom = await remindCustom(supa, today, nowKstMin) } catch (e) { custom = { error: String((e as any)?.message ?? e) } }
+
   // 오늘 이미 보낸 것(reminder_sent_at 이 오늘 KST)은 뺀다 — 반복 줄은 한 줄이라 날마다 다시 보낼 수 있어야 한다
-  const events = (await eventsOn(supa, today, 'id, user_id, title, time, date, room_id, multi_group_id, reminder_sent_at', true))
-    .filter((e: any) => kstDateOf(e.reminder_sent_at) !== today)
+  // 맞춤 알림을 정한 일정(reminders 가 null 아님 — 빈 목록 = 알림 없음)은 1시간 전 기본 알림을 보내지 않는다
+  const events = (await eventsOn(supa, today, 'id, user_id, title, time, date, room_id, multi_group_id, reminder_sent_at, reminders', true))
+    .filter((e: any) => kstDateOf(e.reminder_sent_at) !== today && (e.reminders === null || e.reminders === undefined))
 
   if (!events || events.length === 0) {
-    return json({ mode: 'reminder', message: 'nothing to remind', sent: 0 })
+    return json({ mode: 'reminder', message: 'nothing to remind', sent: 0, custom })
   }
 
-  const windowStart = nowKstMin + 55
-  const windowEnd = nowKstMin + 65
+  // 1분마다 돈다 — 시작 60~50분 전 사이 처음 돈 때 한 번(그날 보냈으면 reminder_sent_at 으로 건너뜀)
+  const windowStart = nowKstMin + 50
+  const windowEnd = nowKstMin + 60
 
   const targets: any[] = []
   for (const ev of events) {
@@ -448,7 +457,7 @@ async function handleReminder(supa: any) {
   }
 
   if (targets.length === 0) {
-    return json({ mode: 'reminder', message: 'no events in window', sent: 0 })
+    return json({ mode: 'reminder', message: 'no events in window', sent: 0, custom })
   }
 
   const filtered = await filterByNotifEnabled(supa, targets)
@@ -497,7 +506,153 @@ async function handleReminder(supa: any) {
       .in('id', allProcessedIds)
   }
 
-  return json({ mode: 'reminder', processed: allProcessedIds.length, reminded, prefOff: off.size, sent: totalSent, fcmSent: totalFcm })
+  return json({ mode: 'reminder', processed: allProcessedIds.length, reminded, prefOff: off.size, sent: totalSent, fcmSent: totalFcm, custom })
+}
+
+// ───────── 맞춤 알림(v23) ─────────
+const REM_MAX_MIN = 10080          // 7일
+const REM_GRACE_MIN = 10           // 늦게 돌았을 때 이만큼 지난 것까지는 보낸다
+
+function addDaysKey(day: string, n: number): string {
+  const [y, m, d] = day.split('-').map(Number)
+  const dt = new Date(Date.UTC(y, m - 1, d + n))
+  return dt.toISOString().slice(0, 10)
+}
+function dayIndex(day: string): number {
+  const [y, m, d] = day.split('-').map(Number)
+  return Math.round(Date.UTC(y, m - 1, d) / 86400000)
+}
+function hmMin(t: any): number | null {
+  const mm = String(t ?? '').match(/^(\d{1,2}):(\d{2})/)
+  if (!mm) return null
+  const h = parseInt(mm[1], 10), mi = parseInt(mm[2], 10)
+  return h > 23 || mi > 59 ? null : h * 60 + mi
+}
+function remLabel(m: number): string {
+  if (m < 60) return `${m}분`
+  if (m % 1440 === 0) return `${m / 1440}일`
+  if (m % 60 === 0) return `${m / 60}시간`
+  return `${Math.floor(m / 60)}시간 ${m % 60}분`
+}
+const DOW_KO = ['일', '월', '화', '수', '목', '금', '토']
+function remBody(title: string, day: string, time: string, today: string): string {
+  const hm = String(time).slice(0, 5)
+  if (day === today) return `${title} · ${hm}`
+  const [y, m, d] = day.split('-').map(Number)
+  const dow = DOW_KO[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]
+  return `${title} · ${m}/${d}(${dow}) ${hm}`
+}
+function remList(v: any): number[] {
+  if (!Array.isArray(v)) return []
+  return [...new Set(v.map((x: any) => Number(x)).filter((x: number) => Number.isInteger(x) && x >= 0 && x <= REM_MAX_MIN))]
+}
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+type RemCand = { kind: 'e' | 't'; item_id: string; occ: string; minutes: number; user_id: string; room_id: string;
+  title: string; time: string; multi_group_id?: string | null }
+
+// 지금 보낼 맞춤 알림 — 오늘~7일 뒤 발생 중 '시작 - N분' 이 지금(10분 안 지난 것까지)인 것
+async function remindCustom(supa: any, today: string, nowMin: number) {
+  const nowAbs = dayIndex(today) * 1440 + nowMin
+  const days: string[] = []
+  for (let i = 0; i <= 7; i++) days.push(addDaysKey(today, i))
+  const last = days[days.length - 1]
+  const cands: RemCand[] = []
+  const due = (kind: 'e' | 't', row: any, day: string, time: any, mins: number[], users: string[]) => {
+    const st = hmMin(time)
+    if (st === null) return
+    const startAbs = dayIndex(day) * 1440 + st
+    for (const m of mins) {
+      const fire = startAbs - m
+      if (nowAbs >= fire && nowAbs - fire <= REM_GRACE_MIN) {
+        for (const u of users) {
+          cands.push({ kind, item_id: row.id, occ: day, minutes: m, user_id: u, room_id: row.room_id,
+            title: String(row.title ?? ''), time: String(time).slice(0, 5), multi_group_id: row.multi_group_id ?? null })
+        }
+      }
+    }
+  }
+
+  // 일정 — 오늘~7일 뒤 날짜 줄 + 그 전에 시작한 반복 줄
+  const evs = await fetchAll(() => supa.from('events')
+    .select(`id, user_id, title, time, date, room_id, multi_group_id, reminders, ${REPEAT_COLS}`)
+    .not('reminders', 'is', null).not('time', 'is', null).lte('date', last)
+    .or(`date.gte.${today},repeat_type.in.(daily,weekly,monthly,yearly,lunar),recurring_yearly.eq.true`))
+  // 기간 일정(range_group_id)은 첫날 줄만 — 날마다 알리지 않는다
+  const gids = [...new Set(evs.map((e: any) => e.range_group_id).filter(Boolean))]
+  const firstOf: Record<string, string> = {}
+  if (gids.length) {
+    const rows = await fetchAll(() => supa.from('events').select('id, range_group_id, date').in('range_group_id', gids))
+    for (const r of rows) if (!firstOf[r.range_group_id] || r.date < firstOf[r.range_group_id]) firstOf[r.range_group_id] = r.date
+  }
+  for (const e of evs) {
+    const mins = remList(e.reminders)
+    if (!mins.length) continue
+    if (e.range_group_id && firstOf[e.range_group_id] && e.date !== firstOf[e.range_group_id]) continue
+    for (const d of days) if (occursOn(e, d, lunarToSolar)) due('e', e, d, e.time, mins, [e.user_id])
+  }
+
+  // 할 일 — 시작 시간이 있는 것. 한 번짜리는 시작일(여러 날은 고른 날마다), 반복은 발생일마다. 끝낸 할 일은 안 보냄.
+  const tds = await fetchAll(() => supa.from('todos')
+    .select('id, user_id, room_id, title, todo_type, start_date, end_date, multi_dates, start_time, is_done, member_keys, multi_group_id, reminders, repeat_type, repeat_weekdays, repeat_monthly_mode, repeat_nth_week, repeat_until, repeat_interval, repeat_count, repeat_lunar_month, repeat_lunar_day, repeat_except')
+    .not('reminders', 'is', null).not('start_time', 'is', null))
+  for (const t of tds) {
+    const mins = remList(t.reminders)
+    if (!mins.length || !t.start_date) continue
+    const rep = t.repeat_type && t.repeat_type !== 'none'
+    if (!rep && t.is_done) continue
+    const users = [...new Set([t.user_id, ...(Array.isArray(t.member_keys) ? t.member_keys : []).filter((k: string) => UUID_RE.test(String(k)))])]
+      .filter(Boolean) as string[]
+    for (const d of days) {
+      let on = false
+      if (rep) on = occursOn({ ...t, date: t.start_date }, d, lunarToSolar)
+      else if (t.todo_type === 'multi' && Array.isArray(t.multi_dates)) on = t.multi_dates.includes(d)
+      else on = t.start_date === d
+      if (on) due('t', t, d, t.start_time, mins, users)
+    }
+  }
+  if (!cands.length) return { due: 0, sent: 0 }
+
+  // 이미 보낸 것 빼기
+  const ids = [...new Set(cands.map((c) => c.item_id))]
+  const { data: logged } = await supa.from('reminder_log').select('kind, item_id, occ, minutes, user_id')
+    .in('item_id', ids).gte('occ', today)
+  const done = new Set((logged ?? []).map((r: any) => `${r.kind}|${r.item_id}|${r.occ}|${r.minutes}|${r.user_id}`))
+  const fresh = cands.filter((c) => !done.has(`${c.kind}|${c.item_id}|${c.occ}|${c.minutes}|${c.user_id}`))
+  if (!fresh.length) return { due: cands.length, sent: 0 }
+
+  // 그 방 알림을 끈 사람·'일정 알림' 을 끈 사람은 빼고(기록은 남겨 다시 보지 않게)
+  const enabledRows = await filterByNotifEnabled(supa, fresh)
+  const enabled = new Set(enabledRows)
+  const off = await prefOffSet(supa, [...new Set(fresh.map((c) => c.user_id))], 'reminder')
+
+  let sent = 0, fcm = 0, reminded = 0
+  const seen = new Set<string>()
+  for (const c of fresh) {
+    if (!enabled.has(c) || off.has(c.user_id)) continue
+    // 여러 방 복사본·같은 제목·시간은 한 사람에게 한 번
+    const keys = (c.kind === 'e' ? sameEventKeys(c) : ['t:' + c.title + '|' + c.time, ...(c.multi_group_id ? ['m:' + c.multi_group_id] : [])])
+      .map((k) => `${c.user_id}|${c.kind}|${c.occ}|${c.minutes}|${k}`)
+    if (keys.some((k) => seen.has(k))) continue
+    for (const k of keys) seen.add(k)
+    reminded++
+    const what = c.kind === 'e' ? '일정' : '할 일'
+    const title = c.minutes === 0 ? `지금 시작하는 ${what}` : `${remLabel(c.minutes)} 후 ${what}`
+    const body = remBody(c.title, c.occ, c.time, today)
+    await supa.from('notifications').insert({
+      user_id: c.user_id, title, body, type: 'reminder', room_id: c.room_id, event_date: c.occ,
+      actor_user_id: c.user_id, read: false,
+    })
+    const r = await pushToUser(supa, c.user_id, {
+      title, body, url: `/?room=${c.room_id}&date=${c.occ}`,
+      tag: `reminder-${c.multi_group_id || c.item_id}-${c.occ}-${c.minutes}`,
+    })
+    sent += r.sent
+    fcm += r.fcmSent
+  }
+  const logRows = fresh.map((c) => ({ kind: c.kind, item_id: c.item_id, occ: c.occ, minutes: c.minutes, user_id: c.user_id }))
+  await supa.from('reminder_log').upsert(logRows, { onConflict: 'kind,item_id,occ,minutes,user_id', ignoreDuplicates: true })
+  return { due: cands.length, fresh: fresh.length, reminded, sent, fcmSent: fcm }
 }
 
 async function filterByNotifEnabled(supa: any, events: any[]): Promise<any[]> {

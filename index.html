@@ -1804,6 +1804,22 @@ body.rc-dino .cal-import-btn[data-rci="cimport"]{background-image:url("https://b
 .ev-time-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .ev-time-row .fi{flex:1}
 .ev-time-clear{background:none;border:none;cursor:pointer;font-size:calc(13px*var(--fsk,1));color:var(--sub);font-family:inherit;padding:8px 6px;white-space:nowrap;margin-left:auto}
+/* 맞춤 알림 줄·고르기 창(2026-12-16) */
+.rem-row{display:flex;align-items:center;gap:8px;width:100%;padding:11px 12px;border:1px solid var(--border);background:var(--card);border-radius:11px;font-family:inherit;font-size:calc(13.5px*var(--fsk,1));color:var(--text);cursor:pointer;text-align:left}
+.rem-row svg{width:17px;height:17px;flex:none;color:var(--accent)}
+.rem-row .rem-txt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rem-row.dim .rem-txt{color:var(--mute)}
+.rem-row .rem-badge{flex:none;font-size:calc(10.5px*var(--fsk,1));font-weight:700;color:var(--gold);border:1px solid var(--gold);border-radius:8px;padding:1px 6px;white-space:nowrap}
+.rem-row .rem-chev{flex:none;color:var(--mute);font-size:calc(16px*var(--fsk,1))}
+.rem-card{max-height:86vh;overflow-y:auto}
+.rem-chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}
+.rem-chip{padding:7px 11px;border:1px solid var(--border);background:var(--card);border-radius:16px;font-family:inherit;font-size:calc(12.5px*var(--fsk,1));color:var(--sub);cursor:pointer;white-space:nowrap}
+.rem-chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.rem-cap{font-size:calc(11.5px*var(--fsk,1));font-weight:700;color:var(--sub);margin-top:10px}
+.rem-custom{display:flex;gap:6px;align-items:center;margin-top:6px}
+.rem-custom #remNum{width:76px;flex:none;margin:0}
+.rem-custom #remUnit{flex:1 1 auto;width:auto;min-width:0;margin:0}
+.rem-custom .rem-add{flex:none;width:auto;margin:0;padding:10px 16px;white-space:nowrap;background:var(--accent);color:#fff;border:none;border-radius:11px;font-family:inherit;font-weight:700;font-size:calc(13px*var(--fsk,1))}
 .ev-time-clear:active{color:var(--accent)}
 
 /* 시간 직접 입력 칸 + 시계 버튼 */
@@ -4641,6 +4657,27 @@ try{var _cp=window.Capacitor&&window.Capacitor.getPlatform&&window.Capacitor.get
 
 <!-- 반복 일정 삭제 선택 모달 — 아이폰 캘린더 스타일 3택(이 일정에만/이후 일정에도/모든 일정에) +
      취소. rdFuture는 opts.futureLabel이 있을 때만 표시(기간+반복 등 복잡한 조합은 기존 2택 유지). [2026-08-14] -->
+<!-- 맞춤 알림 고르기(2026-12-16, 프리미엄) — 일정·할 일 입력 창 '알림' 줄. 2.0 core/ui/reminder_sheet.dart 와 같은 규칙 -->
+<div class="vc-overlay" id="remOverlay">
+  <div class="vc-card rem-card">
+    <div class="mo-title" id="remTitle">일정 알림</div>
+    <div class="mo-sub" id="remSub"></div>
+    <div class="rem-chips" id="remModeChips"></div>
+    <div class="rem-cap">알림 받을 시간 (여러 개 고를 수 있어요)</div>
+    <div class="rem-chips" id="remChips"></div>
+    <div class="rem-cap">직접 정하기</div>
+    <div class="rem-custom">
+      <input class="fi" type="text" id="remNum" inputmode="numeric" maxlength="4" placeholder="숫자" autocomplete="off">
+      <select class="fi" id="remUnit"><option value="1">분 전</option><option value="60">시간 전</option><option value="1440">일 전</option></select>
+      <button type="button" class="btn rem-add" onclick="_remAddCustom()">추가</button>
+    </div>
+    <div class="mo-actions">
+      <button class="btn btn-primary" onclick="_remDone(true)">확인</button>
+      <button class="mo-cancel" onclick="_remDone(false)">취소</button>
+    </div>
+  </div>
+</div>
+
 <div class="vc-overlay" id="rdOverlay">
   <div class="vc-card">
     <div class="mo-title">반복 일정 삭제</div>
@@ -5024,6 +5061,11 @@ try{var _cp=window.Capacitor&&window.Capacitor.getPlatform&&window.Capacitor.get
           <button type="button" class="tp-action-btn primary" onclick="applyTodoTimePicker()">적용</button>
         </div>
       </div>
+    </div>
+
+    <div class="ev-form-row" id="todoRemFormRow" style="display:none">
+      <div class="ev-label">알림</div>
+      <button type="button" class="rem-row" id="todoRemRow" onclick="openRemSheet('td')"></button>
     </div>
 
     <!-- 기간 + 달력 (하나의 그룹) -->
@@ -5533,6 +5575,10 @@ try{var _cp=window.Capacitor&&window.Capacitor.getPlatform&&window.Capacitor.get
           <button type="button" class="tp-action-btn primary" onclick="applyTimePicker()">적용</button>
         </div>
       </div>
+    </div>
+    <div class="ev-form-row" id="evRemFormRow">
+      <div class="ev-label">알림</div>
+      <button type="button" class="rem-row" id="evRemRow" onclick="openRemSheet('ev')"></button>
     </div>
     <!-- 기간/여러 날 모드 토글 -->
     <div class="ev-form-row" id="evModeRow">
@@ -15627,6 +15673,7 @@ function openAddEvent(){
   closeMainModals();
   _editingEvent=null;
   _evDday=null; _evDdayOrig=null;
+  _evRem=null; _evRemOrig=null;
   _editOrigColor=null;
   _selectedColor=effectiveDefaultColor('ev');   // 기본 색상(사용자 설정) — 없으면 빈티지 [2026-09-10]
   resetColorLabelEdit('ev');
@@ -15692,6 +15739,7 @@ async function openEditEvent(eventId){
   if(!ev)ev=Object.values(_events).flat().find(e=>e.id===eventId);
   if(!ev){toast('일정 정보를 찾지 못했어요');return}
   _evDday=ev.dday==='since0'?'down':(ev.dday||null);
+  _evRem=_remList(ev.reminders); _evRemOrig=_evRem;
   _evDdayOrig=_evDday;   // D-day 줄은 이미 켠 일정을 고칠 때만 보인다(새로 만들기는 D-day 탭) [2026-10-28]   // 옛 'since0'(D+N)은 D-day와 같은 표시라 합침
   // 편집 대상으로 열었던 날짜(반복 일정의 가상 발생일이면 origin의 실제 날짜와 다름)
   const viewDate=_selectedDate;
@@ -15889,11 +15937,107 @@ function recomputeEvTime(){
   const tEl=document.getElementById('evTime'), eEl=document.getElementById('evEndTime');
   if(tEl)tEl.value=_readTimeBox('start');
   if(eEl)eEl.value=_readTimeBox('end');
+  try{ _syncRemRow('ev'); }catch(_){}
 }
 /* 시작~종료 시간 표시 문자열 — 종료 있으면 "HH:MM ~ HH:MM", 없으면 "HH:MM", 시작 없으면 '' */
 function fmtTimeRange(start,end){
   if(!start)return '';
   return end?`${start} ~ ${end}`:start;
+}
+/* ===== 맞춤 알림(2026-12-16, 프리미엄) — 일정·할 일마다 '시작 N분 전' 알림 =====
+   events.reminders / todos.reminders(smallint[]): 0=시작할 때, 최대 7일(10080분), 5개까지.
+   일정: null=예전처럼 1시간 전 · []=알림 없음 · [5,120]=그 시간에만(1시간 전 기본 알림은 안 감). 할 일: null·[]=없음.
+   서버 push-cron v23 이 1분마다 보낸다. 2.0 lib/core/reminders.dart 와 같은 규칙 — 바꾸면 두 곳 함께. */
+var _evRem=null,_evRemOrig=null,_tdRem=null,_tdRemOrig=null,_tdRemStart='';   // _tdRemStart = 할 일 창의 시작 시간(할 일 코드는 따로 감싼 함수 안이라 거기서 알려 준다)
+const REM_MAX=5, REM_MAX_MIN=10080, REM_PRESETS=[0,5,10,15,30,60,120,180,1440,2880,10080];
+function _remList(v){
+  if(v==null||!Array.isArray(v)) return null;
+  const out=[];
+  v.forEach(x=>{ const m=typeof x==='string'?parseInt(x,10):Math.trunc(Number(x)); if(Number.isFinite(m)&&m>=0&&m<=REM_MAX_MIN&&!out.includes(m)) out.push(m); });
+  out.sort((a,b)=>a-b);
+  return out.slice(0,REM_MAX);
+}
+function _remSpan(m){
+  if(m%10080===0) return (m/10080)+'주';
+  if(m%1440===0) return (m/1440)+'일';
+  if(m<60) return m+'분';
+  if(m%60===0) return (m/60)+'시간';
+  if(m<1440) return Math.floor(m/60)+'시간 '+(m%60)+'분';
+  const d=Math.floor(m/1440), r=m%1440;
+  return r%60===0 ? d+'일 '+(r/60)+'시간' : d+'일 '+Math.floor(r/60)+'시간 '+(r%60)+'분';
+}
+function _remLabel(m){ return m===0?'시작할 때':_remSpan(m)+' 전'; }
+function _remSummary(r,todo){ if(r==null) return todo?'알림 없음':'1시간 전 (기본)'; if(!r.length) return '알림 없음'; return r.map(_remLabel).join(' · '); }
+/* 저장 행에 넣을 칸 — 정했거나 원래 있던 것만 보낸다(손대지 않은 일정의 저장 내용은 예전 그대로) */
+function _evRemF(time){ const v=time?_evRem:null; return (v!==null||_evRemOrig!==null)?{reminders:v}:{}; }
+function _tdRemF(){ const v=(_tdRemStart&&_tdRem&&_tdRem.length)?_tdRem:null; return (v!==null||_tdRemOrig!==null)?{reminders:v}:{}; }
+function _remHasTime(k){ return k==='ev' ? !!((document.getElementById('evTime')||{}).value) : !!_tdRemStart; }
+function _syncRemRow(k){
+  const ev=k==='ev';
+  const row=document.getElementById(ev?'evRemRow':'todoRemRow'); if(!row) return;
+  const has=_remHasTime(k);
+  if(!ev){ const fr=document.getElementById('todoRemFormRow'); if(fr) fr.style.display=has?'':'none'; }
+  let locked=false; try{ locked=!isEffectivePremium(); }catch(_){}
+  const txt=has?_remSummary(ev?_evRem:_tdRem,!ev):'시간을 정하면 고를 수 있어요';
+  row.classList.toggle('dim',!has);
+  row.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg>'
+    +'<span class="rem-txt">'+escapeHtml(txt)+'</span>'+(locked?'<span class="rem-badge">프리미엄</span>':'')+'<span class="rem-chev">›</span>';
+}
+let _remK=null,_remMode='default',_remPicked=[];
+function openRemSheet(k){
+  if(!_remHasTime(k)){ toast('시간을 먼저 정하면 알림을 고를 수 있어요'); return; }
+  let prem=false; try{ prem=isEffectivePremium(); }catch(_){}
+  if(!prem){
+    showUpgradeModal({ message:'원하는 시간에 알림 받기', feature:'프리미엄이면 '+(k==='ev'?'일정':'할 일')+'마다 5분 전·2시간 전처럼 알림 시간을 직접 정할 수 있어요.', key:'feature:reminders' });
+    return;
+  }
+  _remK=k;
+  const todo=k!=='ev', cur=todo?_tdRem:_evRem;
+  _remPicked=(cur||[]).slice();
+  _remMode=cur==null?(todo?'none':'default'):(cur.length?'custom':'none');
+  document.getElementById('remTitle').textContent=todo?'할 일 알림':'일정 알림';
+  document.getElementById('remSub').textContent=todo?'시작 시간보다 얼마 전에 알려 드릴까요?':'정한 시간에만 알려 드려요. 1시간 전 기본 알림은 가지 않아요.';
+  document.getElementById('remNum').value='';
+  _remRender();
+  const ov=document.getElementById('remOverlay');
+  document.body.appendChild(ov);
+  ov.classList.add('on');
+  ov.onclick=(e)=>{ if(e.target===ov) _remDone(false); };
+}
+function _remRender(){
+  const todo=_remK!=='ev';
+  let h='';
+  if(!todo) h+='<button type="button" class="rem-chip'+(_remMode==='default'?' on':'')+'" onclick="_remSetMode(\'default\')">기본 (1시간 전)</button>';
+  h+='<button type="button" class="rem-chip'+(_remMode==='none'?' on':'')+'" onclick="_remSetMode(\'none\')">알림 없음</button>';
+  document.getElementById('remModeChips').innerHTML=h;
+  const all=REM_PRESETS.slice(); _remPicked.forEach(m=>{ if(!all.includes(m)) all.push(m); }); all.sort((a,b)=>a-b);
+  document.getElementById('remChips').innerHTML=all.map(m=>'<button type="button" class="rem-chip'+(_remPicked.includes(m)?' on':'')+'" onclick="_remToggle('+m+')">'+_remLabel(m)+'</button>').join('');
+}
+function _remSetMode(m){ _remMode=m; _remPicked=[]; _remRender(); }
+function _remToggle(m){
+  const i=_remPicked.indexOf(m);
+  if(i>=0) _remPicked.splice(i,1);
+  else{ if(_remPicked.length>=REM_MAX){ toast('알림은 '+REM_MAX+'개까지 정할 수 있어요'); return; } _remPicked.push(m); }
+  _remPicked.sort((a,b)=>a-b);
+  _remMode=_remPicked.length?'custom':(_remK!=='ev'?'none':'default');
+  _remRender();
+}
+function _remAddCustom(){
+  const n=parseInt((document.getElementById('remNum').value||'').replace(/\D/g,''),10);
+  if(!Number.isFinite(n)){ toast('숫자를 넣어 주세요'); return; }
+  const m=n*parseInt(document.getElementById('remUnit').value,10);
+  if(m>REM_MAX_MIN){ toast('7일 전까지만 정할 수 있어요'); return; }
+  if(_remPicked.includes(m)){ toast('이미 있는 시간이에요'); return; }
+  document.getElementById('remNum').value='';
+  _remToggle(m);
+}
+function _remDone(ok){
+  const ov=document.getElementById('remOverlay'); ov.classList.remove('on'); ov.onclick=null;
+  if(!ok) return;
+  const todo=_remK!=='ev';
+  const v=_remMode==='custom'?_remList(_remPicked):(_remMode==='none'?(todo?null:[]):null);
+  if(todo) _tdRem=v; else _evRem=v;
+  _syncRemRow(_remK);
 }
 /* 값으로 두 칸 채우기 — 편집 로드/초기화/picker 적용 공용 */
 function setEvTimeFields(startV, endV){
@@ -16771,7 +16915,7 @@ async function _doCopyEvent(){
         // 동일하게 재사용해 전 필드+중복방지 규칙을 함께 맞춤.
         rows.push(Object.assign({
           room_id:rid,user_id:_currentUser.id,date:d,
-          title:ev.title,time:ev.time||null,end_time:ev.end_time||null,
+          title:ev.title,time:ev.time||null,end_time:ev.end_time||null,...(ev.reminders!=null?{reminders:ev.reminders}:{}),
           color:ev.color||'c-vintage',bar_style:ev.bar_style||'solid',
           multi_group_id:(rid===curId?null:mgid),range_group_id:rgid,
           memo:ev.memo||null,photo_url:ev.photo_url||null,photo_urls:ev.photo_urls||null,
@@ -16813,7 +16957,7 @@ async function _doCopySharedEvent(ev, rooms){
     const _rep=d=>_rangeRepeatFields(d,dates[0],ev.repeat_type||'none',ev.repeat_weekdays||null,
       ev.repeat_monthly_mode||null,ev.repeat_nth_week||null,ev.repeat_until||null,!!ev.recurring_yearly,
       ev.repeat_interval||null,ev.repeat_count||null,ev.repeat_lunar_month||null,ev.repeat_lunar_day||null);
-    const base={ title:ev.title, time:ev.time||null, end_time:ev.end_time||null,
+    const base={ title:ev.title, time:ev.time||null, end_time:ev.end_time||null, ...(ev.reminders!=null?{reminders:ev.reminders}:{}),
       color:ev.color||'c-vintage', bar_style:ev.bar_style||'solid',
       memo:ev.memo||null, photo_url:ev.photo_url||null, photo_urls:ev.photo_urls||null, is_multi:isMulti };
     // 대상 방에 이미 같은 일정이 있으면 그 방은 건너뛴다(현재 방 복사는 예외 — 일부러 하나 더 만드는 것)
@@ -16910,7 +17054,7 @@ async function _doCopyTodo(){
       room_id:rid, user_id:_currentUser.id,
       title:t.title, todo_type:t.todo_type||'single',
       start_date:t.start_date, end_date:t.end_date||null, multi_dates:t.multi_dates||null,
-      start_time:t.start_time||null, end_time:t.end_time||null,
+      start_time:t.start_time||null, end_time:t.end_time||null, ...(t.reminders!=null?{reminders:t.reminders}:{}),
       color:t.color||'c-vintage', repeat_type:t.repeat_type||'none',
       repeat_weekdays:t.repeat_weekdays||null, repeat_monthly_mode:t.repeat_monthly_mode||null,
       repeat_nth_week:t.repeat_nth_week||null, repeat_until:t.repeat_until||null,
@@ -17105,6 +17249,7 @@ async function _doSaveEventInner(){
   if(title.length>40){toast('제목은 40자 이내로');_showEvCardFromSub();return}
   const time=document.getElementById('evTime').value||null;
   const endTime=document.getElementById('evEndTime').value||null;
+  const _remF=_evRemF(time);   // 맞춤 알림(2026-12-16)
   const color=_selectedColor||'c-vintage';
   const barStyle=_selectedStyle||'solid';
   // 다른 방에도 추가 시 — 같은 그룹으로 묶을 multi_group_id (단일 방이면 null)
@@ -17202,7 +17347,7 @@ async function _doSaveEventInner(){
           targetUsers.forEach(key=>{
             rows.push(_buildCoEventRow(key, {
               room_id:_currentRoom.id, date:d,
-              title,time,end_time:endTime,color,bar_style:barStyle,multi_group_id:mgid,
+              title,time,end_time:endTime,..._remF,color,bar_style:barStyle,multi_group_id:mgid,
               shared_id:sharedId,
               memo,photo_url:(photoUrls[0]||null),photo_urls:photoUrls,
               is_multi:true,
@@ -17216,7 +17361,7 @@ async function _doSaveEventInner(){
           const extraRows=[];
           if(isCoEvent&&_extraCoPlan){
             extraRows.push(..._buildExtraCoEventRows(extraRoomIds,_extraCoPlan,dates,{
-              title,time,end_time:endTime,color,bar_style:barStyle,multi_group_id:mgid,
+              title,time,end_time:endTime,..._remF,color,bar_style:barStyle,multi_group_id:mgid,
               memo,photo_url:(photoUrls[0]||null),photo_urls:photoUrls,is_multi:true,
             },false,true));
           }else{
@@ -17224,7 +17369,7 @@ async function _doSaveEventInner(){
               dates.forEach(d=>{
                 extraRows.push({
                   room_id:rid,user_id:_currentUser.id,date:d,
-                  title,time,end_time:endTime,color,bar_style:barStyle,multi_group_id:mgid,
+                  title,time,end_time:endTime,..._remF,color,bar_style:barStyle,multi_group_id:mgid,
                   memo,photo_url:(photoUrls[0]||null),photo_urls:photoUrls,
                   is_multi:true,
                 });
@@ -17255,7 +17400,7 @@ async function _doSaveEventInner(){
           targetUsers.forEach(key=>{
             rows.push(_buildCoEventRow(key, Object.assign({
               room_id:_currentRoom.id, date:d,
-              title,time,end_time:endTime,color,bar_style:barStyle,multi_group_id:mgid,
+              title,time,end_time:endTime,..._remF,color,bar_style:barStyle,multi_group_id:mgid,
               shared_id:sharedId,range_group_id:rangeGid,
               memo,photo_url:(photoUrls[0]||null),photo_urls:photoUrls,
             }, _rangeRepeatFields(d,dates[0],repeatType,repeatWeekdays,repeatMonthlyMode,repeatNthWeek,repeatUntil,recurringYearly,repeatInterval,repeatCount,repeatLunarMonth,repeatLunarDay))));
@@ -17269,7 +17414,7 @@ async function _doSaveEventInner(){
           const _rangeExtraFields=(d)=>_rangeRepeatFields(d,dates[0],repeatType,repeatWeekdays,repeatMonthlyMode,repeatNthWeek,repeatUntil,recurringYearly,repeatInterval,repeatCount,repeatLunarMonth,repeatLunarDay);
           if(isCoEvent&&_extraCoPlan){
             extraRows.push(..._buildExtraCoEventRows(extraRoomIds,_extraCoPlan,dates,{
-              title,time,end_time:endTime,color,bar_style:barStyle,multi_group_id:mgid,
+              title,time,end_time:endTime,..._remF,color,bar_style:barStyle,multi_group_id:mgid,
               memo,photo_url:(photoUrls[0]||null),photo_urls:photoUrls,
             },true,false,_rangeExtraFields));
           }else{
@@ -17278,7 +17423,7 @@ async function _doSaveEventInner(){
               dates.forEach(d=>{
                 extraRows.push(Object.assign({
                   room_id:rid,user_id:_currentUser.id,date:d,
-                  title,time,end_time:endTime,color,bar_style:barStyle,multi_group_id:mgid,
+                  title,time,end_time:endTime,..._remF,color,bar_style:barStyle,multi_group_id:mgid,
                   range_group_id:extraRgid,
                   memo,photo_url:(photoUrls[0]||null),photo_urls:photoUrls,
                 }, _rangeExtraFields(d)));
@@ -17296,7 +17441,7 @@ async function _doSaveEventInner(){
         const sharedId=genShared();
         const rows=_selectedMembers.map(key=>_buildCoEventRow(key, {
           room_id:_currentRoom.id, date:(_dayDate||_selectedDate),
-          title,time,end_time:endTime,color,bar_style:barStyle,multi_group_id:mgid,shared_id:sharedId,
+          title,time,end_time:endTime,..._remF,color,bar_style:barStyle,multi_group_id:mgid,shared_id:sharedId,
           recurring_yearly:recurringYearly,repeat_type:repeatType,repeat_weekdays:repeatWeekdays,repeat_monthly_mode:repeatMonthlyMode,repeat_nth_week:repeatNthWeek,repeat_until:repeatUntil,repeat_interval:repeatInterval,repeat_count:repeatCount,repeat_lunar_month:repeatLunarMonth,repeat_lunar_day:repeatLunarDay,
           memo,photo_url:(photoUrls[0]||null),photo_urls:photoUrls,
         }));
@@ -17305,7 +17450,7 @@ async function _doSaveEventInner(){
         // 다른 방에도 — 방마다 실제 멤버 매핑(같은 사람 2명↑ 있으면 함께, 아니면 단독). [2026-08-19]
         if(applyExtra&&_extraCoPlan){
           const extraRows=_buildExtraCoEventRows(extraRoomIds,_extraCoPlan,[(_dayDate||_selectedDate)],{
-            title,time,end_time:endTime,color,bar_style:barStyle,multi_group_id:mgid,
+            title,time,end_time:endTime,..._remF,color,bar_style:barStyle,multi_group_id:mgid,
             recurring_yearly:recurringYearly,repeat_type:repeatType,repeat_weekdays:repeatWeekdays,repeat_monthly_mode:repeatMonthlyMode,repeat_nth_week:repeatNthWeek,repeat_until:repeatUntil,repeat_interval:repeatInterval,repeat_count:repeatCount,repeat_lunar_month:repeatLunarMonth,repeat_lunar_day:repeatLunarDay,
             memo,photo_url:(photoUrls[0]||null),photo_urls:photoUrls,
           },false,false);
@@ -17319,7 +17464,7 @@ async function _doSaveEventInner(){
         // 단독 일정 (단일 날짜)
         const {error}=await supa.from('events').insert(_attachVirtualMember({
           room_id:_currentRoom.id,user_id:_currentUser.id,date:(_dayDate||_selectedDate),
-          title,time,end_time:endTime,color,bar_style:barStyle,multi_group_id:mgid,
+          title,time,end_time:endTime,..._remF,color,bar_style:barStyle,multi_group_id:mgid,
           recurring_yearly:recurringYearly,repeat_type:repeatType,repeat_weekdays:repeatWeekdays,repeat_monthly_mode:repeatMonthlyMode,repeat_nth_week:repeatNthWeek,repeat_until:repeatUntil,repeat_interval:repeatInterval,repeat_count:repeatCount,repeat_lunar_month:repeatLunarMonth,repeat_lunar_day:repeatLunarDay,
           memo,photo_url:(photoUrls[0]||null),photo_urls:photoUrls,
         }));
@@ -17328,7 +17473,7 @@ async function _doSaveEventInner(){
         if(applyExtra){
           const extraRows=extraRoomIds.map(rid=>({
             room_id:rid,user_id:_currentUser.id,date:(_dayDate||_selectedDate),
-            title,time,end_time:endTime,color,bar_style:barStyle,multi_group_id:mgid,
+            title,time,end_time:endTime,..._remF,color,bar_style:barStyle,multi_group_id:mgid,
             recurring_yearly:recurringYearly,repeat_type:repeatType,repeat_weekdays:repeatWeekdays,repeat_monthly_mode:repeatMonthlyMode,repeat_nth_week:repeatNthWeek,repeat_until:repeatUntil,repeat_interval:repeatInterval,repeat_count:repeatCount,repeat_lunar_month:repeatLunarMonth,repeat_lunar_day:repeatLunarDay,
             memo,photo_url:(photoUrls[0]||null),photo_urls:photoUrls,
           }));
@@ -18971,6 +19116,7 @@ function removeMultiDate(key){
 /* 일정 수정 — 모드별 분기 처리 */
 async function saveEditedEvent(title,time,endTime,color,barStyle,recurringYearly,memo,photoUrls){
   const ev=_editingEvent;
+  const _remF=_evRemF(time);   // 맞춤 알림(2026-12-16)
 
   // 반복 일정의 개별 발생(virtual occurrence) 편집 — '이 일정만 변경'/'이후 일정도 변경'
   // (openEditEvent에서 _editOccurrenceScope가 세팅된 경우만, ev=반복 origin row) [2026-08-13]
@@ -19053,7 +19199,7 @@ async function saveEditedEvent(title,time,endTime,color,barStyle,recurringYearly
         // 혼자 일정 — 남이 만든 일정을 고쳐도 떼어낸 날은 원래 작성자의 일정으로 남아야 한다
         makeRows=f=>[Object.assign({},f,{user_id:origin.user_id||_currentUser.id})];
       }
-      const base={room_id:_currentRoom.id,date:occDate,title,time,end_time:endTime,color,bar_style:barStyle,
+      const base={room_id:_currentRoom.id,date:occDate,title,time,end_time:endTime,..._remF,color,bar_style:barStyle,
         memo,photo_url:(photoUrls[0]||null),photo_urls:photoUrls};
       const sibIds=[...new Set(sibs.map(r=>r.id).filter(Boolean))];
       if(scope==='one'){
@@ -19182,7 +19328,7 @@ async function saveEditedEvent(title,time,endTime,color,barStyle,recurringYearly
           : color;
         rows.push(_buildCoEventRow(key, Object.assign({
           room_id:_currentRoom.id, date:d,
-          title,time,end_time:endTime,color:_cc,bar_style:barStyle,shared_id:ev.shared_id,
+          title,time,end_time:endTime,..._remF,color:_cc,bar_style:barStyle,shared_id:ev.shared_id,
           memo,photo_url:(photoUrls[0]||null),photo_urls:photoUrls,
         }, _rangeRepeatFields(d,dates[0],repeatType,repeatWeekdays,repeatMonthlyMode,repeatNthWeek,repeatUntil,ry,repeatInterval,repeatCount,repeatLunarMonth,repeatLunarDay))));
       });
@@ -19256,7 +19402,7 @@ async function saveEditedEvent(title,time,endTime,color,barStyle,recurringYearly
       newDates.forEach(d=>{
         rows.push(Object.assign({
           room_id:rid,user_id:_currentUser.id,date:d,
-          title,time,end_time:endTime,color,bar_style:barStyle,
+          title,time,end_time:endTime,..._remF,color,bar_style:barStyle,
           multi_group_id:mgid,range_group_id:rgid,
           memo,photo_url:(photoUrls[0]||null),photo_urls:photoUrls,
           is_multi:isMultiMode,
@@ -19281,7 +19427,7 @@ async function saveEditedEvent(title,time,endTime,color,barStyle,recurringYearly
   if(!wasShared&&!isNowShared){
     // Case 4: 혼자 → 혼자 (이 row만 단순 수정) — 명의 변경 시 virtual_member_id 반영
     // 다른 방에도 등록된 일정(multi_group_id 존재)이면 적용 범위 선택
-    const _fields={date:(_dayDate||_selectedDate),title,time,end_time:endTime,color,bar_style:barStyle,recurring_yearly:ry,repeat_type:repeatType,repeat_weekdays:repeatWeekdays,repeat_monthly_mode:repeatMonthlyMode,repeat_nth_week:repeatNthWeek,repeat_until:repeatUntil,repeat_interval:repeatInterval,repeat_count:repeatCount,repeat_lunar_month:repeatLunarMonth,repeat_lunar_day:repeatLunarDay,reminder_sent_at:null,memo,photo_url:(photoUrls[0]||null),photo_urls:photoUrls};
+    const _fields={date:(_dayDate||_selectedDate),title,time,end_time:endTime,..._remF,color,bar_style:barStyle,recurring_yearly:ry,repeat_type:repeatType,repeat_weekdays:repeatWeekdays,repeat_monthly_mode:repeatMonthlyMode,repeat_nth_week:repeatNthWeek,repeat_until:repeatUntil,repeat_interval:repeatInterval,repeat_count:repeatCount,repeat_lunar_month:repeatLunarMonth,repeat_lunar_day:repeatLunarDay,reminder_sent_at:null,memo,photo_url:(photoUrls[0]||null),photo_urls:photoUrls};
     /* 여러 날 일정이면 '어느 날짜에 적용할지'는 폼 안 선택(_multiSelected — '여러 날' 탭
        달력과 같은 집합)이 정한다. 여러 날을 하루로 뭉갤 수 없으므로 두 날 이상 골랐으면
        날짜는 바꾸지 않고 제목·시간·색·메모만 적용한다. 한 날짜만 골랐어도 그게 들어온
@@ -19308,7 +19454,7 @@ async function saveEditedEvent(title,time,endTime,color,barStyle,recurringYearly
       }catch(_){}
       const scope=await askMultiRoomScope('이 일정은 여러 방에 등록돼 있어요.<br>어느 방에 수정 내용을 적용할까요?',false,groupRooms);
       if(scope===null)return 'cancelled';  // 취소 → 수정 모달 유지
-      const _f2={date:(_dayDate||_selectedDate),title,time,end_time:endTime,color,bar_style:barStyle,recurring_yearly:ry,repeat_type:repeatType,repeat_weekdays:repeatWeekdays,repeat_monthly_mode:repeatMonthlyMode,repeat_nth_week:repeatNthWeek,repeat_until:repeatUntil,repeat_interval:repeatInterval,repeat_count:repeatCount,repeat_lunar_month:repeatLunarMonth,repeat_lunar_day:repeatLunarDay,reminder_sent_at:null,memo,photo_url:(photoUrls[0]||null),photo_urls:photoUrls};
+      const _f2={date:(_dayDate||_selectedDate),title,time,end_time:endTime,..._remF,color,bar_style:barStyle,recurring_yearly:ry,repeat_type:repeatType,repeat_weekdays:repeatWeekdays,repeat_monthly_mode:repeatMonthlyMode,repeat_nth_week:repeatNthWeek,repeat_until:repeatUntil,repeat_interval:repeatInterval,repeat_count:repeatCount,repeat_lunar_month:repeatLunarMonth,repeat_lunar_day:repeatLunarDay,reminder_sent_at:null,memo,photo_url:(photoUrls[0]||null),photo_urls:photoUrls};
       /* ⚠️ 삭제와 같은 이유로 날짜 범위를 좁힌다 — multi_group_id 만으로 update 하면
          같은 일정을 여러 번 복사한 사본들과 여러 날 일정의 다른 날짜까지 한 날짜로 뭉개진다. */
       const _eGrp=(_evMultiDayRows&&_evMultiDayRows.length>1)?_mdE.rows:findEventGroup(ev);
@@ -19369,7 +19515,7 @@ async function saveEditedEvent(title,time,endTime,color,barStyle,recurringYearly
       _selectedMembers.forEach(key=>{
         rows.push(_buildCoEventRow(key, Object.assign({
           room_id:_currentRoom.id, date:d,
-          title,time,end_time:endTime,color,bar_style:barStyle,shared_id:sharedId,
+          title,time,end_time:endTime,..._remF,color,bar_style:barStyle,shared_id:sharedId,
           memo,photo_url:(photoUrls[0]||null),photo_urls:photoUrls,
         }, _rangeRepeatFields(d,coDates[0],repeatType,repeatWeekdays,repeatMonthlyMode,repeatNthWeek,repeatUntil,ry,repeatInterval,repeatCount,repeatLunarMonth,repeatLunarDay))));
       });
@@ -19383,7 +19529,7 @@ async function saveEditedEvent(title,time,endTime,color,barStyle,recurringYearly
     if(e1)throw e1;
     const {error:e2}=await supa.from('events').insert(_attachVirtualMember({
       room_id:_currentRoom.id,user_id:_currentUser.id,
-      date:(_dayDate||_selectedDate),title,time,end_time:endTime,color,bar_style:barStyle,recurring_yearly:ry,repeat_type:repeatType,repeat_weekdays:repeatWeekdays,repeat_monthly_mode:repeatMonthlyMode,repeat_nth_week:repeatNthWeek,repeat_until:repeatUntil,repeat_interval:repeatInterval,repeat_count:repeatCount,repeat_lunar_month:repeatLunarMonth,repeat_lunar_day:repeatLunarDay,
+      date:(_dayDate||_selectedDate),title,time,end_time:endTime,..._remF,color,bar_style:barStyle,recurring_yearly:ry,repeat_type:repeatType,repeat_weekdays:repeatWeekdays,repeat_monthly_mode:repeatMonthlyMode,repeat_nth_week:repeatNthWeek,repeat_until:repeatUntil,repeat_interval:repeatInterval,repeat_count:repeatCount,repeat_lunar_month:repeatLunarMonth,repeat_lunar_day:repeatLunarDay,
       memo,photo_url:(photoUrls[0]||null),photo_urls:photoUrls,
     }));
     if(e2)throw e2;
@@ -19403,7 +19549,7 @@ async function saveEditedEvent(title,time,endTime,color,barStyle,recurringYearly
     
     /* 색 적용 범위 — '모두에게' 면 모든 row 에 새 색을 싣고, '나만' 이면 내 row 에만 싣는다.
        나머지 row 는 color 필드를 아예 보내지 않아 각자 자기 색이 그대로 남는다. [2026-09-20] */
-    const _coBase={...(_evDdaySaving!==undefined?{dday:_evDdaySaving}:{}),date:(_dayDate||_selectedDate),title,time,end_time:endTime,bar_style:barStyle,recurring_yearly:ry,repeat_type:repeatType,repeat_weekdays:repeatWeekdays,repeat_monthly_mode:repeatMonthlyMode,repeat_nth_week:repeatNthWeek,repeat_until:repeatUntil,repeat_interval:repeatInterval,repeat_count:repeatCount,repeat_lunar_month:repeatLunarMonth,repeat_lunar_day:repeatLunarDay,reminder_sent_at:null,memo,photo_url:(photoUrls[0]||null),photo_urls:photoUrls};
+    const _coBase={...(_evDdaySaving!==undefined?{dday:_evDdaySaving}:{}),date:(_dayDate||_selectedDate),title,time,end_time:endTime,..._remF,bar_style:barStyle,recurring_yearly:ry,repeat_type:repeatType,repeat_weekdays:repeatWeekdays,repeat_monthly_mode:repeatMonthlyMode,repeat_nth_week:repeatNthWeek,repeat_until:repeatUntil,repeat_interval:repeatInterval,repeat_count:repeatCount,repeat_lunar_month:repeatLunarMonth,repeat_lunar_day:repeatLunarDay,reminder_sent_at:null,memo,photo_url:(photoUrls[0]||null),photo_urls:photoUrls};
     const _coWithColor={..._coBase,color};
     const _coForOthers=(_coColorScope==='me')?_coBase:_coWithColor;
 
@@ -19450,7 +19596,7 @@ async function saveEditedEvent(title,time,endTime,color,barStyle,recurringYearly
     if(toAdd.length){
       const rows=toAdd.map(key=>_buildCoEventRow(key, {
         room_id:_currentRoom.id, date:(_dayDate||_selectedDate),
-        title,time,end_time:endTime,bar_style:barStyle,shared_id:ev.shared_id,recurring_yearly:ry,
+        title,time,end_time:endTime,..._remF,bar_style:barStyle,shared_id:ev.shared_id,recurring_yearly:ry,
         // 새로 합류한 멤버: '나만' 을 골랐으면 내 새 색이 아니라 그룹이 쓰던 색으로 시작
         color:((_coColorScope==='me'&&_editOrigColor)?_editOrigColor:color),repeat_type:repeatType,repeat_weekdays:repeatWeekdays,repeat_monthly_mode:repeatMonthlyMode,repeat_nth_week:repeatNthWeek,repeat_until:repeatUntil,repeat_interval:repeatInterval,repeat_count:repeatCount,repeat_lunar_month:repeatLunarMonth,repeat_lunar_day:repeatLunarDay,
         memo,photo_url:(photoUrls[0]||null),photo_urls:photoUrls,
@@ -22694,7 +22840,7 @@ const ECHO=(function(){
   }
 
   const C=(kind,o)=>Object.assign({kind,keywords:[],refersLast:false,title:'',date:null,dateTo:null,sourceDate:null,time:null,endTime:null,shiftDays:null,what:null,vagueDate:false,createdOn:null,field:null,value:null,screen:null,
-    sourceTime:null,shiftMin:null,ampmFree:false,span:null,repeat:null,soft:false,hints:[],dateAlt:null},o||{});
+    sourceTime:null,shiftMin:null,ampmFree:false,span:null,repeat:null,soft:false,hints:[],dateAlt:null,remind:null},o||{});
 
   /* ── 일정 일이 아닌 말 ── 인사·고마워·지금 몇 시/며칠 · '응/아니' */
   const YES_W='(?:응|어|네|넵|넹|예|그래|그래요|좋아|좋아요|맞아|맞아요|오케이|ok|okay|yes|확인|진행|진행해|진행해줘|해줘|해 줘|그렇게 해|그렇게 해줘|그렇게 해 줘|부탁해|고고|ㅇㅋ|ㅇㅇ|웅|엉)';
@@ -22706,12 +22852,107 @@ const ECHO=(function(){
   const RE_ASK_TIME=/^(?:(?:지금|현재)\s*)?(?:시간\s*)?몇\s*시\s*(?:야|지|예요|에요|니|냐|인가|인가요|인지|임|죠)?(?:\s*알려\s*(?:줘|주세요))?$|^(?:지금|현재)\s*시간(?:은|이)?(?:\s*(?:알려\s*줘|알려\s*주세요|뭐야))?$/;
   const RE_ASK_DATE=/\s*(?:(며칠|몇\s*일|몇\s*월\s*(?:며칠|몇\s*일)|날짜)|(무슨\s*요일))\s*(?:이야|야|이지|지|이에요|예요|인가|인가요|이니|니|이냐|냐|인지|일까|이더라|이었지|였지)?(?:\s*알려\s*(?:줘|주세요))?$/;
   const RE_WEATHER=/날씨|미세\s*먼지|기온|(?:^|\s)(?:비|눈)\s*(?:와|오|올|내려|내리)/;
+  /* 농담해 달라는 말 · 잡담(말 전체가 이것일 때만) — 2.0 echo_parse.dart _reJoke·_reBanter 와 같은 규칙 */
+  const RE_JOKE=/농담|아재\s*개그|개그\s*(?:해|하나|좀|쳐)|웃긴\s*(?:얘기|이야기|거|말|소리)|재미\s*있는\s*(?:얘기|이야기|거|말)|재밌는\s*(?:얘기|이야기|거|말)|웃겨\s*(?:줘|봐|주라|볼래|주세요)|드립\s*(?:쳐|해|하나)|^(?:나\s*)?(?:좀\s*)?웃겨\s*줘/;
+  const RE_BANTER=[
+    [/^(?:나\s*)?(?:너무\s*|진짜\s*|완전\s*|좀\s*)?심심(?:해|하다|해요|하네|한데|함|하당)$/,'bored'],
+    [/^(?:에코\s*)?(?:너\s*)?(?:사랑해|사랑해요|좋아해|좋아해요|귀여워|귀엽다|귀여워요|똑똑하네|똑똑해|똑똑하다|멋져|멋지다)$/,'love'],
+    [/^(?:나\s*)?(?:너무\s*|진짜\s*|완전\s*|오늘\s*|좀\s*)*(?:피곤해|피곤하다|피곤해요|졸려|졸리다|졸려요|힘들어|힘들다|힘들어요|지쳤어|지친다|지쳐|우울해|우울하다|짜증나|짜증난다)$/,'tired'],
+    [/^(?:나\s*)?(?:너무\s*|진짜\s*|완전\s*)?배\s*(?:고파|고프다|고파요|고픔)$/,'hungry'],
+    [/^(?:하하+|크크+|ㅋ+|ㅎ+|웃기네|웃기다|웃겨|재밌네|재밌다|재밌어|재미있네|재미있다)$/,'laugh'],
+  ];
+  /* ── 맞춤 알림(2026-12-16) ── '회의 30분 전에 알려줘' · '내일 3시 회의 추가하고 5분 전, 2시간 전에 알려줘' · '그거 알림 꺼줘' · '회의 알림 기본으로'
+     2.0 echo_parse.dart _parseRemind 와 같은 규칙 — 바꾸면 두 곳 함께(공통 시험 문장 echo_cases.txt) */
+  const REM_NUM='\\d+|열두|열|다섯|여섯|일곱|여덟|아홉|한|두|세|네|사십오|삼십|이십|십오|사십|오십|십|오';
+  const REM_ITEM='(?:(?:'+REM_NUM+')\\s*(?:시간\\s*반|시간|분|일|주일|주)|하루|이틀|사흘|나흘|일주일|시작(?:할|하는)?\\s*(?:때|시간에|시각에)|시작하자마자|정각)';
+  const REM_CONN='(?:이랑|랑|하고|과|와|그리고|및|또는|,|/|또|도|에도|에|쯤|쯤에)';
+  const RE_REM_SEQ=new RegExp('(?:^|\\s)((?:'+REM_ITEM+'\\s*(?:전)?\\s*(?:'+REM_CONN+'\\s*)*)+)','g');
+  const RE_REM_ITEM=new RegExp('(?:('+REM_NUM+')\\s*(시간\\s*반|시간|분|일|주일|주)|(하루|이틀|사흘|나흘|일주일)|(시작(?:할|하는)?\\s*(?:때|시간에|시각에)|시작하자마자|정각))(\\s*전)?','g');
+  const RE_REM_VERB=/알려|알림|알람|리마인드|리마인더|울려|푸시/;
+  const RE_REM_OFF=/(?:알림|알람)(?:은|는|을|를|이|가)?\s*(?:좀\s*)?(?:꺼|끄|없애|빼|지워|해제|삭제|안\s*받|받지\s*않|하지\s*마|필요\s*없|그만|없이)/;
+  const RE_REM_DEF=/(?:알림|알람)(?:은|는|을|를|이|가)?\s*(?:좀\s*)?(?:기본|원래|처음)\s*(?:값|대로|으로|설정|알림)?/;
+  const REM_NATIVE={'한':1,'두':2,'세':3,'네':4,'다섯':5,'여섯':6,'일곱':7,'여덟':8,'아홉':9,'열':10,'열두':12};
+  const REM_SINO={'오':5,'십':10,'십오':15,'이십':20,'삼십':30,'사십':40,'사십오':45,'오십':50};
+  const REM_DAYW={'하루':1440,'이틀':2880,'사흘':4320,'나흘':5760,'일주일':10080};
+  /* 말 덩어리 → 분 목록('1시간 30분 전' = 90). '전'도 '시작할 때'도 없으면 null */
+  function remMinutes(seg){
+    const out=[]; let acc=null, accUnit=0, any=false;
+    RE_REM_ITEM.lastIndex=0; let m;
+    while((m=RE_REM_ITEM.exec(seg))){
+      let v, unit;
+      if(m[4]!=null){ v=0; unit=0; any=true; }
+      else if(m[3]!=null){ v=REM_DAYW[m[3]]; unit=1440; }
+      else{
+        const ns=m[1]; const n=/^\d+$/.test(ns)?parseInt(ns,10):(REM_NATIVE[ns]!=null?REM_NATIVE[ns]:(REM_SINO[ns]||0));
+        const u=m[2].replace(/ /g,'');
+        unit=u==='분'?1:(u==='시간'||u==='시간반')?60:u==='일'?1440:10080;
+        v=n*unit+(u==='시간반'?30:0);
+      }
+      const hasJeon=m[5]!=null; if(hasJeon) any=true;
+      if(acc!=null&&unit>0&&unit<accUnit){ acc+=v; accUnit=unit; }
+      else{ if(acc!=null) out.push(acc); acc=v; accUnit=unit===0?99999:unit; }
+      if(hasJeon||unit===0){ out.push(acc); acc=null; accUnit=0; }
+    }
+    if(acc!=null) out.push(acc);
+    if(!any||!out.length) return null;
+    const r=[...new Set(out.filter(x=>x>=0&&x<=10080))].sort((a,b)=>a-b);
+    return r.slice(0,5);
+  }
+  const RE_REM_WORD_G=/(?:알림|알람|리마인드|리마인더|푸시)(?:을|를|은|는|이|가|도|으로|로)?/g;
+  const RE_REM_DROP=new RegExp('^(?:에|에도|쯤|쯤에|으로|로|좀|꼭|미리|한번|한\\s*번|다시|만|도|꼭좀|그때|때)$|'
+    +'^(?:알려|울려|보내|맞춰|바꿔|변경|수정|등록|걸어|설정|지워|없애|해제|삭제)\\S*$|'
+    +'^해(?:줘|주세요|줘요|놔|놔줘|둬|둬줘|봐|요|라|주라)?$|^줘$|^주세요$|^꺼(?:줘|주세요)?$|^끄(?:고|기|자|면|어|줘)?$|^빼(?:줘|주세요)?$|'
+    +'^(?:안|받|받기|받을래|받고|받지|않|않아|않게|싶어|하지|마|마세요|필요|없어|없음|그만|없이|기본|기본으로|원래|원래대로|처음|처음대로|값|대로|으로|설정으로)$|'
+    +'^(?:오게|와|와야|울리게|되게|돼|가게)(?:\\S*)$');
+  function remRest(s){ return s.replace(RE_REM_WORD_G,' ').split(/\s+/).filter(w=>w&&!RE_REM_DROP.test(w)).join(' ').trim(); }
+  function remCreateTail(s){
+    return s.replace(/(추가|등록|저장|생성|입력|예약)\s*(?:하고서|하고|해서|하면서|해주고|해 주고|하구|해줘서|하면)(?=\s|$)/g,'$1')
+      .replace(/(?:잡|넣|만들)(?:고|구|어서|아서|어\s*주고|아\s*주고)(?=\s|$)/g,'추가').trim();
+  }
+  function parseRemind(text,today,now){
+    let mins=null, val=null, rest='';
+    if(RE_REM_VERB.test(text)){
+      RE_REM_SEQ.lastIndex=0; let m;
+      while((m=RE_REM_SEQ.exec(text))){
+        const r=remMinutes(m[1]);
+        if(r==null) continue;
+        mins=r;
+        const st=m.index+m[0].indexOf(m[1]);
+        rest=text.slice(0,st)+' '+text.slice(st+m[1].length);
+        break;
+      }
+    }
+    if(mins==null){
+      const off=RE_REM_OFF.exec(text);
+      const def=off?null:RE_REM_DEF.exec(text);
+      const hit=off||def;
+      if(!hit) return null;
+      rest=text.slice(0,hit.index)+' '+text.slice(hit.index+hit[0].length);
+      if(off) mins=[]; else val='default';
+    }
+    const createT=remCreateTail(rest.trim());
+    if(mins&&mins.length&&RE_CREATE.test(createT)){
+      // 만들면서 알림까지 — '내일 3시 회의 추가하고 30분 전에 알려줘'
+      const ct=createT.replace(RE_REM_WORD_G,' ').split(/\s+/).filter(w=>w&&!/^(?:알려|울려|보내|맞춰|설정)\S*$|^(?:에|에도|쯤|쯤에|좀|꼭|미리)$|^해(?:줘|주세요|줘요)?$|^줘$|^주세요$/.test(w)).join(' ');
+      const c=parse(ct,now);
+      if(c.kind==='create'){ c.remind=mins; return c; }
+    }
+    const tg=remRest(rest);
+    // 일정 없이 '알림 꺼줘' — 앱 알림 설정을 말하는 것(아래 설정 안내로)
+    if(!tg&&(mins==null||!mins.length)) return null;
+    if(!tg) return C('edit',{refersLast:true,field:'remind',value:val,remind:val==null?mins:null});
+    const e=editCmd(tg,'remind',val,today);
+    if(!e) return C('edit',{refersLast:true,field:'remind',value:val,remind:val==null?mins:null});
+    e.remind=val==null?mins:null;
+    return e;
+  }
   function parseChat(text,today){
     if(/^[ㄱ-ㅎㅏ-ㅣ\s]+$/.test(text)){
       const j=text.replace(/ /g,'');
       if(/^(ㅇㅇ+|ㅇㅋ|ㅇ)$/.test(j)) return C('yes');
       if(/^(ㄴㄴ+|ㄴ)$/.test(j)) return C('no');
       if(j==='ㄱㅅ'||j==='ㄳ') return C('chat',{what:'thanks'});
+      if(/^(ㅋ+|ㅎ+)$/.test(j)) return C('chat',{what:'laugh'});
       return C('chat',{what:'etc'});
     }
     if(RE_YES.test(text)) return C('yes');
@@ -22721,6 +22962,9 @@ const ECHO=(function(){
     if(RE_ASK_TIME.test(text)) return C('chat',{what:'time'});
     if(/^(?:넌|너는|너|당신은|에코는|에코)?\s*(?:누구|뭐|뭐하는\s*애|정체가\s*뭐)(?:야|니|냐|세요|예요|에요)?$|^(?:네|너|니)?\s*이름(?:이|은)?\s*뭐(?:야|니|예요|에요)?$/.test(text)) return C('chat',{what:'who'});
     if(RE_WEATHER.test(text)&&!RE_CREATE.test(text)) return C('chat',{what:'weather'});
+    // 가벼운 농담·잡담(2026-12-16) — '농담해줘' '심심해' '배고파'
+    if(RE_JOKE.test(text)&&!RE_CREATE.test(text)) return C('chat',{what:'joke'});
+    for(const [re,w] of RE_BANTER){ if(re.test(text)) return C('chat',{what:w}); }
     // '오늘 며칠이야' · '금요일 며칠이야' · '크리스마스 무슨 요일이야'
     const dm=RE_ASK_DATE.exec(text);
     if(dm){
@@ -23013,6 +23257,7 @@ const ECHO=(function(){
     const ch=parseChat(text,today); if(ch) return ch;
     text=stripFillers(text);
     if(/^(?:새\s*)?방\s*(?:하나\s*)?(?:만들어|만들기|만들래|생성|추가)(?:해)?(?:줘|주세요|줄래)?$/.test(text)) return C('open',{screen:'create_room'});
+    const rm=parseRemind(text,today,now); if(rm) return rm;
     if(/알림(?:을|를|은|이)?\s*(?:좀\s*)?(?:켜|꺼|끄)/.test(text)) return C('unsupported',{what:'settings'});
     const op=parseOpen(text,today); if(op) return op;
     if(/디데이|d-?day|D데이/i.test(text)&&RE_CREATE.test(text)) return C('unsupported',{what:'dday'});
@@ -23608,7 +23853,7 @@ function _echoMsgHTML(m,i){
     let body=row('제목',c.title);
     if(K==='move') body+=row('지금',when(c.row.date)+(c.row.time?' '+_echoTimeRange(c.row.time,c.row.end_time):''))+row('바꿀 날',when(c.date))+row('시간',c.time?_echoTimeRange(c.time,c.end):'시간 없음');
     else if(K==='edit'||K==='editor') body+=row('날짜',when(c.date)+(c.time?' '+_echoTimeRange(c.time,c.end):''))+(c.changes||[]).map(x=>row(x[0],x[1])).join('');
-    else body+=row('날짜',when(c.date))+row('시간',c.time?_echoTimeRange(c.time,c.end):'시간 없음');
+    else body+=row('날짜',when(c.date))+row('시간',c.time?_echoTimeRange(c.time,c.end):'시간 없음')+(c.changes||[]).map(x=>row(x[0],x[1])).join('');
     const del=K==='delete'||K==='deleteFlow';
     const label={create:'넣기',todo:'넣기',delete:'지우기',deleteFlow:'지우기',edit:'바꾸기',editor:c.row?'수정 창 열기':'일정 창 열기'}[K]||'옮기기';
     x+='<div class="eco-card">'+body
@@ -23688,7 +23933,7 @@ function _echoHandle(raw){
   switch(c.kind){
     case 'help':
       _echoOk();
-      _echoReply('이렇게 말할 수 있어요.\n· 찾기: "치과 언제야?"\n· 보기: "내일 뭐 있어?" "이번 주 일정"\n· 만들기: "금요일 저녁 7시 가족 외식 추가"\n· 반복: "매주 월요일 10시 회의 추가" "매달 25일 월급 추가"\n· 방·색까지: "가족방에 빨간색으로 저녁 약속 추가"\n· 옮기기: "치과 하루 미뤄" "그거 목요일로 옮겨" "회의 30분 늦춰" "3시 회의 4시로 옮겨"\n· 지우기: "내일 회식 지워" "오늘 만든 회식 삭제해줘"\n· 고치기: "치과 제목 정형외과로 바꿔" "회식 빨간색으로 바꿔" "치과 메모에 보험증 챙기기 적어"\n· 할 일: "우유 사기 할 일 추가" "우유 사기 완료" "오늘 할 일 뭐 있어?"\n· 화면: "설정 열어" "스토어 열어" "가족방으로 가" "다음 달로 가"\n· 되돌리기: "방금 거 되돌려"\n\n달력에서 할 수 있는 일은 ECHO도 할 수 있어요. 반복·함께·여러 날 일정은 범위를 한 번 더 물어보고, 여러 방에 넣은 일정은 모든 방에서 함께 바꿔요.',{examples:true}); return;
+      _echoReply('이렇게 말할 수 있어요.\n· 찾기: "치과 언제야?"\n· 보기: "내일 뭐 있어?" "이번 주 일정"\n· 만들기: "금요일 저녁 7시 가족 외식 추가"\n· 반복: "매주 월요일 10시 회의 추가" "매달 25일 월급 추가"\n· 방·색까지: "가족방에 빨간색으로 저녁 약속 추가"\n· 옮기기: "치과 하루 미뤄" "그거 목요일로 옮겨" "회의 30분 늦춰" "3시 회의 4시로 옮겨"\n· 지우기: "내일 회식 지워" "오늘 만든 회식 삭제해줘"\n· 고치기: "치과 제목 정형외과로 바꿔" "회식 빨간색으로 바꿔" "치과 메모에 보험증 챙기기 적어"\n· 알림: "회의 30분 전에 알려줘" "내일 3시 회의 추가하고 5분 전, 1시간 전에 알려줘" "회의 알림 꺼줘"\n· 할 일: "우유 사기 할 일 추가" "우유 사기 완료" "오늘 할 일 뭐 있어?"\n· 화면: "설정 열어" "스토어 열어" "가족방으로 가" "다음 달로 가"\n· 되돌리기: "방금 거 되돌려"\n· 쉬어 가기: "농담해줘"\n\n달력에서 할 수 있는 일은 ECHO도 할 수 있어요. 반복·함께·여러 날 일정은 범위를 한 번 더 물어보고, 여러 방에 넣은 일정은 모든 방에서 함께 바꿔요.',{examples:true}); return;
     case 'undo':
       _echoOk();
       // '취소' 한마디 — 방금 물어본 것이 있으면 그것을 취소, 없으면 마지막으로 한 일을 되돌린다
@@ -23773,6 +24018,33 @@ function _echoDropPending(){
   if(ch){ ch.choicesUsed=true; _echoReply('알겠어요, 그대로 둘게요.'); return true; }
   return false;
 }
+/* 농담·잡담(2026-12-16) — 2.0 echo_logic.dart echoJokes·echoBanter 와 같은 문장, 바꾸면 두 곳 함께 */
+const ECHO_JOKES=[
+  '달력이 다이어트를 하면 어떻게 될까요? 날이 갈수록 얇아져요. 😄',
+  '일정이 제일 무서워하는 말은요? "그거 다음 주로 미루자."',
+  '2월은 왜 짧을까요? 달력도 가끔은 쉬어야 하거든요.',
+  '아몬드가 죽으면? 다이아몬드!',
+  '왕이 넘어지면? 킹콩!',
+  '소금의 유통기한은요? 천일염이라 천 일이에요.',
+  '세상에서 가장 억울한 도형은? 원통!',
+  '바나나가 웃으면? 바나나킥!',
+  '시계가 가장 싫어하는 날은요? 쉬는 날이 없는 날이요. 저도 그래요.',
+  '자동차를 톡 치면? 카톡!',
+  '알람이 제일 좋아하는 노래는요? "울려 퍼져라~"',
+  '세상에서 가장 빠른 닭은? 후다닭!',
+];
+let _echoJokeSeed=new Date().getMilliseconds();
+function _echoBanter(what,seed){
+  switch(what){
+    case 'joke': return ECHO_JOKES[Math.abs(seed)%ECHO_JOKES.length]+'\n\n하나 더 듣고 싶으면 "농담 하나 더"라고 해 주세요.';
+    case 'bored': return '심심하시면 농담 하나 해 드릴까요? "농담해줘"라고 해 보세요. 이번 주 일정이 궁금하면 "이번 주 뭐 있어?"도 좋아요.';
+    case 'love': return '저도 좋아요! 일정 챙기는 건 저한테 맡겨 주세요.';
+    case 'tired': return '오늘도 고생 많으셨어요. 내일 일정은 제가 기억하고 있을게요. "내일 뭐 있어?"라고 물어봐 주세요.';
+    case 'hungry': return '맛있는 거 꼭 챙겨 드세요! 약속이라면 "토요일 저녁 7시 맛집 추가"처럼 넣어 드릴게요.';
+    case 'laugh': return '웃어 주셔서 저도 기뻐요. 하나 더 해 드릴까요? "농담해줘"라고 해 주세요.';
+  }
+  return '무엇을 도와 드릴까요? "도움말"이라고 하면 할 수 있는 말을 알려 드려요.';
+}
 /* 일정 일이 아닌 말 — 인사·고맙다는 말·지금 몇 시·며칠 */
 function _echoChat(c){
   const T=_echoToday(), now=new Date();
@@ -23783,6 +24055,7 @@ function _echoChat(c){
     case 'time': _echoOk(); _echoReply('지금은 '+ECHO.fmtTime(ECHO.pad2(now.getHours())+':'+ECHO.pad2(now.getMinutes()))+'이에요.'); return;
     case 'date': _echoOk(); _echoReply(ECHO.fmtDate(c.date||T,T)+'이에요.'); return;
     case 'holiday': _echoOk(); _echoReply((c.title||'')+' — '+ECHO.fmtDate(c.date||T,T)+'이에요.'); return;
+    case 'joke': case 'bored': case 'love': case 'tired': case 'hungry': case 'laugh': _echoOk(); _echoReply(_echoBanter(c.what,c.what==='joke'?_echoJokeSeed++:0)); return;
     case 'weather': _echoMiss('unsupported'); _echoReply('날씨는 아직 알려 드리지 못해요. 일정이라면 "내일 뭐 있어?"처럼 물어봐 주세요.'); return;
     default: _echoOk(); _echoReply('무엇을 도와 드릴까요? "도움말"이라고 하면 할 수 있는 말을 알려 드려요.');
   }
@@ -23847,14 +24120,16 @@ function _echoCreate(c,raw){
     const title=_echoCut(t.title,ECHO_TITLE_MAX);
     _echoSay({mine:false,text:'반복 일정은 일정 창에서 확인하고 저장해요.\n말한 대로 채워서 열어 드릴게요.',
       card:{kind:'editor',turn:_echoTurn,date:ECHO.ymd(c.date||_echoToday()),title,time:c.time,end:c.endTime,row:null,
-        prefill:{title,time:c.time,endTime:c.endTime,color:t.color||null,repeat:c.repeat},changes:[['반복',ECHO.repeatLabel(c.repeat)]]}});
+        prefill:{title,time:c.time,endTime:c.endTime,color:t.color||null,repeat:c.repeat,reminders:c.time?c.remind:null},
+        changes:[['반복',ECHO.repeatLabel(c.repeat)]].concat(c.time&&c.remind?[['알림',_remSummary(c.remind,false)]]:[])}});
     return;
   }
   const color=t.color||effectiveDefaultColor('ev');
   let use=pages, page=pages.findIndex(p=>p.colors.some(x=>x.key===color));
   if(page<0){ use=_colorPagesForRoom(color); page=Math.max(0,use.findIndex(p=>p.colors.some(x=>x.key===color))); }
-  _echoSay({mine:false,text:'이렇게 넣을까요?\n방과 색은 눌러서 바꿀 수 있어요.',card:{kind:'create',turn:_echoTurn,date:ECHO.ymd(c.date||_echoToday()),title:_echoCut(t.title,ECHO_TITLE_MAX),time:c.time,end:c.endTime,
-    rooms:(t.roomIds||[_currentRoom.id]).slice(),color,pages:use,page}});
+  const rem=c.time?c.remind:null;
+  _echoSay({mine:false,text:'이렇게 넣을까요?\n방과 색은 눌러서 바꿀 수 있어요.'+(c.remind&&!c.time?'\n시간이 없는 일정이라 알림은 빼고 넣어요.':''),card:{kind:'create',turn:_echoTurn,date:ECHO.ymd(c.date||_echoToday()),title:_echoCut(t.title,ECHO_TITLE_MAX),time:c.time,end:c.endTime,
+    rooms:(t.roomIds||[_currentRoom.id]).slice(),color,pages:use,page,reminders:rem,changes:rem?[['알림',_remSummary(rem,false)]]:[]}});
 }
 function _echoMove(c,raw){
   const kw=c.keywords.join(' ');
@@ -23994,7 +24269,7 @@ window.echoChoose=echoChoose;
 function _echoEdit(c,raw){
   if(!c.keywords.length){
     const r=_echoRowById(_echo.lastId);
-    if(!r){ _echoMiss('no_match'); _echoReply(c.refersLast?'"그거"가 어떤 일정인지 모르겠어요. 먼저 "치과 언제야?"처럼 찾아 주세요.':'어떤 일정을 고칠까요? 예: "치과 제목 정형외과로 바꿔"'); return; }
+    if(!r){ _echoMiss('no_match'); _echoReply(c.field==='remind'?'어떤 일정의 알림을 정할까요? 예: "회의 30분 전에 알려줘" "회의 알림 꺼줘"\n앱 전체 알림은 설정 › 알림에서 바꿀 수 있어요.':(c.refersLast?'"그거"가 어떤 일정인지 모르겠어요. 먼저 "치과 언제야?"처럼 찾아 주세요.':'어떤 일정을 고칠까요? 예: "치과 제목 정형외과로 바꿔"')); return; }
     _echoProposeEdit(r,c); return;
   }
   const cands=_echoMoveCands(c);
@@ -24026,6 +24301,12 @@ function _echoProposeEdit(r,c,chosen){
     if(key===r.color){ ok(); _echoReply('이미 그 색이에요.',{lines:[_echoLineOf(r)]}); return; }
     const cell=cells.find(x=>x.key===key);
     values.color=key; changes.push(['새 색',(cell&&cell.name)||c.value||'']); p.color=key;
+  }else if(c.field==='remind'){
+    if(!r.time){ ok(); _echoReply('시간이 없는 일정이라 알림을 정할 수 없어요. 먼저 시간을 정해 주세요. 예: "'+(r.title||'그거')+' 3시로 옮겨"',{lines:[_echoLineOf(r)]}); return; }
+    const cur=_remList(r.reminders);
+    const nv=c.value==='default'?null:(_remList(c.remind||[])||[]);
+    if(JSON.stringify(cur)===JSON.stringify(nv)){ ok(); _echoReply('이미 그렇게 돼 있어요. 알림: '+_remSummary(cur,false),{lines:[_echoLineOf(r)]}); return; }
+    values.reminders=nv; changes.push(['알림',_remSummary(nv,false)]); if(nv!=null) p.reminders=nv;
   }else{
     const old=r.memo||'';
     let v=c.field==='memoClear'?'':(c.field==='memoAdd'&&old.trim()?old+'\n'+(c.value||''):(c.value||''));
@@ -24052,6 +24333,7 @@ async function _echoRunEditor(c){
       if(p.title!=null){ const el=document.getElementById('evTitle'); if(el) el.value=p.title; }
       if(p.color) selectColor(p.color);
       if(p.time) setEvTimeFields(p.time,p.endTime||'');
+      if(p.reminders&&p.time){ _evRem=p.reminders.slice(); _syncRemRow('ev'); }
       const rp=p.repeat;
       if(rp&&rp.type){
         _evRepeatWeekdays=(rp.weekdays||[]).slice().sort((a,b)=>a-b);
@@ -24072,6 +24354,7 @@ async function _echoRunEditor(c){
     if(p.memo!=null){ const el=document.getElementById('evMemo'); if(el) el.value=p.memo; }
     if(p.color) selectColor(p.color);
     if(p.time) setEvTimeFields(p.time,p.endTime||'');
+    if(p.reminders){ _evRem=p.reminders.slice(); _syncRemRow('ev'); }
     if(p.date||p.shiftDays){
       if(_selectedMode==='range'&&_rangeStart){
         const n=p.shiftDays!=null?p.shiftDays:Math.round((ECHO.parseYmd(p.date)-ECHO.parseYmd(_rangeStart))/864e5);
@@ -24300,6 +24583,7 @@ async function echoConfirm(i){
         const o={room_id:rid,user_id:_currentUser.id,date:c.date,title:_echoCut(c.title,ECHO_TITLE_MAX),time:c.time||null,end_time:c.end||null,
           color:c.color||effectiveDefaultColor('ev'),bar_style:'solid',recurring_yearly:false,repeat_type:'none'};
         if(mgid) o.multi_group_id=mgid;
+        if(c.reminders) o.reminders=c.reminders;
         return o;
       });
       const {data,error}=await supa.from('events').insert(rows).select('id');
@@ -33043,7 +33327,7 @@ function openTodoAddSheet(dateKeyStr, opts){
   _todoSingleDate=start;
   _todoRangeStart=start; _todoRangeEnd=null; _todoRangeFocus='start';
   _todoMultiDates=[start];
-  _todoStartTime=''; _todoEndTime='';
+  _todoStartTime=''; _todoEndTime=''; _tdRem=null; _tdRemOrig=null; _tdRemStart='';
   _todoColorKey=effectiveDefaultColor('todo');   // 기본 색상(사용자 설정) — 없으면 빈티지 [2026-09-10]
   _todoRepeat='none';
   _tdRepeatWeekdays=[]; _tdMonthlyMode='dom'; _tdNthWeek=1; _tdRepeatUntil=null;
@@ -33120,7 +33404,7 @@ async function openTodoEditSheet(id, opts){
   _todoSingleDate=start;
   _todoRangeStart=t.start_date||start; _todoRangeEnd=t.end_date||null; _todoRangeFocus='start';
   _todoMultiDates=(Array.isArray(t.multi_dates)&&t.multi_dates.length)?t.multi_dates.slice():[start];
-  _todoStartTime=t.start_time||''; _todoEndTime=t.end_time||'';
+  _todoStartTime=t.start_time||''; _todoEndTime=t.end_time||''; _tdRem=_remList(t.reminders); _tdRemOrig=_tdRem; _tdRemStart=_todoStartTime;
   _todoColorKey=(function(c){ if(!c)return 'c-vintage'; const f=(EVENT_COLORS||[]).find(function(x){ return x.hex===c||x.key===c; }); return f?f.key:c; })(t.color);
   _todoRepeat=t.repeat_type||'none';
   _tdRepeatWeekdays=Array.isArray(t.repeat_weekdays)?t.repeat_weekdays.slice():[];
@@ -33666,6 +33950,8 @@ function _readTodoTimeBox(which){
 function recomputeTodoTime(){
   _todoStartTime=_readTodoTimeBox('start');
   _todoEndTime=_readTodoTimeBox('end');
+  _tdRemStart=_todoStartTime;
+  try{ _syncRemRow('td'); }catch(_){}
 }
 /* 값으로 두 칸 채우기 — 편집 로드/초기화/picker 적용 공용 */
 function setTodoTimeFields(startV,endV){
@@ -34068,6 +34354,7 @@ async function _doSaveTodo(){
     multi_dates:multi_dates,
     start_time:_todoStartTime||null,
     end_time:_todoEndTime||null,
+    ..._tdRemF(),
     color:_curHex(),
     repeat_type:_todoRepeat||'none',
     repeat_weekdays: ((_todoRepeat==='weekly')||(_todoRepeat==='monthly'&&_tdMonthlyMode==='nth')) ? ((_tdRepeatWeekdays&&_tdRepeatWeekdays.length)?_tdRepeatWeekdays.slice():null) : null,
@@ -34106,6 +34393,7 @@ async function _doSaveTodo(){
           room_id:_currentRoom.id, user_id:_currentUser.id,
           title:fields.title, todo_type:'single', start_date:occDateT, end_date:null, multi_dates:null,
           start_time:fields.start_time, end_time:fields.end_time, color:fields.color,
+          ...(('reminders' in fields)?{reminders:fields.reminders}:{}),
           memo:fields.memo, member_keys:fields.member_keys,
         });
         if(eIns)throw eIns;
@@ -34123,6 +34411,7 @@ async function _doSaveTodo(){
           room_id:_currentRoom.id, user_id:_currentUser.id,
           title:fields.title, todo_type:'single', start_date:occDateT, end_date:null, multi_dates:null,
           start_time:fields.start_time, end_time:fields.end_time, color:fields.color,
+          ...(('reminders' in fields)?{reminders:fields.reminders}:{}),
           repeat_type:fields.repeat_type, repeat_weekdays:fields.repeat_weekdays,
           repeat_monthly_mode:fields.repeat_monthly_mode, repeat_nth_week:fields.repeat_nth_week,
           repeat_until:fields.repeat_until, repeat_interval:fields.repeat_interval, repeat_count:fields.repeat_count,
