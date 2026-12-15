@@ -22075,6 +22075,7 @@ function _gdListHTML(g){
    ⚠️ 정규식 뒤보기((?<!…))는 옛 iPhone(16.4 미만)에서 스크립트 전체가 죽어 쓰지 않는다 — 앞 글자를 묶음 1로 잡고(_eachP) 그 뒤부터 지운다. */
 const ECHO=(function(){
   const DOW='월화수목금토일';
+  const R=String.raw;
   const pad2=n=>n<10?'0'+n:''+n;
   const mk=(y,m,d)=>new Date(y,m-1,d);
   const dayOnly=d=>new Date(d.getFullYear(),d.getMonth(),d.getDate());
@@ -22086,13 +22087,22 @@ const ECHO=(function(){
   const wd=d=>(d.getDay()+6)%7+1;   // 월=1 … 일=7
   const mondayOf=d=>addDays(dayOnly(d),-(wd(d)-1));
   const daysBetween=(a,b)=>Math.round((Date.UTC(b.getFullYear(),b.getMonth(),b.getDate())-Date.UTC(a.getFullYear(),a.getMonth(),a.getDate()))/864e5);
-  const num=s=>{ if(s==null||s==='')return null; const v=parseInt(s,10); return isNaN(v)?null:v; };
+  const num=s=>{ if(s==null||s===''||!/^\d+$/.test(s))return null; return parseInt(s,10); };
+  const Y=d=>d.getFullYear(), Mo=d=>d.getMonth()+1;
 
-  const norm=s=>String(s||'').replace(/[​⁠]/g,'').replace(/[?!.~…,·]+/g,' ').replace(/\s+/g,' ').trim();
+  /* 해석기용 정리 — 문장부호는 빈칸으로. 단 숫자 사이의 '.'(12.24)·'~'(10~12시)는 남기고, 대소문자도 그대로(제목 'A팀') */
+  function softNorm(s){
+    return String(s||'').replace(/[​⁠]/g,'').replace(/(\d)\.(\d)/g,'$1\u0001$2').replace(/[?!.…,·？！]+/g,' ')
+      .replace(/\u0001/g,'.').replace(/~+(\s|$)/g,' ').replace(/\s+/g,' ').trim();
+  }
   const PARTICLE_ONLY=/^(에|에는|에서|은|는|을|를|이|가|로|으로|부터|까지|도|의|날|에도|쯤|경|께)$/;
+  /* '도·로'로 끝나지만 조사가 아닌 낱말(태권도·제주도 …) */
+  const KEEP_TAIL=/(태권도|유도|검도|기도|지도|제주도|독도|포도|온도|속도|진도|보도|도로|통로|진로|경로|위로|피로|미로|가로|세로|종로)$/;
+  /* 낱말 끝 조사 떼기 — 두 글자 이상 남을 때만. '의'는 떼지 않는다(회의·주간회의) */
   function stripParticle(w){
     for(const p of ['에서는','에서','에는','으로','부터','까지','이랑','에도']) if(w.endsWith(p)&&w.length-p.length>=2) return w.slice(0,w.length-p.length);
-    for(const p of ['을','를','은','는','에','로','도','의']) if(w.endsWith(p)&&w.length-p.length>=2) return w.slice(0,w.length-p.length);
+    if(KEEP_TAIL.test(w)) return w;
+    for(const p of ['을','를','은','는','에','로','도']) if(w.endsWith(p)&&w.length-p.length>=2) return w.slice(0,w.length-p.length);
     return w;
   }
   function loosenParticle(w){
@@ -22101,177 +22111,630 @@ const ECHO=(function(){
   }
 
   const RE_UNDO=/되돌|원래대로|실행\s*취소|언두|undo/i;
-  const RE_UNDO_BARE=/^(방금|아까)?\s*(거|것|꺼|일정|한\s*거)?\s*취소(해|해줘|해 줘|해주세요|하기|할래|요)?$/;
-  const RE_DELETE=/삭제|지워|지우|지울|없애|빼줘|취소/;
+  const RE_UNDO_BARE=/^(?:(?:아니|아니야|아냐|아니요|아뇨)\s*)?(방금|아까)?\s*(거|것|꺼|일정|한\s*거)?\s*취소(해|해줘|해 줘|해주세요|하기|할래|요)?$/;
+  const RE_DELETE=/삭제|지워|지우|지울|없애|빼\s?줘|빼\s?주|취소|없어졌|제거|날려/;
   /* '오늘 만든 · 어제 추가한 · 방금 생성한' — 일정을 만든 날(지우기) */
   const RE_MADE_ON=/(오늘|어제|그제|그저께|방금|아까)\s*(?:생성|추가|등록|입력)(?:한|했던|된|해\s*둔|해둔)|(오늘|어제|그제|그저께|방금|아까)\s*(?:만든|만들었던|넣은|넣었던|잡은|잡았던|적은)/;
   const RE_HELP=/^(도움말|도움|사용법|help|명령어)$|뭐\s*할\s*수\s*있|어떻게\s*(써|쓰|사용)|뭘\s*할\s*수/i;
-  const RE_MOVE=/옮겨|옮기|옮길|미뤄|미루|미룰|연기|당겨|당기|당길|변경|바꿔|바꾸|바꿀|수정/;
-  const RE_CREATE=/추가|만들어|만들자|넣어|넣기|넣자|등록|잡아|잡자|생성|적어|기록해|저장|예약해|메모해/;
-  const RE_FIND=/언제|찾아|찾기|찾을|검색|있어|있나|있니|있지|있냐|있었|있을|있음|뭐야|뭐지|뭐\s*있|뭐가|보여|알려|몇\s*시|확인|어때|잡혀|예정/;
+  const RE_MOVE=/옮겨|옮기|옮길|미뤄|미루|미룰|연기|당겨|당기|당길|변경|바꿔|바꾸|바꿀|수정|늦춰|늦추|늦출|앞당|땡겨|밀어|이동|조정/;
+  const RE_CREATE=/추가|만들어|만들자|넣어|넣기|넣자|등록|잡아|잡자|생성|적어|기록해|저장|예약해|메모해|기억해|입력|써\s?줘|써\s?주|올려\s?줘|올려\s?주/;
+  const RE_FIND=new RegExp(R`언제|찾아|찾기|찾을|검색|조회|있어|있나|있니|있지|있냐|있었|있을|있음|있는지|뭐야|뭐지|뭐\s*있|뭐가|보여|알려|몇\s*시|확인|어때|잡혀|예정|`
+    +R`뭐\s*해|뭐\s*하|뭐\s*했|뭐였|뭐\s*할|며칠|몇\s*일|무슨\s*요일|비어|비었|한가|시간\s*(?:돼|되)|남았|`
+    +R`브리핑|정리해|요약|말해\s?줘|말해\s?주|읽어\s?줘|읽어\s?주|봐\s?줘|봐\s?주|바빠|바쁘|바쁜|어디|잡혔|더라|언제임|뭐임`);
 
-  const TAIL='(?:\\s*(에는|에|날|부터|까지|으로|로|쯤|께))?';
+  /* ── 날짜 낱말 하나 ── date·to(기간)·shift(상대)·target(뒤에 '로')·vague·span·alt(새로 만들 때의 풀이)·prev(지난 일을 물을 때의 풀이) */
+  const tok=o=>Object.assign({date:null,to:null,shift:null,target:false,vague:false,span:null,pos:0,alt:null,prev:null},o);
+  /* 찾기·지우기에 쓰는 날짜 — 지난 일을 묻는 말(past)이 아니면 다가오는 쪽 */
+  const forAsk=(t,past)=>!t?null:(past?(t.prev||t.date):(t.alt||t.date));
+  const otherAsk=(t,past)=>(!t||past||!t.alt)?null:t.date;
+  /* 만들기·옮길 곳에 쓰는 날짜. 주말처럼 이틀이면 이미 지난 첫날 대신 오늘 */
+  function forNew(t,today){
+    if(!t) return null;
+    if(t.alt) return t.alt;
+    const d=t.date, e=t.to;
+    if(d&&e&&!t.vague&&d<today&&!(e<today)) return today;
+    return d;
+  }
+
+  const TAIL=R`(?:\s*(에서는|에서|에는|에|날|부터|까지|으로|로|쯤|께))?`;
   const DUR={'하루':1,'이틀':2,'사흘':3,'나흘':4,'닷새':5,'엿새':6,'이레':7,'열흘':10,'일주일':7,'한주':7,'한주일':7,'두주':14,'세주':21};
+  const DUR_NUM={'한':1,'두':2,'세':3,'네':4,'다섯':5,'여섯':6};
   function weekOff(w){ const x=w.replace(/ /g,''); if(/^(다다음|다담)/.test(x))return 2; if(/^(다음|담)/.test(x))return 1; if(/^(지난|저번)/.test(x))return -1; return 0; }
   function monthOff(w){ const x=w.replace(/ /g,''); if(x.startsWith('다다음'))return 2; if(/^(다음|담)/.test(x))return 1; if(/^(지난|저번)/.test(x))return -1; return 0; }
-  function hour(mer,h,after){
+  /* hint = 문장에 따로 나온 '아침·저녁'('저녁 약속 7시' → 오후) */
+  function hour(mer,h,after,hint){
     if(h>24)return null;
+    if(mer==='24') return h===24?0:h;
     if(mer==='오전'||mer==='아침'||mer==='새벽') return h===12?0:h;
     if(mer==='오후'||mer==='저녁'||mer==='밤'||mer==='낮'||mer==='점심'){ if(mer==='밤'&&h===12)return 0; return h<12?h+12:h; }
     if(h===24)return 0;
     if(after!=null){ if(h<=after&&h+12>after&&h+12<24)return h+12; return h; }
     if(h>=13||h===0)return h;
+    if(hint==='pm') return h<12?h+12:h;
+    if(hint==='am') return h;
     if(h>=1&&h<=6)return h+12;   // '3시' 는 보통 오후
     return h;
   }
+  /* 따로 나온 때 낱말로 오전/오후 짐작 — 그 시간에 어울릴 때만('아침 운동 3시' 의 3시는 아침이 아니다) */
+  function hintFor(w,h){
+    if(w==='오전') return 'am';
+    if(w==='오후') return 'pm';
+    if(w==='아침') return h>=5&&h<=11?'am':null;
+    if(w==='새벽') return h>=1&&h<=6?'am':null;
+    if(w==='저녁') return h>=5&&h<=11?'pm':null;
+    if(w==='밤') return h>=6&&h<=11?'pm':(h>=1&&h<=4?'am':null);
+    return null;
+  }
   const hm=(h,m)=>pad2(h)+':'+pad2(m);
 
-  function Scan(s,today,moveMode){
-    this.s=s; this.today=today; this.moveMode=moveMode; this.dates=[]; this.time=null; this.endTime=null;
+  /* ── 문장에서 찾은 시간 하나(범위면 끝 시간도) ── mer '24' = 24시간 표기 */
+  const ttok=(mer,h,m,o)=>Object.assign({mer:mer||null,h,m,endMer:null,endH:null,endM:null,target:false,range:false,pos:0,time:null,end:null,free:false},o);
+  function ttEnd(t,sh){
+    t.end=null;
+    if(t.endH==null) return;
+    const pm=t.mer==='오후'||t.mer==='저녁'||t.mer==='밤';
+    const eh=hour(t.endMer!=null?t.endMer:(pm?'오후':null),t.endH,t.endMer==null?sh:null);
+    if(eh==null) return;
+    // 끝이 시작보다 이르면(밤 10시~새벽 2시) 끝 시간은 두지 않는다
+    if(eh*60+(t.endM||0)>sh*60+t.m) t.end=hm(eh,t.endM||0);
   }
-  Scan.prototype._blank=function(start,len){ this.s=this.s.slice(0,start)+' '.repeat(len)+this.s.slice(start+len); };
-  // 찾은 자리를 빈칸으로(위치는 남겨 순서를 지킨다) — f(m) 의 m[i] 는 Dart group(i)
-  Scan.prototype._each=function(re,f){ for(;;){ const m=re.exec(this.s); if(!m)return; f(m,m.index); this._blank(m.index,m[0].length); } };
-  // 앞 글자 묶음(1번)을 빼고 — 뒤보기 대신
-  Scan.prototype._eachP=function(re,f){ for(;;){ const m=re.exec(this.s); if(!m)return; const pre=m[1]||''; const g=[m[0].slice(pre.length)].concat(m.slice(2)); const st=m.index+pre.length; f(g,st); this._blank(st,g[0].length); } };
-  const isTarget=g=>{ const t=g[g.length-1]; return t==='로'||t==='으로'; };
-  Scan.prototype._add=function(g,pos,o){ this.dates.push({date:o.d||null,to:o.to||null,shift:null,target:isTarget(g),vague:!!o.vague,pos}); };
+  function ttResolve(t,hint){
+    const hh=hintFor(hint,t.h);
+    const sh=hour(t.mer,t.h,null,hh);
+    if(sh==null) return;
+    t.time=hm(sh,t.m);
+    t.free=t.mer==null&&hh==null&&t.h>=1&&t.h<=11;
+    ttEnd(t,sh);
+  }
+  /* 오전·오후 없이 말한 시간을 ref('HH:MM')에 가까운 쪽으로 다시 고른다 */
+  function ttNear(t,ref){
+    if(!t.free) return;
+    const p=ref.split(':'); const r=(+p[0])*60+(+p[1]);
+    const a=t.h*60+t.m, b=(t.h+12)*60+t.m;
+    const cur=+t.time.slice(0,2);
+    const pick=Math.abs(a-r)===Math.abs(b-r)?cur:(Math.abs(a-r)<Math.abs(b-r)?t.h:t.h+12);
+    t.time=hm(pick,t.m); t.free=false; ttEnd(t,pick);
+  }
+
+  function Scan(s,today,moveMode){
+    this.s=s; this.today=today; this.moveMode=moveMode; this.dates=[]; this.time=null; this.endTime=null; this.parts=[];   // parts = '저녁에'·'점심때' 처럼 조사가 붙어 지워진 때 낱말
+    this.tms=[]; this.sourceTime=null; this.ampmFree=false; this.relMin=null; this.shiftMin=null; this.durTarget=false; this.lenMin=null; this.lone=null;
+  }
+  // 찾은 자리를 빈칸으로(위치는 남겨 순서를 지킨다). pre = '앞 글자' 묶음 번호(뒤보기 대신 — 그 글자는 지우지 않는다). f(m, 시작 위치)
+  Scan.prototype._each=function(re,f,pre){
+    for(;;){
+      const m=re.exec(this.s); if(!m)return;
+      const st=m.index+(pre&&m[pre]?m[pre].length:0), en=m.index+m[0].length;
+      f(m,st,en);
+      this.s=this.s.slice(0,st)+' '.repeat(en-st)+this.s.slice(en);
+    }
+  };
+  const isTarget=m=>{ const t=m[m.length-1]; return t==='로'||t==='으로'; };
+  Scan.prototype._add=function(m,pos,o){ this.dates.push(tok({date:o.d||null,to:o.to||null,target:isTarget(m),vague:!!o.vague,span:o.span||null,pos,alt:o.alt||null,prev:o.prev||null})); };
+
+  Scan.prototype._durations=function(){
+    const self=this;
+    const nw=R`(\d{1,2}|한|두|세|네|다섯|여섯)`;
+    const dir=R`(뒤로|뒤에|뒤|후로|후에|후|전으로|전에|전|늦게|일찍|앞으로|있다가|이따가|이따)`;
+    const verbAhead=R`(?=\s*(?:미뤄|미루|미룰|당겨|당기|당길|늦춰|늦추|늦출|앞당|연기|땡겨|밀어))`;
+    function take(en,min,d,tail){
+      if((d||'').endsWith('로')||tail==='로'||tail==='으로') self.durTarget=true;
+      const back=/^(전|일찍|앞)/.test(d||'')||(d==null&&/당겨|당기|당길|앞당|땡겨/.test(self.s.slice(en)));
+      if(self.moveMode) self.shiftMin=(self.shiftMin||0)+(back?-min:min);
+      else if(!back){ if(self.relMin==null) self.relMin=min; }
+    }
+    const tailDir=this.moveMode?'(?:'+R`\s*`+dir+'|'+verbAhead+')':R`\s*`+dir;
+    // 1시간 30분 뒤 · 한 시간 반 · 2시간 뒤로
+    this._each(new RegExp(nw+R`\s*시간(?:\s*(\d{1,2})\s*분|\s*(반))?(?:만|씩)?`+tailDir+R`(?:\s*(에|으로|로))?`),(m,st,en)=>{
+      let h=num(m[1]); if(h==null) h=DUR_NUM[m[1]]||1;
+      let mi=num(m[2]); if(mi==null) mi=m[3]!=null?30:0;
+      take(en,h*60+mi,m[4],m[5]);
+    });
+    this._each(new RegExp(R`반\s*시간(?:만|씩)?`+tailDir+R`(?:\s*(에|으로|로))?`),(m,st,en)=>take(en,30,m[1],m[2]));
+    this._each(new RegExp(R`(\d{1,3})\s*분(?:만|씩)?`+tailDir+R`(?:\s*(에|으로|로))?`),(m,st,en)=>take(en,+m[1],m[2],m[3]));
+  };
+  /* 만들기: '2시간 동안' · '3시부터 2시간' — 끝 시간 = 시작 + 이만큼(분) */
+  Scan.prototype._lengths=function(){
+    const self=this;
+    const nw=R`(\d{1,2}|한|두|세|네|다섯|여섯)`;
+    const minOf=m=>{ let h=num(m[1]); if(h==null) h=DUR_NUM[m[1]]||1; let mi=num(m[2]); if(mi==null) mi=m[3]!=null?30:0; return h*60+mi; };
+    const from=new RegExp(R`부터\s*`+nw+R`\s*시간(?:\s*(\d{1,2})\s*분|\s*(반))?(?:\s*동안)?(?![가-힣])`).exec(this.s);
+    if(from){
+      this.lenMin=minOf(from);
+      const a=from.index+2, b=from.index+from[0].length;   // '부터' 는 시간 말에 남긴다
+      this.s=this.s.slice(0,a)+' '.repeat(b-a)+this.s.slice(b);
+      return;
+    }
+    this._each(new RegExp(nw+R`\s*시간(?:\s*(\d{1,2})\s*분|\s*(반))?\s*(?:동안|짜리)`),m=>{ if(self.lenMin==null) self.lenMin=minOf(m); });
+  };
 
   Scan.prototype.times=function(){
     const self=this;
     const mer='(오전|오후|아침|점심|낮|저녁|밤|새벽)';
-    const one='(?:'+mer+'\\s*)?(\\d{1,2})\\s*(?:시(?!간)\\s*(?:(\\d{1,2})\\s*분|(반))?|:(\\d{2}))';
-    this._each(new RegExp(one+'\\s*(?:부터|에서|~|-|–)\\s*'+one+'\\s*(?:까지)?'),m=>{
-      const sh=hour(m[1],+m[2]); if(sh==null)return;
+    this._durations();
+    if(!this.moveMode) this._lengths();
+    // '3시쯤 · 3시경에 · 3시 정도' — 어림 말은 시간에 붙여 지운다('3시 경복궁' 의 경은 남긴다)
+    const about=R`(?:\s*(?:쯤|정도|(?:경|께)(?=에|으로|로|\s|$)))?`;
+    const one='(?:'+mer+R`\s*)?(\d{1,2})\s*(?:시(?!간)\s*(?:(\d{1,2})\s*분(?!기)|(반))?|:(\d{2}))`;
+    const tgt=x=>x==='로'||x==='으로';
+    // 3시~5시 · 오후 3시부터 5시까지 · 15:00-17:00 · (옮기기) 3시에서 4시로
+    this._each(new RegExp(one+R`\s*(부터|에서|~|-|–)\s*`+one+about+R`\s*(까지)?(?:\s*사이(?:에)?)?(?:\s*(으로|로))?`),(m,st)=>{
       let sm=num(m[3]!=null?m[3]:m[5]); if(sm==null) sm=m[4]!=null?30:0;
-      const eh=hour(m[6]!=null?m[6]:((m[1]==='오후'||m[1]==='저녁'||m[1]==='밤')?'오후':null), +m[7], m[6]==null?sh:null);
-      let em=num(m[8]!=null?m[8]:m[10]); if(em==null) em=m[9]!=null?30:0;
-      if(sm>59||em>59||eh==null)return;
-      if(self.time==null) self.time=hm(sh,sm);
-      if(self.endTime==null) self.endTime=hm(eh,em);
+      let em=num(m[9]!=null?m[9]:m[11]); if(em==null) em=m[10]!=null?30:0;
+      const sh=+m[2], eh=+m[8];
+      if(sm>59||em>59||sh>24||eh>24) return;
+      const smer=m[5]!=null?'24':m[1], emer=m[11]!=null?'24':m[7];
+      if(self.moveMode&&m[6]==='에서'&&m[12]==null){
+        // '3시에서 4시로' — 앞이 원래 시간, 뒤가 새 시간
+        self.tms.push(ttok(smer,sh,sm,{pos:st}));
+        self.tms.push(ttok(emer,eh,em,{pos:st+1,target:true}));
+        return;
+      }
+      self.tms.push(ttok(smer,sh,sm,{pos:st,target:m[13]!=null,endMer:emer||null,endH:eh,endM:em,range:true}));
     });
-    this._each(/(\d{1,2})\s*[-~]\s*(\d{1,2})\s*시(?!간)/,m=>{
-      const sh=hour(null,+m[1]); if(sh==null)return;
-      const eh=hour(null,+m[2],sh);
-      if(self.time==null) self.time=hm(sh,0);
-      if(eh!=null&&self.endTime==null) self.endTime=hm(eh,0);
+    this._each(new RegExp('(?:'+mer+R`\s*)?(\d{1,2})\s*[-~]\s*(\d{1,2})\s*시(?!간)(?:\s*(까지))?(?:\s*(으로|로))?`),(m,st)=>{
+      const sh=+m[2], eh=+m[3];
+      if(sh>24||eh>24) return;
+      self.tms.push(ttok(m[1],sh,0,{pos:st,target:m[5]!=null,endH:eh,endM:0,range:true}));
     });
-    this._each(new RegExp(mer+'?\\s*(\\d{1,2})\\s*시(?!간)\\s*(?:(\\d{1,2})\\s*분|(반))?(?:\\s*(에|쯤|부터|으로|로|까지))?'),m=>{
-      const h=hour(m[1],+m[2]); let mi=num(m[3]); if(mi==null) mi=m[4]!=null?30:0;
-      if(h==null||mi>59)return;
-      if(self.time==null) self.time=hm(h,mi);
+    this._each(new RegExp(mer+R`?\s*(\d{1,2})\s*시(?!간)\s*(?:(\d{1,2})\s*분(?!기)|(반))?`+about+R`(?:\s*(에서|에|부터|으로|로|까지))?`),(m,st)=>{
+      const h=+m[2]; let mi=num(m[3]); if(mi==null) mi=m[4]!=null?30:0;
+      if(h>24||mi>59) return;
+      self.tms.push(ttok(m[1],h,mi,{pos:st,target:tgt(m[5])}));
     });
-    this._eachP(/(^|\D)([01]?\d|2[0-3]):([0-5]\d)(?!\d)(?:\s*(에|부터|으로|로))?/,g=>{ if(self.time==null) self.time=hm(+g[1],+g[2]); });
-    this._each(/정오(?:\s*(에|으로|로))?/,()=>{ if(self.time==null) self.time='12:00'; });
-    this._each(/자정(?:\s*(에|으로|로))?/,()=>{ if(self.time==null) self.time='00:00'; });
-  };
+    this._each(new RegExp(R`(^|\D)([01]?\d|2[0-3]):([0-5]\d)(?!\d)`+about+R`(?:\s*(에서|에|부터|으로|로))?`),(m,st)=>{
+      self.tms.push(ttok('24',+m[2],+m[3],{pos:st,target:tgt(m[4])}));
+    },1);
+    this._each(/정오(?:\s*(에|으로|로))?/,(m,st)=>self.tms.push(ttok('24',12,0,{pos:st,target:tgt(m[1])})));
+    this._each(/자정(?:\s*(에|으로|로))?/,(m,st)=>self.tms.push(ttok('24',0,0,{pos:st,target:tgt(m[1])})));
 
+    // '저녁에 회식' 의 '저녁에' 는 제목이 아니라 때를 가리키는 말 — 지우고, 오전/오후 짐작에만 쓴다
+    let hint=null;
+    this._each(/(^|[^가-힣])(오전|아침|새벽|오후|저녁|밤|점심|낮)(?:에는|에도|에|엔|때에는|때는|때에|때엔|때|쯤에|쯤)(?![가-힣])/,m=>{ if(hint==null) hint=m[2]; if(self.parts.indexOf(m[2])<0) self.parts.push(m[2]); },1);
+    const hmm=/(?:^|[^가-힣])(오전|아침|새벽|오후|저녁|밤)(?![가-힣])/.exec(this.s);
+    if(hmm&&hint==null) hint=hmm[1];
+
+    this.tms.sort((a,b)=>a.pos-b.pos);
+    this.tms.forEach(t=>ttResolve(t,hint));
+    this.tms=this.tms.filter(t=>t.time!=null);
+    const tms=this.tms;
+    if(!tms.length) return;
+    if(!this.moveMode){
+      const pick=tms.find(t=>t.range)||tms[0];
+      this.time=pick.time; this.endTime=pick.end;
+      if(this.endTime==null&&this.lenMin!=null){
+        const e=(+this.time.slice(0,2))*60+(+this.time.slice(3,5))+this.lenMin;
+        if(e<24*60) this.endTime=hm(Math.floor(e/60),e%60);
+      }
+      return;
+    }
+    let target=null;
+    for(let i=tms.length-1;i>=0;i--){ if(tms[i].target){ target=tms[i]; break; } }
+    if(!target) target=tms[tms.length-1];
+    const src=tms.find(t=>t!==target)||null;
+    if(src&&target.free) ttNear(target,src.time);
+    this.time=target.time; this.endTime=target.end;
+    this.sourceTime=src?src.time:null;
+    this.ampmFree=!src&&target.free;
+    this.lone=tms.length===1&&!target.target?target:null;
+  };
+  /* 옮기기 문장에 '로'가 안 붙은 시간 하나뿐일 때 — 날짜에 '로'가 붙어 있으면 그건 원래 시간이다('3시 회의 금요일로') */
+  Scan.prototype.timeIsSourceIfDateTargets=function(){
+    const t=this.lone;
+    if(!t||!this.dates.some(d=>d.target&&d.pos>t.pos)) return;
+    this.sourceTime=t.time; this.time=null; this.endTime=null; this.ampmFree=false;
+  };
+  Scan.prototype.hasTarget=function(){ return this.dates.some(d=>d.target)||this.tms.some(t=>t.target)||this.durTarget; };
+
+  /* 연도 없이 말한 월·일이 아직 안 온 날이면, 지난 일을 물을 땐 지난해 그날('3월 5일에 뭐 했지') */
+  Scan.prototype.prevYear=function(dt){
+    if(!(dt>this.today)) return null;
+    const n=mk(Y(dt)-1,Mo(dt),dt.getDate());
+    return Mo(n)===Mo(dt)?n:null;
+  };
+  /* 연도 없이 말한 월·일이 두 달 넘게 지난 날짜면, 새 일정은 다음 해 그날로 본다(6월에 '1월 5일 회의 추가') */
+  Scan.prototype.altYear=function(dt){
+    if(daysBetween(dt,this.today)<=60) return null;
+    const n=mk(Y(dt)+1,Mo(dt),dt.getDate());
+    return Mo(n)===Mo(dt)?n:null;
+  };
+  /* 연도 없는 월·일은 오늘에서 가까운 쪽(±반년)으로 — 12월에 '1월 5일'은 내년, '12월 10일'은 올해 */
   Scan.prototype.nearYear=function(mo,d){
-    const t=this.today; let c=mk(t.getFullYear(),mo,d);
-    if(daysBetween(c,t)>183) c=mk(t.getFullYear()+1,mo,d);
-    if(daysBetween(t,c)>183) c=mk(t.getFullYear()-1,mo,d);
+    const t=this.today; let c=mk(Y(t),mo,d);
+    if(daysBetween(c,t)>183) c=mk(Y(t)+1,mo,d);
+    if(daysBetween(t,c)>183) c=mk(Y(t)-1,mo,d);
     return c;
   };
   const validMd=(mo,d)=>mo>=1&&mo<=12&&d>=1&&d<=31;
 
+  /* 날짜가 정해진 기념일(음력 명절은 뺌) — 조사('에·날·로')가 붙어야 날짜로 읽는다('크리스마스 파티'는 제목) */
+  const HOLIDAYS=[
+    [R`크리스마스\s*이브|성탄\s*전야`,12,24],[R`크리스마스|성탄절`,12,25],[R`새해\s*첫\s*날|신정`,1,1],
+    [R`발렌타인\s*데이|밸런타인\s*데이|발렌타인|밸런타인`,2,14],[R`삼일절|3\.1절`,3,1],[R`화이트\s*데이`,3,14],[R`만우절`,4,1],[R`식목일`,4,5],
+    [R`근로자의\s*날|노동절`,5,1],[R`어린이\s*날`,5,5],[R`어버이\s*날`,5,8],[R`스승의\s*날`,5,15],[R`현충일`,6,6],[R`제헌절`,7,17],
+    [R`광복절`,8,15],[R`개천절`,10,3],[R`한글날`,10,9],[R`할로윈\s*데이|할로윈|핼러윈`,10,31],[R`빼빼로\s*데이`,11,11]
+  ];
+  /* 오늘부터 처음 오는 그 날(오늘 포함) */
+  function nextMd(today,mo,d){ const c=mk(Y(today),mo,d); return c<today?mk(Y(today)+1,mo,d):c; }
+  /* 낱말이 기념일 이름 하나뿐이면 그 날짜('크리스마스 일정' → 12월 25일) */
+  function holidayOf(word,today){
+    const w=word.replace(/ /g,'');
+    for(const [pat,mo,d] of HOLIDAYS){ if(new RegExp('^(?:'+pat+')(?:날)?$').test(w)) return nextMd(today,mo,d); }
+    return null;
+  }
+  /* 제목 안에 든 기념일('크리스마스 파티') → 그 날짜 */
+  function holidayIn(title,today){
+    for(const [pat,mo,d] of HOLIDAYS){ if(new RegExp('(?:^|[^가-힣])(?:'+pat+')').test(title)) return nextMd(today,mo,d); }
+    return null;
+  }
+
   Scan.prototype.datesScan=function(){
     const self=this, today=this.today, t=TAIL, mv=this.moveMode;
-    const dir='(뒤로|뒤에|뒤|후로|후에|후|전으로|전에|전|늦게|일찍|앞으로)';
+    const moveVerb=R`(?=\s*(?:미뤄|미루|미룰|당겨|당기|당길|늦춰|늦추|늦출|앞당|연기|땡겨|밀어))`;
+    const yearOf=(m1,m2)=>m1!=null?+m1:(m2==='올해'?Y(today):m2==='내년'?Y(today)+1:m2==='작년'?Y(today)-1:null);
+    // 2027년 1월 5일 · 내년 1월 5일 · 1월 5일 — '26일 미뤄'(며칠 미루기)보다 먼저 읽는다
+    this._each(new RegExp(R`(?:(\d{4})\s*년\s*|(올해|내년|작년)\s*)?(\d{1,2})\s*월\s*(\d{1,2})\s*일(?:날)?`+t),(m,st)=>{
+      const mo=+m[3], d=+m[4];
+      if(!validMd(mo,d)) return;
+      const y=yearOf(m[1],m[2]);
+      const dt=y!=null?mk(y,mo,d):self.nearYear(mo,d);
+      if(Mo(dt)!==mo){ self._add(m,st,{d:today,vague:true}); return; }   // 2월 30일 — 없는 날짜라 다시 묻게
+      self._add(m,st,{d:dt,alt:y==null?self.altYear(dt):null,prev:y==null?self.prevYear(dt):null});
+    });
+    // 12/25 · 12.25
+    this._each(new RegExp(R`(^|[^\d:./])(\d{1,2})[./](\d{1,2})(?![\d:./])(?=$|\s|일|에|부터|까지|으로|로|은|는|날|쯤)(?:일)?`+t),(m,st)=>{
+      const mo=+m[2], d=+m[3];
+      if(!validMd(mo,d)) return;
+      const dt=self.nearYear(mo,d);
+      if(Mo(dt)!==mo) return;
+      self._add(m,st,{d:dt,alt:self.altYear(dt),prev:self.prevYear(dt)});
+    },1);
+    // 상대: 3일 뒤 · 2주 후 · 한 달 뒤 · 이틀 전 (옮기기 땐 '하루 미뤄'·'2주 당겨'처럼 뒤·후 없이도)
+    const dir=R`(뒤로|뒤에|뒤|후로|후에|후|전으로|전에|전|늦게|일찍|앞으로)`;
     const dirOpt=mv?dir+'?':dir;
-    const neg=w=>/^(전|일찍|앞)/.test(w||'')?-1:1;
-    this._each(new RegExp('(\\d{1,3})\\s*(일|주일|주|달|개월)\\s*'+dir+'(?:\\s*(에|으로|로))?'),(m,pos)=>{
-      const n=+m[1], u=m[2], sign=neg(m[3]);
+    const dirNum=mv?'(?:'+R`\s*`+dir+'|'+moveVerb+')':R`\s*`+dir;
+    const sgn=x=>/^(전|일찍|앞)/.test(x||'')?-1:1;
+    this._each(new RegExp(R`(\d{1,3})\s*(일|주일|주|달|개월)(?:만|씩)?`+dirNum+R`(?:\s*(에|으로|로))?`),(m,st)=>{
+      const n=+m[1], u=m[2], sign=sgn(m[3]);
       if(u==='달'||u==='개월'){
-        self.dates.push(mv?{shift:sign*n*30,pos}:{date:addMonths(today,sign*n),pos});
+        self.dates.push(mv?tok({shift:sign*n*30,pos:st}):tok({date:addMonths(today,sign*n),pos:st}));
         return;
       }
       const days=sign*n*(u==='일'?1:7);
-      self.dates.push(mv?{shift:days,pos}:{date:addDays(today,days),pos});
+      self.dates.push(mv?tok({shift:days,pos:st}):tok({date:addDays(today,days),pos:st}));
     });
-    this._each(new RegExp('(한\\s*달)\\s*'+dirOpt+'(?:\\s*(에|으로|로))?'),(m,pos)=>{
-      const sign=neg(m[2]);
-      self.dates.push(mv?{shift:sign*daysBetween(today,addMonths(today,1)),pos}:{date:addMonths(today,sign),pos});
+    this._each(new RegExp(R`(한\s*달)\s*`+dirOpt+R`(?:\s*(에|으로|로))?`),(m,st)=>{
+      const sign=sgn(m[2]);
+      self.dates.push(mv?tok({shift:sign*daysBetween(today,addMonths(today,1)),pos:st}):tok({date:addMonths(today,sign),pos:st}));
     });
-    this._eachP(new RegExp('(^|[^가-힣])(하루|이틀|사흘|나흘|닷새|엿새|이레|열흘|일주일|한\\s*주일?|두\\s*주|세\\s*주)(?!\\s*(종일|동안|간|내내))\\s*'+dirOpt+'(?:\\s*(에|으로|로))?'),(g,pos)=>{
-      const n=DUR[g[1].replace(/ /g,'')]||1, sign=neg(g[3]);
-      self.dates.push(mv?{shift:sign*n,pos}:{date:addDays(today,sign*n),pos});
+    this._each(new RegExp(R`(^|[^가-힣])(하루|이틀|사흘|나흘|닷새|엿새|이레|열흘|일주일|한\s*주일?|두\s*주|세\s*주)(?!\s*(?:종일|동안|간|내내))(?:만|씩)?\s*`+dirOpt+R`(?:\s*(에|으로|로))?`),(m,st)=>{
+      const n=DUR[m[2].replace(/ /g,'')]||1, sign=sgn(m[3]);
+      self.dates.push(mv?tok({shift:sign*n,pos:st}):tok({date:addDays(today,sign*n),pos:st}));
+    },1);
+    // 크리스마스에 · 어린이날로 — 조사가 붙은 기념일
+    for(const [pat,mo,d] of HOLIDAYS){
+      this._each(new RegExp('(^|[^가-힣])(?:'+pat+R`)(?:\s?날(에서는|에서|에는|에|부터|까지|으로|로)?|(에서는|에서|에는|에|부터|까지|으로|로))(?![가-힣])`),(m,st)=>{
+        const tail=m[2]!=null?m[2]:m[3];
+        self.dates.push(tok({date:nextMd(today,mo,d),target:tail==='로'||tail==='으로',pos:st}));
+      },1);
+    }
+    // 이번 달 말일 · 다음 달 말 · 3월 말 · 월말
+    const endAhead=R`(?=$|\s|에|까지|부터|으로|로|쯤)`;
+    const first1=mk(Y(today),Mo(today),1);
+    this._each(new RegExp(R`(이번\s*달|이달|다음\s*달|담달|다다음\s*달|지난\s*달|저번\s*달)\s*(?:말일|마지막\s*날|말)`+endAhead+t),(m,st)=>{
+      const b=addMonths(first1,monthOff(m[1]));
+      self._add(m,st,{d:mk(Y(b),Mo(b),daysIn(Y(b),Mo(b)))});
     });
-    // 2027년 1월 5일 · 내년 1월 5일 · 1월 5일
-    this._each(new RegExp('(?:(\\d{4})\\s*년\\s*|(올해|내년|작년)\\s*)?(\\d{1,2})\\s*월\\s*(\\d{1,2})\\s*일(?:날)?'+t),(m,pos)=>{
-      const mo=+m[3], d=+m[4]; if(!validMd(mo,d))return;
-      const ty=today.getFullYear();
-      const y=m[1]!=null?+m[1]:({'올해':ty,'내년':ty+1,'작년':ty-1})[m[2]];
-      self._add(m,pos,{d:y!=null?mk(y,mo,d):self.nearYear(mo,d)});
-    });
-    // 12/25 · 12.25
-    this._eachP(new RegExp('(^|[^\\d:./])(\\d{1,2})[./](\\d{1,2})(?![\\d:./])(?:일)?'+t),(g,pos)=>{
-      const mo=+g[1], d=+g[2]; if(!validMd(mo,d))return;
-      self._add(g,pos,{d:self.nearYear(mo,d)});
-    });
+    this._each(new RegExp(R`(^|[^가-힣\d])(\d{1,2})\s*월\s*(?:말일|마지막\s*날|말)`+endAhead+t),(m,st)=>{
+      const mo=+m[2];
+      if(mo<1||mo>12) return;
+      const b=self.nearYear(mo,1);
+      self._add(m,st,{d:mk(Y(b),Mo(b),daysIn(Y(b),Mo(b)))});
+    },1);
+    this._each(new RegExp(R`(^|[^가-힣])(?:월말|말일|마지막\s*날)`+endAhead+t),(m,st)=>{
+      self._add(m,st,{d:mk(Y(today),Mo(today),daysIn(Y(today),Mo(today)))});
+    },1);
+    // 3월 · 내년 1월 (그 달 전체)
+    this._each(new RegExp(R`(?:(\d{4})\s*년\s+|(올해|내년|작년)\s+|(^|[^\d가-힣]))(\d{1,2})\s*월(?=$|\s|에|부터|까지|달|은|는|으로|로)(?:달)?`+t),(m,st)=>{
+      const mo=+m[4];
+      if(mo<1||mo>12) return;
+      let y=yearOf(m[1],m[2]); if(y==null) y=Y(self.nearYear(mo,15));
+      self._add(m,st,{d:mk(y,mo,1),to:mk(y,mo,daysIn(y,mo)),vague:true,span:'month'});
+    },3);
     // 다음 달 5일 · 이번 달 20일
-    this._each(new RegExp('(이번\\s*달|이달|다음\\s*달|담달|다다음\\s*달|지난\\s*달|저번\\s*달)\\s*(\\d{1,2})\\s*일(?:날)?'+t),(m,pos)=>{
-      const base=addMonths(mk(today.getFullYear(),today.getMonth()+1,1),monthOff(m[1]));
-      const d=+m[2]; if(d<1||d>daysIn(base.getFullYear(),base.getMonth()+1))return;
-      self._add(m,pos,{d:mk(base.getFullYear(),base.getMonth()+1,d)});
+    this._each(new RegExp(R`(이번\s*달|이달|다음\s*달|담달|다다음\s*달|지난\s*달|저번\s*달)\s*(\d{1,2})\s*일(?:날)?`+t),(m,st)=>{
+      const base=addMonths(first1,monthOff(m[1])); const d=+m[2];
+      if(d<1||d>daysIn(Y(base),Mo(base))) return;
+      self._add(m,st,{d:mk(Y(base),Mo(base),d)});
     });
     // 다음 주 금요일 · 이번주 토
-    this._each(new RegExp('(이번\\s*주|금주|다음\\s*주|담주|다다음\\s*주|다담주|지난\\s*주|저번\\s*주)\\s*(?:의\\s*)?(['+DOW+'])(?:요일|욜|(?![가-힣]))'+t),(m,pos)=>{
-      self._add(m,pos,{d:addDays(mondayOf(today),weekOff(m[1])*7+DOW.indexOf(m[2]))});
+    this._each(new RegExp(R`(이번\s*주|금주|다음\s*주|담주|다다음\s*주|다담주|지난\s*주|저번\s*주)\s*(?:의\s*)?(?:([`+DOW+R`])(?:요일|욜)|([월화수목금토])(?![가-힣]))`+t),(m,st)=>{
+      self._add(m,st,{d:addDays(mondayOf(today),weekOff(m[1])*7+DOW.indexOf(m[2]!=null?m[2]:m[3]))});
     });
-    // 이번 주말 · 다음 주말 · 주말
-    const wkend=(w,g,pos)=>{ const x=w.replace(/ /g,''); const off=(x.startsWith('다음')||x.startsWith('담'))?1:0; const sat=addDays(mondayOf(today),off*7+5); self._add(g,pos,{d:sat,to:addDays(sat,1)}); };
-    this._each(new RegExp('(이번\\s*주\\s*말|이번주말|금주\\s*말|다음\\s*주\\s*말|담주\\s*말|다음주말)'+t),(m,pos)=>wkend(m[1],m,pos));
-    this._eachP(new RegExp('(^|[^가-힣])(주말)'+t),(g,pos)=>wkend(g[1],g,pos));
+    // 주말 · 이번 주말 · 다음 주말
+    this._each(new RegExp(R`(?:(이번\s*주\s*말|이번주말|금주\s*말|다음\s*주\s*말|담주\s*말|다음주말)|(^|[^가-힣])(주말)(?!\s*(?:농장|부부|드라마|알바|반(?![가-힣])|학교|특근)))`+t),(m,st)=>{
+      const w=(m[1]!=null?m[1]:m[3]).replace(/ /g,'');
+      const off=/^(다음|담)/.test(w)?1:0;
+      const sat=addDays(mondayOf(today),off*7+5);
+      self._add(m,st,{d:sat,to:addDays(sat,1)});
+    },2);
     // 다음 주 · 이번 달 (기간)
-    this._each(new RegExp('(이번\\s*주|금주|다음\\s*주|담주|다다음\\s*주|다담주|지난\\s*주|저번\\s*주)'+t),(m,pos)=>{
+    this._each(new RegExp(R`(이번\s*주|금주|다음\s*주|담주|다다음\s*주|다담주|지난\s*주|저번\s*주)`+t),(m,st)=>{
       const mon=addDays(mondayOf(today),weekOff(m[1])*7);
-      self._add(m,pos,{d:mon,to:addDays(mon,6),vague:true});
+      self._add(m,st,{d:mon,to:addDays(mon,6),vague:true,span:'week'});
     });
-    this._each(new RegExp('(이번\\s*달|이달|다음\\s*달|담달|다다음\\s*달|지난\\s*달|저번\\s*달)'+t),(m,pos)=>{
-      const f=addMonths(mk(today.getFullYear(),today.getMonth()+1,1),monthOff(m[1]));
-      self._add(m,pos,{d:f,to:mk(f.getFullYear(),f.getMonth()+1,daysIn(f.getFullYear(),f.getMonth()+1)),vague:true});
+    this._each(new RegExp(R`(이번\s*달|이달|다음\s*달|담달|다다음\s*달|지난\s*달|저번\s*달)`+t),(m,st)=>{
+      const f=addMonths(first1,monthOff(m[1]));
+      self._add(m,st,{d:f,to:mk(Y(f),Mo(f),daysIn(Y(f),Mo(f))),vague:true,span:'month'});
     });
-    // 목요일 · 금욜 — 오늘 포함 다음에 오는 그 요일
-    this._each(new RegExp('(['+DOW+'])(?:요일|욜)'+t),(m,pos)=>{
-      const diff=(DOW.indexOf(m[1])-(wd(today)-1)+7)%7;
-      self._add(m,pos,{d:addDays(today,diff)});
+    // 목요일 · 금욜 — 오늘 포함 다음에 오는 그 요일 · '다음 금요일' = 다음 주 · '지난 금요일' = 가장 최근
+    this._each(new RegExp(R`(?:(이번|요번|오는|돌아오는|다가오는|다음|담|지난|저번)\s*)?([`+DOW+R`])(?:요일|욜)`+t),(m,st)=>{
+      const idx=DOW.indexOf(m[2]), p=m[1];
+      if(p==='다음'||p==='담') self._add(m,st,{d:addDays(mondayOf(today),7+idx)});
+      else if(p==='지난'||p==='저번'){ const back=(wd(today)-1-idx+7)%7; self._add(m,st,{d:addDays(today,-(back===0?7:back))}); }
+      else{
+        const fwd=(idx-(wd(today)-1)+7)%7;
+        // 앞말 없이 말한 요일은 지난 일을 물을 땐 가장 최근의 그 요일
+        // span 'dow' — 앞말 없이 말한 요일: 옮길 땐 그 일정이 있는 주의 그 요일로 읽는다
+        self.dates.push(tok({date:addDays(today,fwd),target:isTarget(m),pos:st,span:p==null?'dow':null,prev:p==null&&fwd!==0?addDays(today,fwd-7):null}));
+      }
     });
     // 오늘 · 내일 · 모레 …
-    this._eachP(new RegExp('(^|[^가-힣])(내일\\s*모레|낼\\s*모레|오늘|금일|내일|낼|명일|모레|글피|어제|그저께|그제)'+t),(g,pos)=>{
-      const w=g[1].replace(/ /g,'');
-      const n=({'오늘':0,'금일':0,'내일':1,'낼':1,'명일':1,'내일모레':2,'낼모레':2,'모레':2,'글피':3,'어제':-1})[w];
-      self._add(g,pos,{d:addDays(today,n==null?-2:n)});
-    });
+    this._each(new RegExp(R`(^|[^가-힣])(내일\s*모레|낼\s*모레|오늘|금일|내일|낼|명일|모레|글피|어제|그저께|그제)`+t),(m,st)=>{
+      const w=m[2].replace(/ /g,'');
+      const n=(w==='오늘'||w==='금일')?0:(w==='내일'||w==='낼'||w==='명일')?1:(w==='내일모레'||w==='낼모레'||w==='모레')?2:w==='글피'?3:w==='어제'?-1:-2;
+      self._add(m,st,{d:addDays(today,n)});
+    },1);
+    // 이따 · 이따가 — 오늘
+    this._each(/(^|[^가-힣])(이따가|이따|있다가)(?![가-힣])/,(m,st)=>self.dates.push(tok({date:today,pos:st})),1);
     // 25일 · 3일날 — 이번 달(이미 1주 넘게 지났으면 다음 달)
-    this._eachP(new RegExp('(^|[^\\d월/.])(\\d{1,2})\\s*일(?:날)?(?=$|\\s|에|부터|까지|으로|로|은|는|도|쯤)'+t),(g,pos)=>{
-      const d=+g[1]; if(d<1||d>31)return;
-      let base=mk(today.getFullYear(),today.getMonth()+1,1);
+    this._each(new RegExp(R`(^|[^\d월/.])(\d{1,2})\s*일(?:날)?(?=$|\s|에|부터|까지|으로|로|은|는|도|쯤)`+t),(m,st)=>{
+      const d=+m[2];
+      if(d<1||d>31) return;
+      let base=first1;
       if(d<today.getDate()-7) base=addMonths(base,1);
-      if(d>daysIn(base.getFullYear(),base.getMonth()+1))return;
-      self._add(g,pos,{d:mk(base.getFullYear(),base.getMonth()+1,d)});
-    });
+      // 그 달에 없는 날(2월의 31일)이면 그 날이 있는 다음 달로
+      for(let i=0;i<2&&d>daysIn(Y(base),Mo(base));i++) base=addMonths(base,1);
+      const dt=mk(Y(base),Mo(base),d);
+      let alt=null;
+      if(dt<today){
+        let nb=addMonths(base,1);
+        for(let i=0;i<2&&d>daysIn(Y(nb),Mo(nb));i++) nb=addMonths(nb,1);
+        alt=mk(Y(nb),Mo(nb),d);
+      }
+      self._add(m,st,{d:dt,alt});
+    },1);
   };
+  /* 남은 낱말(조사만 남은 것은 버림) */
   Scan.prototype.words=function(){ return this.s.split(' ').map(w=>w.trim()).filter(w=>w&&!PARTICLE_ONLY.test(w)); };
+  const scan=(s,today,mv)=>{ const sc=new Scan(s,today,mv); sc.times(); sc.datesScan(); return sc; };
 
+  /* ── 낱말 걸러내기 ── 찾기·옮기기 문장에서 대상 제목이 아닌 낱말 */
   const STOP_FIND=new RegExp('^(삭제|삭제해|삭제해줘|삭제해주세요|삭제하기|삭제할래|지워|지워줘|지워주세요|지워줄래|지우기|지울래|지우자|없애|없애줘|없애주세요|빼줘|빼주세요|취소|취소해|취소해줘|취소해주세요|취소됐어|취소야|'
-    +'만든|생성한|추가한|등록한|넣은|잡은|적은|내가|제가|전부|다|모두|'
-    +'언제|언제야|언제지|언제였지|언제더라|언제예요|언제에요|몇|시|몇시|몇시야|시야|있어|있나|있니|있지|있냐|있었어|있었지|있어요|있나요|있을까|있음|있는|있던|있는지|'
+    +'지웠어|지웠나|지웠니|지웠지|삭제했어|삭제했나|삭제했니|삭제됐어|삭제됐나|취소됐나|취소됐니|취소했어|취소했나|취소했니|없앴어|없앴나|'
+    +'만든|생성한|추가한|등록한|넣은|잡은|적은|내가|제가|전부|다|모두|싹|몽땅|전체|'
+    +'언제|언제야|언제지|언제였지|언제더라|언제예요|언제에요|몇|시|몇시|몇시야|시야|있어|있나|있니|있지|있냐|있었어|있었지|있어요|있나요|있을까|있음|있는|있던|있는지|있을|'
     +'뭐|뭐야|뭐지|뭐가|뭐있어|무슨|어떤|뭔지|찾아|찾아줘|찾아봐|찾아줄래|찾기|검색|검색해|검색해줘|보여줘|보여|보여줄래|알려줘|알려|알려줄래|확인|확인해줘|확인해|'
+    +'뭐해|뭐해요|뭐하지|뭐하니|뭐하냐|뭐할까|뭐했지|뭐했어|뭐했더라|뭐했나|뭐였지|뭐였어|뭐였더라|하지|하니|하냐|할까|했더라|였지|였더라|'
+    +'며칠|며칠이야|며칠이지|며칠이에요|몇일|몇일이야|요일|요일이야|'
     +'일정|일정이|일정은|일정을|일정들|일정들이|스케줄|좀|줘|해줘|주세요|나|내|제|저|우리|거|것|게|이|가|은|는|을|를|에|에는|의|도|해|요|다|날|돼|되|'
     +'했지|했어|했나|잡혀|잡혀있어|잡혀있나|잡힌|예정|예정이야|예정이지|어때|어떻게|돼있어|되어있어|'
     +'옮겨|옮겨줘|옮겨주세요|옮겨줄래|옮기기|옮길래|옮기자|옮겨봐|미뤄|미뤄줘|미뤄주세요|미루기|미룰래|미루자|연기|연기해|연기해줘|'
-    +'당겨|당겨줘|당겨주세요|당기기|당길래|변경|변경해|변경해줘|바꿔|바꿔줘|바꿔주세요|바꾸기|바꿀래|수정|수정해|수정해줘|시간|날짜|시간을|날짜를)$');
+    +'당겨|당겨줘|당겨주세요|당기기|당길래|변경|변경해|변경해줘|바꿔|바꿔줘|바꿔주세요|바꾸기|바꿀래|수정|수정해|수정해줘|시간|날짜|시간을|날짜를|'
+    +'늦춰|늦춰줘|늦춰주세요|늦추기|늦출래|앞당겨|앞당겨줘|앞당겨주세요|땡겨|땡겨줘|밀어|밀어줘|일찍|늦게|뒤로|앞으로|'
+    +'매주|매일|매달|매월|매년|다가오는|앞으로의|곧|남은|다음|이후|아니|아니야|말고|비어|비어있어|비었어|한가해|한가|되나|시간돼|'
+    +'남았어|남았지|남았나|남았니|같은|그대로|조금|조금만|좀만|살짝|없어졌어|없어졌대|하루만|만|'
+    +'있었나|있었니|있었어요|있었던가|부탁해|부탁|부탁해요|부탁드려요|줄래|주라)$');
   const LAST_SRC='(그거|그것|그걸|그건|이거|이걸|그\\s*일정|방금\\s*(?:거|것|꺼|일정|만든\\s*거|추가한\\s*거)|아까\\s*(?:거|것|꺼|일정|만든\\s*거))(?:을|를|은|는|이|가|도)?';
   const RE_LAST=new RegExp(LAST_SRC), RE_LAST_G=new RegExp(LAST_SRC,'g');
-  const isCreateTail=w=>/^(일정|스케줄)(으로|로|에|을|를|추가)?$/.test(w)
-    ||/^(추가|등록|생성|기록|저장|메모)(해|하기|할래|해줘|해주세요|해줄래|해둬|해놔|요|좀)?$/.test(w)
-    ||/^(만들어|넣어|잡아|적어)(줘|주세요|줄래|둬|놔|요|봐)?$/.test(w)
-    ||/^(만들자|넣자|잡자|넣기)$/.test(w)
-    ||/^(해|해줘|해 줘|줘|주세요|좀|부탁해|부탁|부탁해요|할게|할래|하자)$/.test(w);
-  function keywords(words){ const out=[]; words.forEach(w=>{ if(STOP_FIND.test(w))return; const x=stripParticle(w); if(x&&!STOP_FIND.test(x)) out.push(x); }); return out; }
-  const C=(kind,o)=>Object.assign({kind,keywords:[],refersLast:false,title:'',date:null,dateTo:null,sourceDate:null,time:null,endTime:null,shiftDays:null,what:null,vagueDate:false,createdOn:null,field:null,value:null,screen:null},o||{});
 
-  /* ── 화면 열기 · 방 옮기기 · 달 넘기기(2026-12-15 — 2.0 _parseOpen 과 같은 규칙) ── */
+  /* ── 말끝·군말 ── 동사 뒤에 붙는 말끝('추가해줘요' 의 '해줘요' · '지워버려' 의 '버려') */
+  const V_END='(?:버려|버리)?(?:줘요|줘|주세요|주실래요|주시겠어요|주라|줄래요|줄래|줄수있어|줄|놔줘|놔|둬줘|둬|봐줘|봐|라|자|요|야지|야해|야돼|야겠다|기|고싶어)?';
+  const V_HA='(?:해|하|해야|시켜|처리해|할래|할래요|할게|할게요|하자|하기)?';
+  /* 한 낱말이 통째로 '해 달라는 말'인가 — 제목·찾을 낱말에서 뺀다('추가해줘요' · '지워버려' · '옮겨놔' · '찾아봐줘') */
+  const RE_VERB_WORD=new RegExp('^(?:'
+    +'(?:추가|등록|생성|입력|저장|기록|삭제|제거|취소|처리|변경|수정|연기|이동|조정|검색|조회|확인|정리|요약|브리핑)'+V_HA+V_END
+    +'|(?:넣어|만들어|잡아|적어|써|올려|지워|없애|빼|날려|옮겨|미뤄|당겨|땡겨|늦춰|앞당겨|밀어|바꿔|찾아|알려|보여|말해|읽어|봐)'+V_END
+    +'|(?:넣|만들|잡|지우|옮기|미루|당기|늦추|바꾸|찾)(?:자|기|을래|ㄹ래)'
+    +'|(?:지울|옮길|미룰|당길|늦출|바꿀|넣을|만들|잡을|찾을)(?:래|래요|게|게요|까|까요)'
+    +')$');
+  /* 문장 끝에 덧붙는 말 — '추가해 주라' 의 '주라' · '추가 가능?' 의 '가능' · '지워줘 제발' */
+  const RE_HELPER_WORD=/^(줘|줘요|주세요|주라|줄래|줄래요|좀|수|가자|갈래|있어|있나|있을까|가능|가능해|가능할까|돼|될까|되나|부탁해|부탁|부탁해요|부탁드려요|부탁드립니다|제발|빨리|얼른|ㄱㄱ|고고|버려|놔|둬|봐|해|해줘|해줘요|해주세요|해야|해야지|해야겠다|할래|하자|할게|주실래요|플리즈)$/;
+  /* 문장 앞뒤의 군말을 뗀다 — '에코야 내일 치과 추가해줘 제발' → '내일 치과 추가해줘' */
+  function stripFillers(text){
+    let t=text;
+    const lead=/^(?:에코야|에코|echo|저기요|저기|있잖아|음+|아+|어+|나|난|저|전|혹시|그럼|그러면|아\s?맞다|맞다|참|그리고|자|제발|빨리|얼른|일단|우선|그냥|좀)[,\s]+(?=\S)/i;
+    const tail=/(\S)\s+(?:제발|빨리|얼른|좀|부탁해|부탁해요|부탁드려요|부탁드립니다|부탁|ㄱㄱ|고고|플리즈|please)$/i;
+    for(let i=0;i<4;i++){
+      const n=t.replace(lead,'').replace(tail,'$1');
+      if(n===t||!n.trim()) break;
+      t=n;
+    }
+    // '내일 병원 가야 해' → '내일 병원' (붙여 쓴 '추가해야 해' 는 그대로)
+    t=t.replace(/(\S)\s+(?:가야|해야|가봐야|와야)\s?(?:해요|해|돼요|돼|함|됨|한다|된다|하는데|되는데|겠다|겠어|지)(?=\s|$)/g,'$1');
+    return t.trim();
+  }
+  /* 묻는 말 낱말 — '언제였더라' · '몇 시지' 의 '시지' · '잡혔지' · '하더라' */
+  const RE_ASK_WORD=new RegExp('^(?:'
+    +'(?:언제|몇|어디|뭐|뭘|무슨|어떤|누구|누가)(?:였|이었)?(?:야|지|더라|임|냐|니|예요|에요|인지|로|쯤|일까|나|나요|가|서|에서|에)?'
+    +'|시(?:야|지|임|냐|니|예요|에요|더라|인지|에|쯤)'
+    +'|(?:하|했|있|있었|잡혔|잡혀있|잡혀|잡혀있었)(?:더라|지|나|니|냐|어|어요|는지|을까|던가|음|나요|었지|었나)'
+    +'|바빠|바빠요|바쁜가|바쁘니|바쁘나|바쁜지'
+    +')$');
+  /* 이름이 아니라 두루 가리키는 말 — '오늘 약속 있어?' 는 오늘 일정 보기 */
+  const RE_GENERIC=/^(약속|계획|일|할|거|것|볼일|스케줄|일정|할거|예정)(이|은|는|도|들)?$/;
+  const isCreateTail=w=>RE_VERB_WORD.test(w)||RE_HELPER_WORD.test(w)
+    ||/^(일정|스케줄)(으로|로|에|을|를|추가)?$/.test(w)
+    ||/^(추가|등록|생성|기록|저장|메모|기억)(해|하기|할래|해줘|해주세요|해줄래|해둬|해놔|해봐|해줄|요|좀)?$/.test(w)
+    ||/^(만들어|넣어|잡아|적어)(줘|주세요|줄래|둬|놔|요|봐|줄)?$/.test(w)
+    ||/^(만들자|넣자|잡자|넣기)$/.test(w)
+    ||/^(해|해줘|해 줘|줘|주세요|좀|부탁해|부탁|부탁해요|할게|할래|하자|줄래|줄|수)$/.test(w);
+  /* 제목 끝에 남는 말 — '회의 있어 추가해줘' · '회의 하나 추가' */
+  const RE_TITLE_TAIL=/^(있어|있어요|있는데|있으니까|있어서|있음|있다|있대|있거든|있습니다|하나|하나만|한개|반복|반복으로|반복해서)$/;
+  /* 혼자 쓰이면 제목이 아니라 때를 가리키는 말 */
+  const RE_PART_WORD=/^(오전|오후|아침|점심|낮|저녁|밤|새벽)$/;
+  /* 목적격 조사만 뗀다(새 제목용 — '주간회의'·'태권도' 를 지킨다) */
+  function stripObj(w){
+    if(w.length>=3&&(w.endsWith('을')||w.endsWith('를'))&&!/(가을|마을|노을|고을|겨를)$/.test(w)) return w.slice(0,w.length-1);
+    return w;
+  }
+  /* 남은 낱말 → 새 일정 제목 */
+  function titleOf(words0){
+    // '하루 종일 캠핑' — 시간 없는 일정이 곧 하루 종일
+    const w=words0.join(' ').replace(/(^|\s)(하루\s*종일|온종일|종일)(?=\s|$)/g,' ').split(' ').filter(Boolean);
+    while(w.length&&(isCreateTail(w[w.length-1])||RE_TITLE_TAIL.test(w[w.length-1]))){
+      const l=w[w.length-1];
+      // '치과 가야 해' 의 '해' 는 제목의 일부
+      if((l==='해'||l==='돼')&&w.length>=2&&w[w.length-2].endsWith('야')&&!RE_VERB_WORD.test(w[w.length-2])) break;
+      w.pop();
+    }
+    // '치과 예약해줘' → 제목에 '예약'을 남긴다
+    if(w.length){ const m=/^(.*?)예약(해|해줘|해주세요|해줄래)$/.exec(w[w.length-1]); if(m) w[w.length-1]=m[1]+'예약'; }
+    while(w.length&&(isCreateTail(w[0])||PARTICLE_ONLY.test(w[0]))) w.shift();
+    if(w.length) w[w.length-1]=stripObj(w[w.length-1]);
+    return w.join(' ').trim();
+  }
+  function keywords(words){
+    const out=[];
+    words.forEach(w=>{
+      if(STOP_FIND.test(w)||RE_VERB_WORD.test(w)||RE_HELPER_WORD.test(w)||RE_ASK_WORD.test(w)) return;
+      const x=stripParticle(w); if(x&&!STOP_FIND.test(x)) out.push(x);
+    });
+    return out;
+  }
+  /* 찾을 낱말과 때 낱말을 나눈다 — '저녁 약속' → (약속, 저녁). 때 낱말뿐이면 그것이 찾을 낱말 */
+  function kwHints(words,parts){
+    const all=keywords(words);
+    const named=all.filter(w=>!RE_PART_WORD.test(w));
+    if(!named.length) return [all,[]];
+    return [named,partHints(all,parts)];
+  }
+  // 때 낱말 힌트 — 낱말로 남은 것('저녁 약속') + 조사가 붙어 지워진 것('저녁에 약속')
+  function partHints(all,parts){ const out=all.filter(w=>RE_PART_WORD.test(w)); (parts||[]).forEach(p=>{ if(out.indexOf(p)<0) out.push(p); }); return out; }
+
+  /* ── 반복 ── type: daily|weekly|monthly|yearly, weekdays: 0=일 … 6=토(일정 창과 같은 번호) */
+  const WD_CHARS='일월화수목금토';
+  const WD_RUN=R`((?:[월화수목금토일](?:요일|욜)?\s*(?:[,·/와과랑및]|이랑|(?:하고|그리고)(?=\s*[월화수목금토일](?:요일|욜|\s|,|$)))?\s*)+)`;
+  const rep=(type,interval,weekdays)=>({type,interval:interval||1,weekdays:weekdays||[]});
+  function wdList(run){
+    const out=[];
+    for(const ch of String(run||'').replace(/요일|욜/g,'')){ const i=WD_CHARS.indexOf(ch); if(i>=0&&out.indexOf(i)<0) out.push(i); }
+    return out.sort((a,b)=>a-b);
+  }
+  /* '매주 월요일' · '2주마다 수·금' · '매일' · '평일마다' */
+  function repeatLabel(r){
+    const days=r.weekdays.map(d=>WD_CHARS[d]), iv=r.interval||1;
+    if(r.type==='daily') return iv<=1?'매일':iv+'일마다';
+    if(r.type==='weekly'){
+      const head=iv<=1?'매주':iv+'주마다';
+      if(r.weekdays.join(',')==='1,2,3,4,5') return iv<=1?'평일마다':head+' 평일';
+      if(r.weekdays.join(',')==='0,6') return iv<=1?'주말마다':head+' 주말';
+      if(!days.length) return head;
+      return days.length===1?head+' '+days[0]+'요일':head+' '+days.join('·');
+    }
+    if(r.type==='monthly') return iv<=1?'매달':iv+'달마다';
+    return iv<=1?'매년':iv+'년마다';
+  }
+  /* 앞 글자 묶음(1번)을 뺀 찾기 — 뒤보기 대신. {st,en,g} (g[i] = 앞 글자 묶음 다음의 i번째 묶음) */
+  function pm(re,text){ const m=re.exec(text); if(!m) return null; const pre=m[1]||''; return {st:m.index+pre.length,en:m.index+m[0].length,g:m.slice(1)}; }
+  /* '매주 월요일'·'격주 금요일'·'평일마다'·'매일'·'매달'·'매년' 을 떼어 낸다 → [반복, 그 말을 지운 문장] */
+  function takeRepeat(text){
+    const H='(^|[^가-힣])', HD=R`(^|[^가-힣\d])`, NH='(?![가-힣])';
+    const after=R`(?:마다)?(?![가-힣])(?:\s*(?:에는|에))?`;
+    const done=(m,r)=>{
+      let s=text.slice(0,m.st)+' '.repeat(m.en-m.st)+text.slice(m.en);
+      s=s.replace(/(^|\s)반복(?:으로|해서|되게|되는|해|일정)?(?=\s|$)/g,x=>' '.repeat(x.length));
+      return [r,s];
+    };
+    // '매월 15일마다' · '매년 5월 5일마다' — 날짜 뒤 '마다' 는 떼고 본다(15일 간격이 아니다)
+    text=text.replace(/((?:매달|매월|다달이|달마다|매년|매해|해마다)\s*(?:\d{1,2}\s*월\s*)?\d{1,2}\s*일(?:날)?)\s*마다(?![가-힣])/g,(x,a)=>a+'  ');
+    let m;
+    m=pm(new RegExp(H+R`(?:(?:평일|주중)\s*마다|매\s*평일|평일에\s*매일|매일\s*평일(?:에)?)`+NH),text);
+    if(m) return done(m,rep('weekly',1,[1,2,3,4,5]));
+    m=pm(new RegExp(H+'(?:평일|주중)(?:에는|에|엔)?'+NH),text);
+    if(m) return done(m,rep('weekly',1,[1,2,3,4,5]));
+    m=pm(new RegExp(H+R`(?:주말\s*마다|매\s*주말(?:마다)?|(?:매\s*주|주마다)\s*주말(?:마다)?)(?:에는|에)?`+NH),text);
+    if(m) return done(m,rep('weekly',1,[0,6]));
+    m=pm(new RegExp(H+R`(?:(격주)(?:로|마다)?|매\s*주|주마다|일주일에\s*한\s*번씩?|한\s*주에\s*한\s*번씩?|(\d{1,2})\s*주(?:일)?\s*(?:마다|에\s*한\s*번씩?))(?:\s*`+WD_RUN+after+')?'+NH),text);
+    if(m){
+      const n=m.g[1]!=null?2:(num(m.g[2])||1);
+      return done(m,rep('weekly',n<1?1:n,wdList(m.g[3])));
+    }
+    m=pm(new RegExp(H+R`(?:격일(?:로|마다)?|이틀마다|이틀에\s*한\s*번씩?)`+NH),text);
+    if(m) return done(m,rep('daily',2));
+    m=pm(new RegExp(HD+R`(\d{1,2})\s*일\s*(?:마다|에\s*한\s*번씩?)`+NH),text);
+    if(m) return done(m,rep('daily',Math.min(99,Math.max(1,+m.g[1]))));
+    m=pm(new RegExp(HD+WD_RUN+'마다'+NH),text);
+    if(m) return done(m,rep('weekly',1,wdList(m.g[1])));
+    m=pm(new RegExp(H+'(?:매일매일|매일|날마다|맨날)'+NH),text);
+    if(m) return done(m,rep('daily',1));
+    m=pm(new RegExp(HD+R`(\d{1,2})\s*(?:달|개월)\s*(?:마다|에\s*한\s*번씩?)`+NH),text);
+    if(m) return done(m,rep('monthly',Math.min(99,Math.max(1,+m.g[1]))));
+    m=pm(new RegExp(H+R`(?:매달|매월|달마다|다달이|한\s*달에\s*한\s*번씩?)`+NH),text);
+    if(m) return done(m,rep('monthly',1));
+    m=pm(new RegExp(H+R`(?:매년|매해|해마다|일\s*년에\s*한\s*번씩?|1년에\s*한\s*번씩?)`+NH),text);
+    if(m) return done(m,rep('yearly',1));
+    // '월수금 헬스' · '화목 수영' — 요일 글자만 이어 말한 것(두 글자는 흔한 짝만: 금일·수금 같은 낱말과 헷갈린다)
+    m=pm(/(^|[^가-힣A-Za-z\d])([월화수목금토일]{3,7}|화목|토일)(?:에는|에)?(?![가-힣A-Za-z\d])/,text);
+    if(m){ const w=wdList(m.g[1]); if(w.length===m.g[1].length) return done(m,rep('weekly',1,w)); }
+    return null;
+  }
+  /* 반복의 첫날 — 요일을 말했으면 given(없으면 오늘)부터 처음 오는 그 요일, 지난 날짜면 다음 달·다음 해 */
+  function repeatStart(r,given,today){
+    let d=given||today;
+    if(r.type==='weekly'){
+      if(!r.weekdays.length) return [rep('weekly',r.interval,[d.getDay()]),d];
+      for(let i=0;i<7;i++){ const x=addDays(d,i); if(r.weekdays.indexOf(x.getDay())>=0) return [r,x]; }
+    }
+    if(d<today){
+      if(r.type==='monthly') d=addMonths(d,1);
+      if(r.type==='yearly') d=mk(Y(d)+1,Mo(d),d.getDate());
+    }
+    return [r,d];
+  }
+
+  const C=(kind,o)=>Object.assign({kind,keywords:[],refersLast:false,title:'',date:null,dateTo:null,sourceDate:null,time:null,endTime:null,shiftDays:null,what:null,vagueDate:false,createdOn:null,field:null,value:null,screen:null,
+    sourceTime:null,shiftMin:null,ampmFree:false,span:null,repeat:null,soft:false,hints:[],dateAlt:null},o||{});
+
+  /* ── 일정 일이 아닌 말 ── 인사·고마워·지금 몇 시/며칠 · '응/아니' */
+  const YES_W='(?:응|어|네|넵|넹|예|그래|그래요|좋아|좋아요|맞아|맞아요|오케이|ok|okay|yes|확인|진행|진행해|진행해줘|해줘|해 줘|그렇게 해|그렇게 해줘|그렇게 해 줘|부탁해|고고|ㅇㅋ|ㅇㅇ|웅|엉)';
+  const RE_YES=new RegExp('^'+YES_W+'(?:\\s+'+YES_W+')*$','i');
+  const NO_W='(?:아니|아니요|아뇨|아니야|아냐|아니오|됐어|됐어요|괜찮아|괜찮아요|하지 마|하지마|안 해|안해|안 할래|안할래|그만|그만해|싫어|no|nope|ㄴㄴ)';
+  const RE_NO=new RegExp('^'+NO_W+'(?:\\s+'+NO_W+')*$','i');
+  const RE_HI=/^(안녕|안녕하세요|하이|헬로|hello|hi|반가워|반가워요|반갑습니다|에코|에코야|echo)(\s*(에코|에코야))?$/i;
+  const RE_THANKS=/^(고마워|고마워요|고맙습니다|고맙다|감사|감사해요|감사합니다|땡큐|thanks|thank you|수고했어|수고했어요|잘했어|굿|최고|최고야|대박)$/i;
+  const RE_ASK_TIME=/^(?:(?:지금|현재)\s*)?(?:시간\s*)?몇\s*시\s*(?:야|지|예요|에요|니|냐|인가|인가요|인지|임|죠)?(?:\s*알려\s*(?:줘|주세요))?$|^(?:지금|현재)\s*시간(?:은|이)?(?:\s*(?:알려\s*줘|알려\s*주세요|뭐야))?$/;
+  const RE_ASK_DATE=/\s*(?:(며칠|몇\s*일|몇\s*월\s*(?:며칠|몇\s*일)|날짜)|(무슨\s*요일))\s*(?:이야|야|이지|지|이에요|예요|인가|인가요|이니|니|이냐|냐|인지|일까|이더라|이었지|였지)?(?:\s*알려\s*(?:줘|주세요))?$/;
+  const RE_WEATHER=/날씨|미세\s*먼지|기온|(?:^|\s)(?:비|눈)\s*(?:와|오|올|내려|내리)/;
+  function parseChat(text,today){
+    if(/^[ㄱ-ㅎㅏ-ㅣ\s]+$/.test(text)){
+      const j=text.replace(/ /g,'');
+      if(/^(ㅇㅇ+|ㅇㅋ|ㅇ)$/.test(j)) return C('yes');
+      if(/^(ㄴㄴ+|ㄴ)$/.test(j)) return C('no');
+      if(j==='ㄱㅅ'||j==='ㄳ') return C('chat',{what:'thanks'});
+      return C('chat',{what:'etc'});
+    }
+    if(RE_YES.test(text)) return C('yes');
+    if(RE_NO.test(text)) return C('no');
+    if(RE_HI.test(text)) return C('chat',{what:'hi'});
+    if(RE_THANKS.test(text)) return C('chat',{what:'thanks'});
+    if(RE_ASK_TIME.test(text)) return C('chat',{what:'time'});
+    if(/^(?:넌|너는|너|당신은|에코는|에코)?\s*(?:누구|뭐|뭐하는\s*애|정체가\s*뭐)(?:야|니|냐|세요|예요|에요)?$|^(?:네|너|니)?\s*이름(?:이|은)?\s*뭐(?:야|니|예요|에요)?$/.test(text)) return C('chat',{what:'who'});
+    if(RE_WEATHER.test(text)&&!RE_CREATE.test(text)) return C('chat',{what:'weather'});
+    // '오늘 며칠이야' · '금요일 며칠이야' · '크리스마스 무슨 요일이야'
+    const dm=RE_ASK_DATE.exec(text);
+    if(dm){
+      const sc=scan(text.slice(0,dm.index),today,false);
+      const words=sc.words().filter(w=>!STOP_FIND.test(w));
+      const first=sc.dates.find(d=>d.date&&!d.to)||null;
+      if(!words.length&&sc.dates.length<=1&&(first||!sc.dates.length)) return C('chat',{what:'date',date:first?first.date:today});
+      const hol=!sc.dates.length?holidayOf(words.join(''),today):null;
+      if(hol) return C('chat',{what:'holiday',title:words.join(' '),date:hol});
+    }
+    return null;
+  }
+
+  /* ── 화면 열기 · 방 옮기기 · 달 넘기기 ── */
   const SCREENS=[
     ['알림\\s*설정','notif_settings'],['고급\\s*설정','advanced'],['날짜\\s*강조','highlights'],
     ['(?:휴대폰|폰|외부)\\s*캘린더(?:\\s*연동)?','ext_calendar'],['(?:다른\\s*방\\s*)?일정\\s*가져오기','import'],
@@ -22282,38 +22745,54 @@ const ECHO=(function(){
     ['공지(?:사항)?','announcements'],['구독|프리미엄','premium'],['고객\\s*센터|문의(?:하기)?','support'],
     ['사진(?:\\s*모아\\s*보기|첩|\\s*갤러리)?','photos'],['설정','settings'],['달력|캘린더|홈','calendar']
   ];
+  const BARE_SCREENS={settings:1,store:1,notif_settings:1,advanced:1,rooms:1,announcements:1,support:1,coins:1,premium:1,palette:1,highlights:1,room_profile:1,ext_calendar:1};
   const RE_OPEN_TAIL=/^(좀|열어|열어줘|열어주세요|열어줄래|열기|열래|열자|켜|켜줘|가|가줘|가자|가기|갈래|가주세요|이동|이동해|이동해줘|이동해주세요|이동하기|들어가|들어가줘|들어가기|넘어가|넘어가줘|전환|전환해|전환해줘|보여줘|보여주세요|보여줄래|띄워|띄워줘|해줘|줘|주세요|해|요)$/;
   const RE_ROOM_VERB=/^(가|가줘|가자|가기|갈래|가주세요|이동|이동해|이동해줘|이동해주세요|이동하기|들어가|들어가줘|들어가기|넘어가|넘어가줘|전환|전환해|전환해줘)$/;
+  /* 이미 알아듣는 말끝·묻는 말인가 — 오타 고치기가 '날려줘' 를 '알려줘' 로 바꾸지 않게 */
+  const isCommandWord=w=>RE_VERB_WORD.test(w)||RE_HELPER_WORD.test(w)||RE_ASK_WORD.test(w)||STOP_FIND.test(w)||RE_OPEN_TAIL.test(w);
   function parseOpen(text,today){
     const toks=text.split(' ').filter(Boolean);
-    let verb=false, show=false, roomVerb=false;
+    let verb=false, show=false, roomVerb=false, goVerb=false, nounVerb=false;
     while(toks.length&&RE_OPEN_TAIL.test(toks[toks.length-1])){
       const w=toks.pop();
+      if(/^(가|가줘|가자|갈래|가주세요|이동|이동해|이동해줘|이동해주세요|이동하기)$/.test(w)) goVerb=true;
+      if(w==='가기') nounVerb=true;
       if(!/^(좀|해줘|줘|주세요|해|요)$/.test(w)) verb=true;
       if(w.startsWith('보여')) show=true;
       if(RE_ROOM_VERB.test(w)) roomVerb=true;
     }
-    if(!verb||!toks.length) return null;
+    if(!verb){
+      // 동사 없이 화면 이름만 — 일정 이름과 헷갈리지 않는 것만 연다('설정' · '스토어')
+      const j=toks.join(' ').replace(/\s*(화면|창|페이지|메뉴|탭)$/,'');
+      for(const [pat,key] of SCREENS){ if(BARE_SCREENS[key]&&new RegExp('^(?:'+pat+')$','i').test(j)) return C('open',{screen:key}); }
+      return null;
+    }
+    if(!toks.length) return null;
     const rest=toks.filter(w=>!/^(화면|창|페이지|메뉴|탭|좀)$/.test(w));
     if(!rest.length) return null;
     const lm=/^(.+?)(화면|창|페이지|메뉴|탭)?(으로|로|에|을|를)?$/.exec(rest[rest.length-1]);
     if(lm) rest[rest.length-1]=lm[1];
+    const toPart=!!lm&&(lm[3]==='으로'||lm[3]==='로'||lm[3]==='에');
     const joined=rest.join(' ');
     for(const [pat,key] of SCREENS){ if(new RegExp('^(?:'+pat+')$','i').test(joined)) return C('open',{screen:key}); }
     if(show) return null;   // '내일 일정 보여줘' 는 보기
+    // 달 넘기기 — '다음 달로 가' · '3월로 가' · '2027년 1월로 이동'
     const mm=/^(?:(\d{4})\s*년\s*|(올해|내년|작년)\s*)?(\d{1,2})\s*월$/.exec(joined);
     if(mm){
-      const mo=+mm[3];
+      const mo=+mm[3], ty=Y(today), tm=Mo(today);
       if(mo>=1&&mo<=12){
-        const y=mm[1]?+mm[1]:(mm[2]==='내년'?today.getFullYear()+1:mm[2]==='작년'?today.getFullYear()-1:today.getFullYear());
+        // 연도 없이 '3월로 가' — 가까운 쪽(12월에 말하면 내년 3월)
+        const y=mm[1]?+mm[1]:(mm[2]==='내년'?ty+1:mm[2]==='작년'?ty-1:mm[2]==='올해'?ty:(mo-tm>6?ty-1:(tm-mo>6?ty+1:ty)));
         return C('open',{screen:'month',date:mk(y,mo,1)});
       }
     }
     const rel=/^(이번\s*달|이달|다음\s*달|담달|다다음\s*달|지난\s*달|저번\s*달)$/.exec(joined);
-    if(rel) return C('open',{screen:'month',date:addMonths(mk(today.getFullYear(),today.getMonth()+1,1),monthOff(rel[1]))});
-    if(/^(오늘|오늘\s*날짜)$/.test(joined)) return C('open',{screen:'month',date:mk(today.getFullYear(),today.getMonth()+1,1)});
-    if(roomVerb||/방$/.test(joined)){
-      const sc=new Scan(joined,today,false); sc.times(); sc.datesScan();
+    if(rel) return C('open',{screen:'month',date:addMonths(mk(Y(today),Mo(today),1),monthOff(rel[1]))});
+    if(/^(오늘|오늘\s*날짜)$/.test(joined)) return C('open',{screen:'month',date:mk(Y(today),Mo(today),1)});
+    // 방 옮기기 — '가족방으로 가' · '회사 방 들어가' (날짜·시간 말이 섞이면 아님)
+    // '세탁소 가기' · '병원 가자' 는 일정 말 — '방'이라고 했거나 '○○으로 가'처럼 말했을 때만 방 옮기기
+    if(/방$/.test(joined)||(roomVerb&&!nounVerb&&(!goVerb||toPart))){
+      const sc=scan(joined,today,false);
       if(sc.dates.length||sc.time!=null) return null;
       const name=joined.replace(/\s*방$/,'').trim();
       if(!name) return null;
@@ -22323,158 +22802,343 @@ const ECHO=(function(){
   }
 
   /* ── 할 일 ── */
-  const RE_TODO_WORD=/할\s*일|할일|투두|todo|체크\s*리스트/gi;
+  const TODO_SRC='할\\s*일|할일|투두|todo|체크\\s*리스트';
+  const RE_TODO_WORD=new RegExp(TODO_SRC,'i'), RE_TODO_WORD_G=new RegExp(TODO_SRC,'gi');
   const RE_TODO_UNDONE=/(완료|체크)\s*(취소|해제|풀어|안\s*했)|안\s*했어|아직\s*안\s*했/;
   const RE_TODO_DONE_STRONG=/완료|체크|끝냈|끝났|해냈/;
   const RE_TODO_DONE=/완료|체크|끝냈|끝났|해냈|다\s*했|했어|했음|했다/;
-  const STOP_TODO=/^(완료|완료했어|완료해|완료해줘|완료로|완료처리|완료처리해줘|처리|처리해줘|체크|체크해|체크해줘|체크했어|끝냈어|끝났어|끝냄|해냈어|다|했어|했음|했다|취소|취소해|취소해줘|해제|해제해|해제해줘|풀어|풀어줘|안|아직|목록|리스트|전부|모두)$/;
-  function parseTodo(text,today){
-    RE_TODO_WORD.lastIndex=0;
-    const hasTodo=new RegExp(RE_TODO_WORD.source,'i').test(text);
-    const undone=RE_TODO_UNDONE.test(text)&&(hasTodo||/완료|체크/.test(text));
-    const create=RE_CREATE.test(text);
-    const done=!undone&&RE_TODO_DONE.test(text)&&(hasTodo||(RE_TODO_DONE_STRONG.test(text)&&!create&&!RE_FIND.test(text)&&!/체크\s*(인|아웃)/.test(text)));
+  const STOP_TODO=/^(완료|완료했어|완료해|완료해줘|완료로|완료처리|완료처리해줘|처리|처리해줘|체크|체크해|체크해줘|체크했어|끝냈어|끝났어|끝냄|해냈어|다|했어|했음|했다|했어요|했습니다|취소|취소해|취소해줘|해제|해제해|해제해줘|풀어|풀어줘|안|아직|목록|리스트|전부|모두)$/;
+  /* 할 일 낱말 없이 '장보기 했어' · '운동했어' — 끝난 일로 짐작 */
+  const RE_SOFT_DONE=/(?:다\s*)?(?:했어요|했어|했음|했다|했습니다)$/;
+  function parseTodo(text0,today,question){
+    let text=text0;
+    const hasTodo=RE_TODO_WORD.test(text);
+    const full=text;
+    // '완료한 할 일' · '남은 할 일 보여줘' — 목록
+    const lf=/^(?:(완료한|완료된|끝낸|다\s*한|체크한)|(안\s*한|남은|못\s*한|해야\s*할|미완료))\s*(?:할\s*일|할일|투두|todo)(?:\s|$)/i.exec(text);
+    if(lf&&!RE_CREATE.test(text)&&!RE_DELETE.test(text)) return C('todoList',{what:lf[1]!=null?'done':'open'});
+    // '체크리스트' 의 '체크' 를 완료 말로 읽지 않게 — 할 일 낱말을 뺀 문장으로 본다
+    text=text.replace(RE_TODO_WORD_G,' ').replace(/\s+/g,' ').trim();
+    const checkWord=/완료|체크/.test(text);
+    const create=RE_CREATE.test(text), find=RE_FIND.test(text);
+    const plain=!hasTodo&&!question&&!create&&!find&&!RE_MOVE.test(text)&&!RE_DELETE.test(text);
+    const undone=RE_TODO_UNDONE.test(text)&&(hasTodo||checkWord||plain);
+    const softDone=plain&&!undone&&!/안\s*했|못\s*했/.test(text)&&RE_SOFT_DONE.test(text);
+    const done=!undone&&RE_TODO_DONE.test(text)&&(hasTodo||softDone||(RE_TODO_DONE_STRONG.test(text)&&!create&&!find&&!/체크\s*(인|아웃)/.test(text)));
     const del=hasTodo&&!undone&&RE_DELETE.test(text);
     if(!hasTodo&&!undone&&!done) return null;
-    const t=text.replace(RE_TODO_WORD,' ');
-    const sc=new Scan(t,today,false); sc.times(); sc.datesScan();
+    // 할 일 날짜·시간 옮기기는 아직 못 한다
+    if(hasTodo&&!undone&&!done&&!del&&!create&&RE_MOVE.test(text)) return C('unsupported',{what:'todo_move'});
+    const soft=!hasTodo&&!checkWord&&!RE_TODO_DONE_STRONG.test(text);
+    let t=full.replace(RE_TODO_WORD_G,' ');
+    // 새 할 일의 반복 — '매일 약 먹기 할 일 추가'
+    let rp=null;
+    if(!undone&&!del&&!done&&create){ const r=takeRepeat(t); if(r){ rp=r[0]; t=r[1]; } }
+    const sc=scan(t,today,false);
     sc.dates.sort((a,b)=>a.pos-b.pos);
     const refersLast=RE_LAST.test(sc.s);
     if(refersLast) sc.s=sc.s.replace(RE_LAST_G,' ');
     const first=sc.dates.find(d=>d.date)||null;
-    const words=sc.words().filter(w=>!STOP_TODO.test(w));
+    const words=[];
+    sc.words().forEach(w0=>{
+      let w=w0;
+      // '운동했어' — 붙여 쓴 말끝을 뗀다
+      if(soft&&(done||undone)){ const x=w.replace(/(했어요|했어|했음|했다|했습니다)$/,''); if(x.length>=2) w=x; }
+      if(!STOP_TODO.test(w)) words.push(w);
+    });
     const kw=()=>keywords(words).filter(w=>!STOP_TODO.test(w));
-    const date=first?first.date:null;
-    if(undone) return C('todoUndone',{keywords:kw(),refersLast,date});
-    if(del) return C('todoDelete',{keywords:kw(),refersLast,date});
-    if(done) return C('todoDone',{keywords:kw(),refersLast,date});
-    if((!create&&RE_FIND.test(text))||(!create&&!kw().length)) return C('todoList',{keywords:kw(),date,dateTo:first?(first.to||first.date):null});
-    const w=words.slice();
-    while(w.length&&isCreateTail(w[w.length-1])) w.pop();
-    while(w.length&&(isCreateTail(w[0])||PARTICLE_ONLY.test(w[0]))) w.shift();
-    if(w.length) w[w.length-1]=stripParticle(w[w.length-1]);
-    return C('todoAdd',{title:w.join(' ').trim(),date,time:sc.time,endTime:sc.endTime,vagueDate:!!first&&first.vague});
+    const fd=first?first.date:null;
+    if(undone) return C('todoUndone',{keywords:kw(),refersLast,date:fd,soft});
+    if(del) return C('todoDelete',{keywords:kw(),refersLast,date:fd});
+    if(done){
+      // 무엇을 했는지 없이 '다 했어' 만이면 할 일 말이 아니다
+      if(soft&&!kw().length&&!refersLast) return null;
+      return C('todoDone',{keywords:kw(),refersLast,date:fd,soft});
+    }
+    const isFind=!create&&find;
+    if(isFind||(!create&&!kw().length)) return C('todoList',{keywords:kw(),date:fd,dateTo:first?(first.to||first.date):null});
+    // 새 할 일 — 제목에서 '추가해 줘' 같은 꼬리를 뗀다
+    let date=forNew(first,today);
+    if(rp){ const r=repeatStart(rp,date,today); rp=r[0]; date=r[1]; }
+    return C('todoAdd',{title:titleOf(words),date,time:sc.time,endTime:sc.endTime,vagueDate:!!first&&first.vague,repeat:rp});
   }
 
   /* ── 일정 고치기(제목·색·메모) ── */
-  const V_EDIT='(?:바꿔|바꾸|바꿀|변경|수정|고쳐|고치|해)(?:줘|주세요|줄래|봐|요|해|해줘|해주세요|하기|할래)?';
-  const V_MEMO='(적어|써|추가|남겨|넣어|바꿔|변경|수정|지워|삭제|없애|비워)(?:줘|주세요|줄래|둬|놔|요|해|해줘|해주세요|하기|할래)?';
+  const VERB_EDIT='(?:바꿔|바꾸|바꿀|변경|수정|고쳐|고치|해)(?:줘|주세요|줄래|봐|요|해|해줘|해주세요|하기|할래)?';
+  const VERB_MEMO='(적어|써|추가|남겨|넣어|바꿔|변경|수정|지워|삭제|없애|비워)(?:줘|주세요|줄래|둬|놔|요|해|해줘|해주세요|하기|할래)?';
+  /* 대상 말('내일 치과') → 낱말·날짜·'그거' */
   function target(s,today){
-    const sc=new Scan(s,today,false); sc.times(); sc.datesScan();
+    const sc=scan(s,today,false);
     const last=RE_LAST.test(sc.s);
     if(last) sc.s=sc.s.replace(RE_LAST_G,' ');
     const first=sc.dates.find(d=>d.date)||null;
-    return {kw:keywords(sc.words()),date:first?first.date:null,last};
+    return {kw:keywords(sc.words()),date:forAsk(first,false),alt:otherAsk(first,false),last};
   }
   function editCmd(tg,field,value,today){
     const t=target(tg,today);
     if(!t.kw.length&&!t.last) return null;
-    return C('edit',{keywords:t.kw,refersLast:t.last,sourceDate:t.date,field,value});
+    return C('edit',{keywords:t.kw,refersLast:t.last,sourceDate:t.date,dateAlt:t.alt,field,value});
   }
   const stripTo=v=>{ const m=/^(.+?)\s*(?:이라고|라고|으로|로)$/.exec(v.trim()); return (m?m[1]:v).trim(); };
+  const colorWords=()=>ECHO_LEARN.COLOR_WORDS;
+  let _colorEditRe=null;
+  /* '회식 빨간색으로' · '회식 색상 파랑' · '내일 회식 초록으로 칠해줘' */
+  function colorEditRe(){
+    if(!_colorEditRe){
+      const alt=Object.keys(colorWords()).sort((a,b)=>b.length-a.length).join('|');
+      _colorEditRe=new RegExp(R`^(.+?)\s+(?:(색깔|색상|색|컬러)(?:을|를|은|는)?\s*)?(`+alt+R`)(?:색깔|색상|색)?\s*`
+        +R`(?:(으로|로)\s*(?:(?:바꿔|바꾸|바꿀|변경|수정|고쳐|칠해|표시해|해)\s?(?:줘|주세요|줄래|봐|요|해|해줘|해주세요|하기|할래)?)?)?$`);
+    }
+    return _colorEditRe;
+  }
+  const noWhen=sc=>sc.time==null&&sc.shiftMin==null&&!sc.dates.length;
   function parseEdit(text,today){
-    const mm=new RegExp('^(.*?)\\s*메모(?:에다가|에다|에|를|을|는|로)?\\s*(.*?)\\s*'+V_MEMO+'$').exec(text);
+    // 메모 — '치과 메모에 보험증 챙기기 적어' · '치과 메모 지워' · '치과 메모 보험증으로 바꿔'
+    const mm=new RegExp(R`^(.*?)\s*메모(?:에다가|에다|에|를|을|는|로)?\s*(.*?)\s*`+VERB_MEMO+'$').exec(text);
     if(mm&&mm[1].trim()){
       const verb=mm[3], v=stripTo(mm[2]);
       if(/^(지워|삭제|없애|비워)/.test(verb)) return editCmd(mm[1],'memoClear',null,today);
-      if(!v) return null;
-      return editCmd(mm[1],/^(바꿔|변경|수정)/.test(verb)?'memo':'memoAdd',v,today);
+      if(v) return editCmd(mm[1],/^(바꿔|변경|수정)/.test(verb)?'memo':'memoAdd',v,today);
     }
-    const tm=new RegExp('^(.*?)\\s*(?:제목|이름)\\s*(?:을|를|은|는)?\\s*(.+?)\\s*(?:이라고|라고|으로|로)\\s*'+V_EDIT+'$').exec(text);
-    if(tm&&tm[2].trim()) return editCmd(tm[1],'title',tm[2].trim(),today);
-    const cm=new RegExp('^(.*?)\\s*(?:색깔|색상|색|컬러)(?:을|를|은|는)?\\s+(\\S+?)(?:색깔|색)?\\s*(?:으로|로)\\s*'+V_EDIT+'$').exec(text);
+    // 메모 — '회의에 준비물 챙기기 메모해줘'(앞이 일정 이름일 때만 — '내일 3시에 회의 메모해줘' 는 새 일정)
+    const ma=/^(.+?[^\s])에\s+(.+?)\s*(?:이라고|라고)?\s*메모\s*(?:해|해줘|해 줘|해주세요|남겨줘|남겨|적어줘|적어)$/.exec(text);
+    if(ma){ const e=editCmd(ma[1],'memoAdd',ma[2].trim(),today); if(e) return e; }
+    // 메모 — 동사 없이 '치과 메모 보험증 챙기기'(묻는 말이 아닐 때)
+    const mn=/^(.+?)\s+메모(?:는|은|에)?\s+(.+)$/.exec(text);
+    if(mn&&!RE_FIND.test(text)&&!RE_CREATE.test(text)&&!RE_DELETE.test(text)&&!RE_MOVE.test(text)&&!/(뭐|읽어|보기|열어)/.test(mn[2])){
+      const e=editCmd(mn[1],'memoAdd',mn[2].trim(),today); if(e) return e;
+    }
+    // 제목 — '치과를 정형외과로 이름 바꿔줘' · '치과 정형외과로 제목 변경'
+    const tm2=new RegExp(R`^(.+?)(?:을|를)\s+(.+?)\s*(?:이라고|라고|으로|로)\s*(?:제목|이름)(?:을|를)?\s*`+VERB_EDIT+'$').exec(text);
+    if(tm2&&tm2[2].trim()&&!/(제목|이름)/.test(tm2[1])){ const e=editCmd(tm2[1],'title',tm2[2].trim(),today); if(e) return e; }
+    const tm3=new RegExp(R`^(.+?)\s*(?:이라고|라고|으로|로)\s*(?:제목|이름)(?:을|를)?\s*`+VERB_EDIT+'$').exec(text);
+    if(tm3&&!/(제목|이름)/.test(tm3[1])){
+      // 조사 없이 '엄마 생일 팀 회의로 제목 변경' — 어디까지가 일정 이름인지는 화면이 실제 일정과 맞춰 본다
+      const t=target(tm3[1],today);
+      if(t.kw.length===2) return C('edit',{keywords:[t.kw[0]],sourceDate:t.date,dateAlt:t.alt,field:'title',value:t.kw[1]});
+      if(t.kw.length>2) return C('edit',{keywords:t.kw,sourceDate:t.date,dateAlt:t.alt,field:'title',what:'split'});
+    }
+    // 제목 — '치과 제목 정형외과로 바꿔' · '치과 이름을 정형외과로 변경'
+    const tm=new RegExp(R`^(.*?)\s*(?:제목|이름)\s*(?:을|를|은|는)?\s*(.+?)\s*(?:이라고|라고|으로|로)\s*`+VERB_EDIT+'$').exec(text);
+    if(tm){ const v=tm[2].trim(); if(v) return editCmd(tm[1],'title',v,today); }
+    // 색 — 색 이름을 알아볼 때('회식 빨간색으로' · '회식 색상 파랑' · '내일 회식 초록으로 칠해줘')
+    const ce=colorEditRe().exec(text);
+    if(ce&&(ce[2]!=null||ce[4]!=null)){ const e=editCmd(ce[1],'color',ce[3],today); if(e) return e; }
+    // 색 — '회식 색 빨강으로 바꿔' · '회식 빨간색으로 바꿔'
+    const cm=new RegExp(R`^(.*?)\s*(?:색깔|색상|색|컬러)(?:을|를|은|는)?\s+(\S+?)(?:색깔|색)?\s*(?:으로|로)\s*`+VERB_EDIT+'$').exec(text);
     if(cm) return editCmd(cm[1],'color',cm[2],today);
-    const cm2=new RegExp('^(.*?)\\s+(\\S+?)(?:색깔|색)\\s*(?:으로|로)\\s*'+V_EDIT+'$').exec(text);
+    const cm2=new RegExp(R`^(.*?)\s+(\S+?)(?:색깔|색)\s*(?:으로|로)\s*`+VERB_EDIT+'$').exec(text);
     if(cm2) return editCmd(cm2[1],'color',cm2[2],today);
+    // 장소 — '회식 장소 강남으로 바꿔' (장소 칸이 따로 없어 메모에 적는다)
+    const pl=new RegExp(R`^(.+?)\s*장소(?:를|을|는|은)?\s+(.+?)\s*(?:으로|로)\s*`+VERB_EDIT+'$').exec(text);
+    if(pl&&pl[2].trim()) return editCmd(pl[1],'memoAdd','장소: '+pl[2].trim(),today);
+    // 무엇으로 바꿀지 없이 '회식 제목 바꿔' — 수정 창을 연다
+    const fm=/^(.+?)\s*(?:제목|이름|색깔|색상|색|메모|내용)(?:을|를)?\s*(?:바꿔|변경|수정|고쳐)(?:해|하기|할래)?(?:줘|주세요|줄래|봐|요)?$/.exec(text);
+    if(fm){ const e=editCmd(fm[1],'open',null,today); if(e) return e; }
     // 뭘 바꿀지 없이 '회식 수정해줘' — 수정 창을 연다(날짜·시간 말이 있으면 옮기기)
     const om=/^(.+?)\s*(?:일정)?(?:을|를)?\s*(?:수정|고쳐|고치|변경|편집)(?:해|하기|할래|하고\s*싶어)?(?:줘|주세요|줄래|봐|요)?$/.exec(text);
     if(om){
-      const sc=new Scan(text,today,true); sc.times(); sc.datesScan();
-      if(sc.time==null&&!sc.dates.some(d=>d.pos>0)){ const e=editCmd(om[1].replace(/\s*일정$/,''),'open',null,today); if(e) return e; }
+      const sc=scan(text,today,true);
+      if(sc.time==null&&sc.shiftMin==null&&!sc.dates.some(d=>d.pos>0)){
+        const e=editCmd(om[1].replace(/\s*일정$/,''),'open',null,today); if(e) return e;
+      }
     }
+    // '회식 열어줘' · '회식 수정 창 열어줘' — 화면·방 이름이 아니면(그건 앞에서 걸렀다) 그 일정의 수정 창
+    const vm=/^(.+?)\s*(?:일정)?(?:을|를)?\s*(?:(?:수정|편집)\s*(?:창|화면)?(?:을|를)?\s*)?(?:열어|열어봐|띄워)(?:줘|주세요|줄래|봐|요)?$/.exec(text);
+    if(vm){
+      const sc=scan(text,today,true);
+      if(sc.time==null&&sc.shiftMin==null&&!sc.dates.some(d=>d.pos>0)){
+        const e=editCmd(vm[1].replace(/\s*일정$/,''),'open',null,today); if(e) return e;
+      }
+    }
+    // '치과를 정형외과로 바꿔' — 날짜·시간 말이 없을 때만 이름 바꾸기
     const gm=/^(.+?)(?:을|를)\s+(.+?)\s*(?:이라고|라고|으로|로)\s*(?:바꿔|변경|고쳐)(?:줘|주세요|줄래|봐|요|해|해줘|해주세요)?$/.exec(text);
-    if(gm){
-      const sc=new Scan(text,today,true); sc.times(); sc.datesScan();
-      if(!sc.dates.length&&sc.time==null) return editCmd(gm[1],'title',gm[2].trim(),today);
+    if(gm){ if(noWhen(scan(text,today,true))) return editCmd(gm[1],'title',gm[2].trim(),today); }
+    // '치과 정형외과로 바꿔' · '회식 빨강으로 바꿔' — 낱말 둘, 날짜·시간 말이 없을 때만(색 이름이면 색)
+    const bm=/^(\S+)\s+(\S+?)(?:으로|로)\s*(?:바꿔|변경|고쳐)(?:줘|주세요|줄래|봐|요|해|해줘|해주세요)?$/.exec(text);
+    if(bm&&!STOP_FIND.test(bm[1])&&!/^(시간|날짜|제목|이름|색|색깔|색상|메모|장소)(을|를|은|는)?$/.test(bm[1])){
+      if(noWhen(scan(text,today,true))){
+        const v=bm[2].trim(), c=v.replace(/(색깔|색상|색)$/,''), cw=colorWords();
+        if(cw.hasOwnProperty(v)||cw.hasOwnProperty(c)) return editCmd(bm[1],'color',c||v,today);
+        return editCmd(bm[1],'title',v,today);
+      }
+    }
+    // 무엇을 어떻게 바꿀지 없이 '치과 바꿔줘' — 수정 창을 연다('시간·날짜 바꿔' 는 언제로 옮길지 묻는다)
+    const wm=/^(.+?)(?:을|를)?\s*(?:일정)?\s*(?:바꿔|바꿀래|바꾸고\s*싶어)(?:줘|주세요|줄래|봐|요)?$/.exec(text);
+    if(wm&&!/시간|날짜|(?:으로|로)$/.test(wm[1].trim())){
+      if(noWhen(scan(text,today,true))){ const e=editCmd(wm[1],'open',null,today); if(e) return e; }
     }
     return null;
   }
 
-  /** 지우기 — 무엇을(제목 낱말·'그거') · 언제 일정인지(날짜) · 언제 만든 것인지('오늘 만든') */
+  /* ── 지우기 ── 무엇을(제목 낱말·'그거') · 언제 일정인지(날짜) · 언제 만든 것인지('오늘 만든') */
   function parseDelete(text,today){
     let made=null, t=text;
     const m=RE_MADE_ON.exec(t);
     if(m){
       const w=m[1]||m[2]||'오늘';
-      made=w==='어제'?addDays(today,-1):((w==='그제'||w==='그저께')?addDays(today,-2):today);
+      made=w==='어제'?addDays(today,-1):(w==='그제'||w==='그저께')?addDays(today,-2):today;
       t=t.slice(0,m.index)+' '.repeat(m[0].length)+t.slice(m.index+m[0].length);
     }
-    const sc=new Scan(t,today,false);
-    sc.times(); sc.datesScan();
+    const sc=scan(t,today,false);
     sc.dates.sort((a,b)=>a.pos-b.pos);
     const refersLast=RE_LAST.test(sc.s);
     if(refersLast) sc.s=sc.s.replace(RE_LAST_G,' ');
     const first=sc.dates.find(d=>d.date)||null;
-    return C('delete',{keywords:keywords(sc.words()),refersLast,date:first?first.date:null,dateTo:first?(first.to||first.date):null,time:sc.time,createdOn:made});
+    const kh=kwHints(sc.words(),sc.parts), kw=kh[0];
+    const all=!kw.length&&!refersLast&&/(?:^|\s)(전부|모두|싹|다|몽땅|전체)(?=\s)/.test(text);
+    const fa=forAsk(first,false);
+    return C('delete',{keywords:kw,hints:kh[1],refersLast,date:fa,dateTo:first?(first.to||fa):null,dateAlt:otherAsk(first,false),time:sc.time,createdOn:made,what:all?'all':null});
   }
 
-  /** 한 문장 → 명령. now = 지금(오늘 날짜 기준) */
-  function parse(raw,now){
-    const text=norm(raw), today=dayOnly(now||new Date());
+  /* ── 본체 ── */
+  /* '지웠어?·삭제했나' — 지우라는 말이 아니라 지웠는지 묻는 말. 1 = 늘 물음(내가 한 일), 2 = 물음표나 물음 말끝일 때만(취소됐어) */
+  const RE_DEL_ASK=/\s*(?:(지웠|삭제했|없앴|취소했)|(삭제됐|취소됐))(?:(나|니|지|냐|는지|나요|을까|던가|습니까)|어|어요|음)?$/;
+  /* 지난 일을 묻는 말 — '25일에 뭐 했지' */
+  const RE_PAST=/했지|했어|했나|했니|했더라|했었|있었|였지|였어|였더라|였나|갔었|다녀왔/;
+  const RE_UPCOMING=/다가오는|앞으로|곧\s*있을|남은\s*일정|다음\s*일정|이후\s*일정/;
+  /** 한 문장 → 명령. now = 지금. question = 물음표로 끝났나(안 주면 raw 에서 본다) */
+  function parse(raw,now,question){
+    const q=question!=null?!!question:/[?？]\s*$/.test(String(raw||'').trim());
+    let text=softNorm(raw);
+    const today=dayOnly(now);
     if(!text) return C('unknown');
-    if(RE_UNDO.test(text)||RE_UNDO_BARE.test(text)) return C('undo');
+
+    // 1) 되돌리기 · 도움말 · 인사 · 화면 · 할 일 · 고치기 · 지우기
+    if(RE_UNDO.test(text)) return C('undo');
+    const ub=RE_UNDO_BARE.exec(text);
+    // '취소' 한마디 — 떠 있는 확인 카드가 있으면 그 카드를 취소(화면이 정한다)
+    if(ub) return C('undo',{soft:ub[1]==null&&ub[2]==null});
     if(RE_HELP.test(text)) return C('help');
+    const ch=parseChat(text,today); if(ch) return ch;
+    text=stripFillers(text);
+    if(/^(?:새\s*)?방\s*(?:하나\s*)?(?:만들어|만들기|만들래|생성|추가)(?:해)?(?:줘|주세요|줄래)?$/.test(text)) return C('open',{screen:'create_room'});
+    if(/알림(?:을|를|은|이)?\s*(?:좀\s*)?(?:켜|꺼|끄)/.test(text)) return C('unsupported',{what:'settings'});
     const op=parseOpen(text,today); if(op) return op;
-    const td=parseTodo(text,today); if(td) return td;
+    if(/디데이|d-?day|D데이/i.test(text)&&RE_CREATE.test(text)) return C('unsupported',{what:'dday'});
+    if(/(테마|글씨|글자\s*크기|글꼴|폰트|배경|위젯|다크\s*모드|프로필\s*사진|닉네임|언어)/.test(text)&&/바꿔|바꾸|변경|켜|꺼줘|끄|키워|줄여|크게|작게|설정해/.test(text)&&!RE_CREATE.test(text)) return C('unsupported',{what:'settings'});
+    const td=parseTodo(text,today,q); if(td) return td;
     const ed=parseEdit(text,today); if(ed) return ed;
-    if(RE_DELETE.test(text)) return parseDelete(text,today);
-    const isMove=RE_MOVE.test(text);
-    const isCreate=!isMove&&RE_CREATE.test(text);
-    const isFind=!isMove&&!isCreate&&RE_FIND.test(text);
-    const sc=new Scan(text,today,isMove);
-    sc.times(); sc.datesScan();
+    let asked=false;
+    const am=RE_DEL_ASK.exec(text);
+    if(am&&(am[1]!=null||q||am[3]!=null)){
+      asked=true;
+      text=text.slice(0,am.index).trim();
+      if(!text) return C('unknown');
+    } else if(RE_DELETE.test(text)) return parseDelete(text,today);
+
+    const moveVerb=RE_MOVE.test(text);
+    let isCreate=!moveVerb&&!asked&&RE_CREATE.test(text);
+    const isFind=asked||(!moveVerb&&!isCreate&&RE_FIND.test(text));
+    let isMove=moveVerb;
+    // 동사 없이 '회의 4시로' · '그거 금요일로' — 옮길 곳('로')이 있으면 옮기기
+    const bare=text.replace(/(\s*(해줘|해 줘|해주세요|해줘요|해요|해|부탁해|부탁|좀|하자|가자|가줘|할래|할게))+$/,'');
+    if(!isMove&&!isCreate&&!isFind&&bare.endsWith('로')){
+      if(scan(bare,today,true).hasTarget()){ isMove=true; text=bare; }
+    }
+    // 반복 — '매주 월요일 회의'(찾기·옮기기 문장에선 그냥 낱말)
+    let rp=null, body=text;
+    if(!isMove&&!isFind){ const r=takeRepeat(body); if(r){ rp=r[0]; body=r[1]; } }
+
+    let sc=scan(body,today,isMove);
+    if(rp&&!isCreate){
+      // 만들라는 말 없이 '매주 월요일 회의' — 제목이 있을 때만 새 일정, 아니면('평일 일정') 반복 말이 아니다
+      const tt=titleOf(sc.words());
+      if(!tt||tt.split(' ').every(w=>RE_PART_WORD.test(w))){ rp=null; sc=scan(text,today,isMove); }
+      else isCreate=true;
+    }
     sc.dates.sort((a,b)=>a.pos-b.pos);
+    if(isMove) sc.timeIsSourceIfDateTargets();
+
+    // 남은 첫 낱말 자리(대상 이름이 시작하는 곳) — 그 앞의 날짜는 '원래 날짜', 뒤는 '옮길 날짜'
+    const anchor=sc.s.search(/\S/);
     const refersLast=RE_LAST.test(sc.s);
     if(refersLast) sc.s=sc.s.replace(RE_LAST_G,' ');
 
+    // ── 옮기기 ──
     if(isMove){
-      const kw=keywords(sc.words());
-      let shift=null; sc.dates.forEach(d=>{ if(d.shift!=null) shift=(shift||0)+d.shift; });
-      if(shift!=null&&shift>0&&/당겨|당기|당길/.test(text)&&!/뒤|후|늦게/.test(text)) shift=-shift;   // '이틀 당겨'
+      const kh=kwHints(sc.words(),sc.parts), kw=kh[0], hints=kh[1];
+      let shift=null;
+      sc.dates.forEach(d=>{ if(d.shift!=null) shift=(shift||0)+d.shift; });
+      // '이틀 당겨' — 방향 말이 없으면 '당기다'가 앞으로
+      if(shift!=null&&shift>0&&/당겨|당기|당길|앞당|땡겨/.test(text)&&!/뒤|후|늦게/.test(text.replace(/오후/g,''))) shift=-shift;
       const abs=sc.dates.filter(d=>d.date);
-      let target=null, source=null;
+      const timeMoves=sc.tms.some(t=>t.target)||sc.shiftMin!=null;
+      let tg=null, source=null;
       if(abs.length){
-        target=null; for(let i=abs.length-1;i>=0;i--){ if(abs[i].target){ target=abs[i]; break; } }
-        if(!target) target=abs[abs.length-1];
-        const rest=abs.filter(d=>d!==target);
-        if(rest.length) source=rest[0].date;
+        for(let i=abs.length-1;i>=0;i--){ if(abs[i].target){ tg=abs[i]; break; } }
+        if(!tg){
+          // '로'가 없는 날짜: 시간을 옮기는 말이면 이름 앞의 날짜는 원래 날짜('내일 회의 4시로'), 이름 뒤면 옮길 날짜('회의 내일 4시로')
+          const last=abs[abs.length-1];
+          if(!timeMoves||(anchor>=0&&last.pos>anchor)) tg=last;
+        }
+        source=abs.find(d=>d!==tg)||null;
       }
-      if(shift==null&&!target&&sc.time==null) return C('move',{keywords:kw,refersLast,vagueDate:true});
-      return C('move',{keywords:kw,refersLast,
-        date:shift==null?(target?target.date:null):null,
-        sourceDate:shift!=null?(target?target.date:null):source,
-        time:sc.time,endTime:sc.endTime,shiftDays:shift,
-        vagueDate:shift==null&&!!target&&target.vague});
+      if(shift!=null){ source=tg||source; tg=null; }
+      if(shift==null&&!tg&&sc.time==null&&sc.shiftMin==null) return C('move',{keywords:kw,hints,refersLast,vagueDate:true});
+      // '다음 주로' · '다음 달로' — 그 주·그 달의 같은 요일·날짜로
+      // '화요일로' — 그 일정이 있는 주의 화요일(이미 지났으면 다가오는 화요일)
+      const span=!tg?null:(tg.span==='dow'?'dow':(tg.vague&&tg.target?tg.span:null));
+      return C('move',{keywords:kw,hints,refersLast,date:forNew(tg,today),sourceDate:forAsk(source,false),dateAlt:otherAsk(source,false),dateTo:source?source.to:null,
+        time:sc.time,endTime:sc.endTime,shiftDays:shift,vagueDate:!!tg&&tg.vague&&span==null,sourceTime:sc.sourceTime,shiftMin:sc.shiftMin,ampmFree:sc.ampmFree,span});
     }
 
     const first=sc.dates.find(d=>d.date)||null;
     const words=sc.words();
-    if(isFind||(!isCreate&&sc.time==null&&(!first||!words.length||first.to))){
-      const kw=keywords(words);
-      if(!kw.length&&!first&&!refersLast){
-        if(isFind) return C('list',{date:today,dateTo:addDays(today,6)});
+    const title=titleOf(words);
+    const titleReal=!!title&&!title.split(' ').every(w=>RE_PART_WORD.test(w))&&keywords(title.split(' ')).length>0;
+    const hasWhen=sc.time!=null||sc.relMin!=null||(!!first&&!first.to);
+    // '내일 3시에 회의 있어'(물음표 없이, 시간까지) — 알려 주는 말이라 새 일정으로
+    const stmt=isFind&&!asked&&!q&&sc.time!=null&&/(있어|있어요|있음|있다|있대|있습니다|있거든)$/.test(text)&&!/뭐|언제|몇|무슨|어떤|누구|어디/.test(text);
+    // 만들라는 말 없이 물음표로 끝나면('내일 3시 회의?') 묻는 말
+    const wantsCreate=isCreate||(stmt&&titleReal)||(!isFind&&!q&&titleReal&&hasWhen);
+
+    // ── 찾기 / 보기 ──
+    if(!wantsCreate){
+      const past=RE_PAST.test(text);
+      const all=keywords(words);
+      // '내일 저녁 일정' 의 '저녁' 은 찾을 이름이 아니다
+      const named=all.filter(w=>!RE_PART_WORD.test(w));
+      // 이름이 따로 있으면 '저녁' 은 뺀다('저녁 약속' → 약속) · 때 낱말뿐이면 날짜가 있을 땐 그날 보기, 없으면 그 이름으로 찾기
+      let kw=named.length?named:(first?[]:all);
+      // '회의 메모 뭐야?' — 메모·내용은 찾을 이름이 아니다(이름이 따로 있을 때)
+      if(kw.length>1){ const k2=kw.filter(w=>!/^(메모|내용|장소|위치|상세|상세히|자세히|자세하게|정보|세부)$/.test(w)); if(k2.length) kw=k2; }
+      const hints=named.length?partHints(all,sc.parts):[];
+      if(!kw.length&&refersLast) return C('find',{refersLast:true});
+      const hol=!first&&kw.length?holidayOf(kw.join(''),today):null;
+      if(hol){
+        if(/언제/.test(text)) return C('chat',{what:'holiday',title:kw.join(' '),date:hol});
+        return C('list',{date:hol,dateTo:hol});
+      }
+      // '오늘 약속 있어?' · '내일 무슨 일 있어?' — 이름이 아니라 그날 일정을 묻는 말
+      const generic=!!first&&kw.length>0&&kw.every(w=>RE_GENERIC.test(w));
+      const fa=forAsk(first,past);
+      if(generic&&!hints.length) return C('list',{date:fa,dateTo:first.to||fa});
+      if(!kw.length){
+        // '내일 저녁에 뭐 있어?' — 그날 저녁 일정만
+        if(first) return C('list',{hints:partHints(all,sc.parts),date:fa,dateTo:first.to||fa});
+        // '저녁에 뭐 있어?' — 날짜 없이 때만 말하면 오늘 그 시간대
+        if(sc.parts.length) return C('list',{hints:sc.parts.slice(),date:today,dateTo:today});
+        if(RE_UPCOMING.test(text)) return C('list',{date:today,dateTo:addDays(today,13)});
+        if(isFind||/일정|스케줄/.test(text)) return C('list',{date:today,dateTo:addDays(today,6)});
         return C('unknown');
       }
-      if(!kw.length&&!refersLast) return C('list',{date:first.date,dateTo:first.to||first.date});
-      return C('find',{keywords:kw,refersLast,date:first?first.date:null,dateTo:first?(first.to||first.date):null});
+      // what 'generic' — '내일 저녁 약속 있어?' : '약속' 이름의 일정이 없으면 그날 일정을 보여 준다
+      return C('find',{keywords:kw,hints,refersLast,date:fa,dateTo:first?(first.to||fa):null,dateAlt:otherAsk(first,past),what:generic?'generic':null,soft:!isFind});
     }
 
-    const w=words.slice();
-    while(w.length&&isCreateTail(w[w.length-1])) w.pop();
-    if(w.length){ const m=/^(.*?)예약(해|해줘|해주세요|해줄래)$/.exec(w[w.length-1]); if(m) w[w.length-1]=m[1]+'예약'; }   // '치과 예약해줘'
-    while(w.length&&(isCreateTail(w[0])||PARTICLE_ONLY.test(w[0]))) w.shift();
-    if(w.length) w[w.length-1]=stripParticle(w[w.length-1]);
-    return C('create',{title:w.join(' ').trim(),date:first?first.date:null,time:sc.time,endTime:sc.endTime,vagueDate:!!first&&first.vague});
+    // ── 새 일정 ──
+    let date=forNew(first,today), time=sc.time;
+    if(time==null&&sc.relMin!=null){
+      // '30분 뒤 회의' — 지금부터
+      const t=new Date(now.getFullYear(),now.getMonth(),now.getDate(),now.getHours(),now.getMinutes()+sc.relMin);
+      time=pad2(t.getHours())+':'+pad2(t.getMinutes());
+      if(!date) date=dayOnly(t);
+    }
+    // 날짜 없이 '크리스마스 파티 추가' — 그 기념일 날짜로
+    if(!date&&!rp) date=holidayIn(title,today);
+    if(rp){ const r=repeatStart(rp,date,today); rp=r[0]; date=r[1]; }
+    return C('create',{title,date,time,endTime:sc.endTime,vagueDate:!!first&&first.vague,repeat:rp});
   }
 
   /** '12월 16일 (화)' — today 를 주면 '내일 · …' */
@@ -22492,7 +23156,7 @@ const ECHO=(function(){
     const p=s.split(':'); const h=parseInt(p[0],10)||0; const m=p.length>1?p[1].padStart(2,'0').slice(0,2):'00';
     return (h<12?'오전':'오후')+' '+(h%12===0?12:h%12)+':'+m;
   }
-  return {parse,fmtDate,fmtTime,ymd,parseYmd,addDays,dayOnly,stripParticle,loosenParticle,pad2};
+  return {parse,fmtDate,fmtTime,ymd,parseYmd,addDays,addMonths,mondayOf,daysBetween,dayOnly,stripParticle,loosenParticle,pad2,softNorm,isCommandWord,repeatLabel};
 })();
 /* ── ECHO 학습(2026-12-15) — 2.0 echo_normalize.dart / echo_targets.dart 와 같은 규칙(한쪽을 바꾸면 둘 다, 시험 문장도 같게) ──
    ① 관리자가 승인한 사전(echo_lexicon — 문장·낱말·조각) ② 기본 사투리·오타 사전 ③ 한글 숫자 ④ 비슷한 명령어(자모 한 개 차이)
@@ -22549,6 +23213,8 @@ const ECHO_LEARN=(function(){
   function koreanNumbers(s){
     s=s.replace(/(^|[^가-힣]|오전|오후|아침|저녁|밤|새벽|낮|점심)\s*(열두|열한|다섯|여섯|일곱|여덟|아홉|열|한|두|세|네)\s*시(?=$|\s|\d|반|에|쯤|부터|까지|로|으로|에서|~|-)/g,(a,p,h)=>p+' '+NATIVE_H[h]+'시');
     s=s.replace(/(\d\s*시\s*)((?:[이삼사오]?십)?[일이삼사오육칠팔구]?)\s*분/g,(a,p,g)=>{ const v=sinoValue(g); return v==null||v>59?a:p+v+'분'; });
+    // 분(시 없이): 십분 뒤 · 삼십 분 미뤄 — 뒤에 옮기는 말이 올 때만
+    s=s.replace(/(^|\s)((?:[이삼사오]?십)[일이삼사오육칠팔구]?|오)\s*분(?=(?:만|씩)?\s*(?:뒤|후|전|미뤄|미루|당겨|당기|늦춰|늦추|일찍|늦게|앞당|있다가|이따))/g,(a,p,g)=>{ const v=sinoValue(g); return v==null?a:p+v+'분'; });
     s=s.replace(/(^|[^가-힣])(십이|십일|시|십|일|이|삼|사|오|유|육|칠|팔|구)\s*월(?=\s*(\d|[이삼]?십|[일이삼사오육칠팔구]\s*일))/g,(a,p,w)=>p+MONTH_W[w]+'월');
     s=s.replace(/(^|[^가-힣]|\d\s*월\s*)((?:[이삼]?십)[일이삼사오육칠팔구]?|[일이삼사오육칠팔구])\s*일(?=$|\s|에|날|부터|까지|으로|로|은|는|도|쯤)/g,(a,p,g)=>{
       if(g.indexOf('십')<0&&p.indexOf('월')<0) return a;
@@ -22558,12 +23224,14 @@ const ECHO_LEARN=(function(){
   }
   function preprocess(raw,lex){
     lex=lex||EMPTY;
-    let t=normText(raw);
+    // 해석기엔 대소문자·숫자 사이 점(12.24)·물결(10~12시)을 살려 넘긴다. 사전은 소문자로 맞춰 본다.
+    let t=ECHO.softNorm(raw);
     if(!t) return t;
-    if(own(lex.sentences,t)&&String(lex.sentences[t]).trim()) t=normText(lex.sentences[t]);
-    lex.parts.forEach(([a,b])=>{ if(a&&t.indexOf(a)>=0) t=t.split(a).join(b); });
+    const key=normText(raw);
+    if(own(lex.sentences,key)&&String(lex.sentences[key]).trim()) t=ECHO.softNorm(lex.sentences[key]);
+    lex.parts.forEach(([a,b])=>{ if(a&&t.toLowerCase().indexOf(a)>=0) t=t.replace(new RegExp(a.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi'),()=>b); });
     const toks=t.split(' ');
-    for(let i=0;i<toks.length;i++){ const w=toks[i]; if(!w) continue; const x=wordSub(w,lex.words); toks[i]=x!=null?x:(wordSub(w,BUILTIN)!=null?wordSub(w,BUILTIN):w); }
+    for(let i=0;i<toks.length;i++){ const w=toks[i]; if(!w) continue; const k=w.toLowerCase(); const x=wordSub(k,lex.words); toks[i]=x!=null?x:(wordSub(k,BUILTIN)!=null?wordSub(k,BUILTIN):w); }
     t=koreanNumbers(toks.join(' '));
     return t.replace(/\s+/g,' ').trim();
   }
@@ -22598,10 +23266,14 @@ const ECHO_LEARN=(function(){
     '옮겨','옮겨줘','미뤄','미뤄줘','당겨','당겨줘','바꿔','바꿔줘','변경','변경해줘',
     '언제','언제야','보여줘','알려줘','찾아줘','뭐있어','되돌려','되돌려줘','도움말',
     '삭제','삭제해','삭제해줘','지워','지워줘','없애줘','취소해줘',
-    '완료','완료해줘','체크해줘','열어','열어줘','가줘','이동','이동해줘','수정','수정해줘','고쳐줘'];
+    '완료','완료해줘','체크해줘','열어','열어줘','가줘','이동','이동해줘','수정','수정해줘','고쳐줘','늦춰','늦춰줘'];
+  /* 명령어와 자모 하나 차이지만 진짜 낱말인 것 — 고치지 않는다('내일 휴가' 를 '내일 추가' 로 바꾸면 안 된다) */
+  const FUZZY_KEEP={};
+  ('휴가 주가 누가 축가 초가 부가 수가 추자 추가로 등락 등목 넘어 널어 미워 당구 담겨 변형 변명 어제 어제야 숙제 숙제해 사제 석제 지원 지위 치워 치워줘 비워 키워 지어 '
+   +'만료 관료 영어 연어 열애 얼어 일어 가져 아동 이등 수성 우정 구정 부정 주정 순정 수장 수전 수종 수증 올려줘 참아줘 접어줘 휴가해 바꾸 옮기 당기 완료해 늦게').split(' ').forEach(w=>{ FUZZY_KEEP[w]=1; });
   const ANY=VERB.concat(['할일','제목','메모','설정','오늘','내일','모레','어제','글피','일정','스케줄','이번주','다음주','월요일','화요일','수요일','목요일','금요일','토요일','일요일']);
   function closest(w,vocab){
-    if(Array.from(w).length<2||vocab.indexOf(w)>=0) return null;
+    if(Array.from(w).length<2||vocab.indexOf(w)>=0||own(FUZZY_KEEP,w)||ECHO.isCommandWord(w)) return null;
     for(const v of vocab) if(jamoDist(w,v)<=1) return v;
     return null;
   }
@@ -22613,11 +23285,12 @@ const ECHO_LEARN=(function(){
     return toks.join(' ');
   }
   function understand(raw,now,lex){
+    const q=/[?？]\s*$/.test(String(raw||'').trim());
     const t=fuzzyFix(preprocess(raw,lex));
-    const c=ECHO.parse(t,now);
+    const c=ECHO.parse(t,now,q);
     if(c.kind==='unknown'){
       const f=fuzzyFix(t,true);
-      if(f!==t){ const c2=ECHO.parse(f,now); if(c2.kind!=='unknown') return {cmd:c2,text:f}; }
+      if(f!==t){ const c2=ECHO.parse(f,now,q); if(c2.kind!=='unknown') return {cmd:c2,text:f}; }
     }
     return {cmd:c,text:t};
   }
@@ -22701,7 +23374,7 @@ const ECHO_LEARN=(function(){
     const ids=all?rooms.map(r=>r.id):(picked.length?picked:null);
     return {title:toks.join(' ').trim(),roomIds:ids,color};
   }
-  return {normText,lexFromRows,EMPTY,preprocess,koreanNumbers,jamoDist,fuzzyFix,understand,fuzzyHas,extractTargets,nearestColor};
+  return {normText,lexFromRows,EMPTY,preprocess,koreanNumbers,jamoDist,fuzzyFix,understand,fuzzyHas,extractTargets,nearestColor,COLOR_WORDS};
 })();
 /* ── ECHO 화면(설정 › 프리미엄 › 'ECHO 말로 일정 관리', 프리미엄·체험 전용) — 2.0 echo_screen.dart / echo_logic.dart 와 같은 동작 ──
    1차 범위: 내가 만든 혼자·하루 일정만 만들고 옮긴다(확인 카드를 눌러야 저장), ECHO 로 한 일만 되돌린다.
@@ -22773,11 +23446,28 @@ function _echoSort(rows){
   });
 }
 /* 그대로 못 찾으면 오타 한 개까지 봐 준다('치가 언제야' → 치과) */
-function _echoSearch(kws){
-  const rows=_echoRows();
+function _echoSearch(kws,hints,rows){
+  rows=rows||_echoRows();
   let hit=rows.filter(r=>_echoTitleHas(r.title,kws));
   if(!hit.length) hit=rows.filter(r=>_echoTitleHas(r.title,kws,true));
-  return _echoSort(_echoDedupe(hit));
+  return _echoSort(_echoDedupe(_echoNarrow(hit,hints)));
+}
+/* '저녁 약속' 의 '저녁' — 제목에 그 말이 든 일정이 있으면 그것만, 없으면 그 시간대 일정만, 그것도 없으면 그대로 */
+const _ECHO_PART={'새벽':[0,360],'아침':[300,660],'오전':[0,720],'점심':[660,900],'낮':[660,900],'오후':[720,1440],'저녁':[1020,1320],'밤':[1080,1440]};
+function _echoInPart(time,hints){ const t=_echoMin(time); if(t==null) return false; return hints.every(h=>{ const p=_ECHO_PART[h]; return !p||(t>=p[0]&&t<p[1]); }); }
+function _echoNarrow(rows,hints){
+  if(!hints||!hints.length||rows.length<2) return rows;
+  const byTitle=rows.filter(r=>_echoTitleHas(r.title,hints));
+  if(byTitle.length) return byTitle;
+  const byTime=rows.filter(r=>_echoInPart(r.time,hints));
+  return byTime.length?byTime:rows;
+}
+/* '엄마 생일 팀 회의로 제목 변경' — 조사가 없어 어디까지가 일정 이름인지 모를 때:
+   앞에서부터 가장 길게 실제 일정 제목과 맞는 데까지를 이름으로, 나머지를 새 제목으로(맞는 게 없으면 첫 낱말) */
+function _echoResolveSplit(c){
+  const w=c.keywords; let cut=1;
+  for(let i=w.length-1;i>=1;i--){ if(_echoSearch(w.slice(0,i)).length){ cut=i; break; } }
+  return Object.assign({},c,{what:null,keywords:w.slice(0,cut),field:'title',value:w.slice(cut).join(' ')});
 }
 function _echoLineOf(r){ return {date:r.date,time:r.time||null,end:r.end_time||null,title:r.title||'',color:r.color,row:r}; }
 /* 기간의 일정(반복 포함 — 달력과 같은 getDayEvents 로 펼친다, 최대 62일) */
@@ -22802,15 +23492,43 @@ function _echoLinesInRange(from,to,kws){
 function _echoMin(s){ if(!s||s.length<4) return null; const p=s.split(':'); const h=parseInt(p[0],10), m=p.length>1?parseInt(p[1],10):0; return (isNaN(h)||isNaN(m))?null:h*60+m; }
 function _echoHm(min){ return ECHO.pad2(Math.floor(min/60))+':'+ECHO.pad2(min%60); }
 /* 옮긴 뒤 값 — 새 시간이면 끝 시간도 같은 길이로(자정을 넘으면 끝 시간 지움) */
+/* 오전·오후 없이 말한 시간('8시로')을 그 일정의 원래 시간에 가까운 쪽으로 — 원래 시간이 없거나 같은 거리면 그대로 */
+function _echoNearTime(hm,ref){
+  const r=_echoMin(ref), a0=_echoMin(hm);
+  if(r==null||a0==null) return hm;
+  const a=a0%720, b=a+720;
+  if(Math.abs(a-r)===Math.abs(b-r)) return hm;
+  return _echoHm(Math.abs(a-r)<Math.abs(b-r)?a:b);
+}
+function _echoMoveTime(r,c){ return c.time==null?null:(c.ampmFree?_echoNearTime(c.time,r.time):c.time); }
+/* '다음 주로' = 그 주 같은 요일, '3월로' = 그 달 같은 날(없으면 말일), '화요일로' = 그 일정이 있는 주의 화요일(이미 지났으면 다가오는 화요일) */
+function _echoSpanDate(c,orig){
+  if(c.span==='dow'){ const inWeek=ECHO.addDays(ECHO.mondayOf(orig),(c.date.getDay()+6)%7); return inWeek<c.date?c.date:inWeek; }
+  if(c.span==='week') return ECHO.addDays(ECHO.mondayOf(c.date),(orig.getDay()+6)%7);
+  if(c.span==='month'){ const last=new Date(c.date.getFullYear(),c.date.getMonth()+1,0).getDate(); return new Date(c.date.getFullYear(),c.date.getMonth(),Math.min(orig.getDate(),last)); }
+  return c.date;
+}
 function _echoMoveResult(r,c){
   const orig=ECHO.parseYmd(r.date)||_echoToday();
-  const date=c.shiftDays!=null?ECHO.addDays(orig,c.shiftDays):(c.date||orig);
+  let date=c.shiftDays!=null?ECHO.addDays(orig,c.shiftDays):(c.date?_echoSpanDate(c,orig):orig);
   let time=r.time||null, end=r.end_time||null;
+  const s0=_echoMin(r.time), e0=_echoMin(r.end_time);
+  let s1=null, newEnd=null;
   if(c.time!=null){
-    const s0=_echoMin(r.time), e0=_echoMin(r.end_time), s1=_echoMin(c.time);
-    time=c.time;
-    if(c.endTime!=null) end=c.endTime;
-    else if(s0!=null&&e0!=null&&e0>s0){ const e1=s1+(e0-s0); end=e1<24*60?_echoHm(e1):null; }
+    s1=_echoMin(_echoMoveTime(r,c));
+    // 끝 시간까지 말했으면('2시~4시로') 그대로 — 단 오전·오후를 다시 골랐으면 같은 만큼 옮긴다
+    const ce=_echoMin(c.endTime), cs=_echoMin(c.time);
+    if(ce!=null&&cs!=null&&s1!=null){ const e1=ce+(s1-cs); newEnd=(e1>s1&&e1<1440)?_echoHm(e1):null; }
+  }else if(c.shiftMin!=null&&s0!=null){
+    let v=s0+c.shiftMin;
+    while(v>=1440){ v-=1440; date=ECHO.addDays(date,1); }
+    while(v<0){ v+=1440; date=ECHO.addDays(date,-1); }
+    s1=v;
+  }
+  if(s1!=null){
+    time=_echoHm(s1);
+    if(c.time!=null&&c.endTime!=null) end=newEnd;
+    else if(s0!=null&&e0!=null&&e0>s0){ const e1=s1+(e0-s0); end=e1<1440?_echoHm(e1):null; }
     else if(e0!=null&&e0<=s1) end=null;
   }
   return {date:ECHO.ymd(date),time,end};
@@ -22892,7 +23610,7 @@ function _echoMsgHTML(m,i){
     else if(K==='edit'||K==='editor') body+=row('날짜',when(c.date)+(c.time?' '+_echoTimeRange(c.time,c.end):''))+(c.changes||[]).map(x=>row(x[0],x[1])).join('');
     else body+=row('날짜',when(c.date))+row('시간',c.time?_echoTimeRange(c.time,c.end):'시간 없음');
     const del=K==='delete'||K==='deleteFlow';
-    const label={create:'넣기',todo:'넣기',delete:'지우기',deleteFlow:'지우기',edit:'바꾸기',editor:'수정 창 열기'}[K]||'옮기기';
+    const label={create:'넣기',todo:'넣기',delete:'지우기',deleteFlow:'지우기',edit:'바꾸기',editor:c.row?'수정 창 열기':'일정 창 열기'}[K]||'옮기기';
     x+='<div class="eco-card">'+body
       +(c.groupId?row('방','여러 방 모두'):'')
       +(K==='create'?_echoPickersHTML(c,i):'')
@@ -22959,30 +23677,130 @@ function _echoHandle(raw){
   const u=ECHO_LEARN.understand(raw,new Date(),_echoLex);
   const c=u.cmd;
   _echoTurn={raw,text:u.text,kind:c.kind};
+  // 고르기 목록에 말로 답했으면('두 번째' · '3시 거' · '금요일 거') 그것을 고른다
+  const pc=_echoPendingChoices();
+  if(pc){
+    const ev=!!(pc.choices&&pc.choices.length);
+    const items=ev?pc.choices.map(r=>({date:r.date,time:r.time||null,title:r.title||''})):pc.todoChoices.map(t=>({date:t.start_date||null,time:t.start_time||null,title:t.title||''}));
+    const idx=_echoPickIndex(raw,items,c.kind==='unknown'||(c.kind==='find'&&c.soft));
+    if(idx!=null){ _echoOk(); const mi=_echo.msgs.indexOf(pc); if(ev) echoChoose(mi,idx,true); else echoTodoChoose(mi,idx,true); return; }
+  }
   switch(c.kind){
     case 'help':
       _echoOk();
-      _echoReply('이렇게 말할 수 있어요.\n· 찾기: "치과 언제야?"\n· 보기: "내일 뭐 있어?" "이번 주 일정"\n· 만들기: "금요일 저녁 7시 가족 외식 추가"\n· 방·색까지: "가족방에 빨간색으로 저녁 약속 추가"\n· 옮기기: "치과 하루 미뤄" "그거 목요일로 옮겨"\n· 지우기: "내일 회식 지워" "오늘 만든 회식 삭제해줘"\n· 고치기: "치과 제목 정형외과로 바꿔" "회식 빨간색으로 바꿔" "치과 메모에 보험증 챙기기 적어"\n· 할 일: "우유 사기 할 일 추가" "우유 사기 완료" "오늘 할 일 뭐 있어?"\n· 화면: "설정 열어" "스토어 열어" "가족방으로 가" "다음 달로 가"\n· 되돌리기: "방금 거 되돌려"\n\n달력에서 할 수 있는 일은 ECHO도 할 수 있어요. 반복·함께·여러 날 일정은 범위를 한 번 더 물어보고, 여러 방에 넣은 일정은 모든 방에서 함께 바꿔요.',{examples:true}); return;
-    case 'undo': _echoOk(); echoUndo(); return;
-    case 'unsupported': _echoMiss('unsupported'); _echoReply('그건 아직 ECHO가 못 해요. "도움말"이라고 하면 할 수 있는 말을 알려 드려요.'); return;
+      _echoReply('이렇게 말할 수 있어요.\n· 찾기: "치과 언제야?"\n· 보기: "내일 뭐 있어?" "이번 주 일정"\n· 만들기: "금요일 저녁 7시 가족 외식 추가"\n· 반복: "매주 월요일 10시 회의 추가" "매달 25일 월급 추가"\n· 방·색까지: "가족방에 빨간색으로 저녁 약속 추가"\n· 옮기기: "치과 하루 미뤄" "그거 목요일로 옮겨" "회의 30분 늦춰" "3시 회의 4시로 옮겨"\n· 지우기: "내일 회식 지워" "오늘 만든 회식 삭제해줘"\n· 고치기: "치과 제목 정형외과로 바꿔" "회식 빨간색으로 바꿔" "치과 메모에 보험증 챙기기 적어"\n· 할 일: "우유 사기 할 일 추가" "우유 사기 완료" "오늘 할 일 뭐 있어?"\n· 화면: "설정 열어" "스토어 열어" "가족방으로 가" "다음 달로 가"\n· 되돌리기: "방금 거 되돌려"\n\n달력에서 할 수 있는 일은 ECHO도 할 수 있어요. 반복·함께·여러 날 일정은 범위를 한 번 더 물어보고, 여러 방에 넣은 일정은 모든 방에서 함께 바꿔요.',{examples:true}); return;
+    case 'undo':
+      _echoOk();
+      // '취소' 한마디 — 방금 물어본 것이 있으면 그것을 취소, 없으면 마지막으로 한 일을 되돌린다
+      if(c.soft&&_echoDropPending()) return;
+      echoUndo(); return;
+    case 'yes': {
+      _echoOk();
+      const pi=_echoPendingCardIdx();
+      if(pi>=0) echoConfirm(pi);
+      else if(_echoPendingChoices()) _echoReply('위 목록에서 눌러 고르거나 "첫 번째"처럼 말해 주세요.',{nudge:true});
+      else _echoReply('네! 무엇을 도와 드릴까요? 예: "내일 오후 3시 치과 추가"');
+      return;
+    }
+    case 'no': _echoOk(); if(!_echoDropPending()) _echoReply('알겠어요. 필요한 게 있으면 말해 주세요.'); return;
+    case 'chat': return _echoChat(c);
+    case 'unsupported':
+      _echoMiss('unsupported');
+      _echoReply(c.what==='settings'?'설정 값은 아직 ECHO가 바꾸지 못해요. "설정 열어"라고 하면 설정 화면을 열어 드려요.'
+        :c.what==='dday'?'D-day 만들기는 아직 ECHO가 못 해요. "디데이 열어"라고 하면 D-day 화면을 열어 드려요.'
+        :c.what==='todo_move'?'할 일 날짜·시간 바꾸기는 아직 ECHO가 못 해요. 할 일을 눌러서 바꿔 주세요.'
+        :'그건 아직 ECHO가 못 해요. "도움말"이라고 하면 할 수 있는 말을 알려 드려요.');
+      return;
     case 'delete': return _echoDelete(c,raw);
     case 'unknown': _echoMiss('unknown'); _echoReply('무슨 말인지 잘 모르겠어요. "도움말"이라고 하면 할 수 있는 말을 알려 드려요.'); return;
     case 'list': return _echoList(c);
     case 'find': return _echoFind(c,raw);
     case 'create': return _echoCreate(c,raw);
     case 'move': return _echoMove(c,raw);
-    case 'edit': return _echoEdit(c,raw);
+    case 'edit': return _echoEdit(c.what==='split'?_echoResolveSplit(c):c,raw);
     case 'todoAdd': return _echoTodoAdd(c);
     case 'todoDone': case 'todoUndone': case 'todoDelete': return _echoTodoAct(c,raw);
     case 'todoList': return _echoTodoList(c);
     case 'open': return _echoOpen(c);
   }
 }
+/* 방금 ECHO 가 물어본 것(마지막 ECHO 말의 확인 카드·고르기 목록) — 그 사이 다른 말이 오갔으면 없다 */
+function _echoLastIdx(){ const a=_echo?_echo.msgs:[]; for(let i=a.length-1;i>=0;i--){ if(!a[i].mine&&!a[i].nudge) return i; } return -1; }   // nudge = 다시 골라 달라는 말(그 앞 목록이 아직 살아 있다)
+/* 고르기 목록에 말로 답하기 — '첫 번째' · '2번' · '마지막' · '3시 거' · '저녁 거' · '16일 거' · '금요일 거'(2.0 echoPickIndex 와 같은 규칙).
+   items = 목록 순서대로 {date,time,title}. byTitle 이면 제목의 일부로도. 하나로 정해질 때만 순번(0부터), 아니면 null */
+function _echoPickIndex(raw,items,byTitle){
+  const n=items.length; if(!n) return null;
+  let t=String(raw||'').trim().replace(/[.!?~,]+$/,'').trim();
+  const tail=/\s*(?:할게요|할게|할래요|할래|해주세요|해줘요|해줘|해요|골라줘|고를게|선택해줘|선택|이요|으로|거|꺼|것|걸|짜리|로|요|해)$/;
+  for(let i=0;i<4;i++){ const x=t.replace(tail,'').trim(); if(x===t||!x) break; t=x; }
+  const c=t.replace(/\s+/g,'').toLowerCase(); if(!c) return null;
+  const one=ok=>{ let hit=null; for(let i=0;i<n;i++){ if(!ok(items[i])) continue; if(hit!=null) return null; hit=i; } return hit; };
+  const dm=/^(\d)(?:번째|번)?$/.exec(c);
+  if(dm){ const i=+dm[1]-1; return i>=0&&i<n?i:null; }
+  const om=/^(?:(첫|한|두|세|네|다섯)(?:번째|째|번)|(하나|첫째|둘|둘째|셋|셋째|넷|넷째|다섯|다섯째))$/.exec(c);
+  if(om){ const w=om[1]||om[2]; const i=/^(첫|한|하나|첫째)$/.test(w)?0:/^(두|둘|둘째)$/.test(w)?1:/^(세|셋|셋째)$/.test(w)?2:/^(네|넷|넷째)$/.test(w)?3:4; return i<n?i:null; }
+  if(/^(?:맨|제일)?(?:처음|위|앞|위에|앞에|위쪽|앞쪽|첫)$/.test(c)) return 0;
+  if(/^(?:맨|제일)?(?:마지막|끝|아래|밑|뒤|끝에|아래에|밑에|뒤에|아래쪽|뒤쪽)$/.test(c)) return n-1;
+  if(n===3&&/^(?:가운데|중간)$/.test(c)) return 1;
+  const tm=/^(오전|오후|아침|점심|낮|저녁|밤|새벽)?(\d{1,2})시(?:(\d{1,2})분|(반))?$/.exec(c);
+  if(tm){
+    const h=+tm[2], mi=tm[3]!=null?+tm[3]:(tm[4]?30:null), p=tm[1]?_ECHO_PART[tm[1]]:null;
+    return one(it=>{ const v=_echoMin(it.time); if(v==null) return false; if(mi!=null&&v%60!==mi) return false; const ih=Math.floor(v/60);
+      if(ih!==h&&ih!==h+12&&!(h===12&&ih===0)) return false; return !p||(v>=p[0]&&v<p[1]); });
+  }
+  if(_ECHO_PART[c]) return one(it=>_echoInPart(it.time,[c]));
+  const dd=/^(?:(\d{1,2})월)?(\d{1,2})일$/.exec(c);
+  if(dd){ const mo=dd[1]?+dd[1]:null, d=+dd[2]; return one(it=>{ const x=ECHO.parseYmd(it.date); return !!x&&x.getDate()===d&&(mo==null||x.getMonth()+1===mo); }); }
+  const T=_echoToday();
+  const rel={'오늘':0,'내일':1,'낼':1,'모레':2,'글피':3,'어제':-1,'그제':-2,'그저께':-2}[c];
+  if(rel!=null){ const want=ECHO.ymd(ECHO.addDays(T,rel)); return one(it=>it.date===want); }
+  const wm=/^(이번주|다음주|담주|지난주|저번주)?([월화수목금토일])(?:요일|욜)$/.exec(c);
+  if(wm){
+    const wd='월화수목금토일'.indexOf(wm[2]);   // 0=월
+    const off=wm[1]==='이번주'?0:(wm[1]==='다음주'||wm[1]==='담주')?7:(wm[1]==='지난주'||wm[1]==='저번주')?-7:null;
+    const want=off==null?null:ECHO.ymd(ECHO.addDays(ECHO.mondayOf(T),off+wd));
+    return one(it=>{ const x=ECHO.parseYmd(it.date); return !!x&&(x.getDay()+6)%7===wd&&(want==null||it.date===want); });
+  }
+  if(byTitle&&c.length>=2) return one(it=>String(it.title||'').replace(/\s+/g,'').toLowerCase().indexOf(c)>=0);
+  return null;
+}
+function _echoPendingCardIdx(){ const i=_echoLastIdx(); const m=i>=0?_echo.msgs[i]:null; return m&&m.card&&!m.card.used?i:-1; }
+function _echoPendingChoices(){ const i=_echoLastIdx(); const m=i>=0?_echo.msgs[i]:null; return m&&!m.choicesUsed&&((m.choices&&m.choices.length)||(m.todoChoices&&m.todoChoices.length))?m:null; }
+function _echoDropPending(){
+  const i=_echoPendingCardIdx();
+  if(i>=0){ echoCancel(i); return true; }
+  const ch=_echoPendingChoices();
+  if(ch){ ch.choicesUsed=true; _echoReply('알겠어요, 그대로 둘게요.'); return true; }
+  return false;
+}
+/* 일정 일이 아닌 말 — 인사·고맙다는 말·지금 몇 시·며칠 */
+function _echoChat(c){
+  const T=_echoToday(), now=new Date();
+  switch(c.what){
+    case 'hi': _echoOk(); _echoReply('안녕하세요! 말로 일정을 넣고, 찾고, 옮겨 드려요. 예: "내일 오후 3시 치과 추가"'); return;
+    case 'thanks': _echoOk(); _echoReply('천만에요. 또 필요한 게 있으면 말해 주세요.'); return;
+    case 'who': _echoOk(); _echoReply('저는 ECHO예요. 말로 일정을 넣고, 찾고, 옮기고, 지워 드려요. "도움말"이라고 하면 할 수 있는 말을 알려 드려요.'); return;
+    case 'time': _echoOk(); _echoReply('지금은 '+ECHO.fmtTime(ECHO.pad2(now.getHours())+':'+ECHO.pad2(now.getMinutes()))+'이에요.'); return;
+    case 'date': _echoOk(); _echoReply(ECHO.fmtDate(c.date||T,T)+'이에요.'); return;
+    case 'holiday': _echoOk(); _echoReply((c.title||'')+' — '+ECHO.fmtDate(c.date||T,T)+'이에요.'); return;
+    case 'weather': _echoMiss('unsupported'); _echoReply('날씨는 아직 알려 드리지 못해요. 일정이라면 "내일 뭐 있어?"처럼 물어봐 주세요.'); return;
+    default: _echoOk(); _echoReply('무엇을 도와 드릴까요? "도움말"이라고 하면 할 수 있는 말을 알려 드려요.');
+  }
+}
 function _echoRowById(id){ if(!id) return null; return _echoRows().find(r=>r.id===id)||null; }
 function _echoList(c){
   const from=c.date||_echoToday(), to=c.dateTo||from;
-  const lines=_echoLinesInRange(from,to);
+  const all=_echoLinesInRange(from,to), hints=c.hints||[];
+  const lines=hints.length?all.filter(l=>_echoInPart(l.time,hints)):all;
   _echoOk();
+  if(hints.length){
+    // '내일 저녁에 뭐 있어?' — 그 시간대 일정만. 없으면 그날 다른 일정을 보여 준다
+    const label=_echoRangeLabel(from,to)+' '+hints.join(' ');
+    if(!lines.length){ _echoReply(all.length?label+'에는 일정이 없어요.\n그 밖의 일정은 이래요.':label+'에는 일정이 없어요.',{lines:all.slice(0,30)}); return; }
+    const mine=lines.filter(l=>l.row);
+    if(mine.length===1) _echo.lastId=mine[0].row.id;
+    _echoReply(label+' 일정이에요.',{lines:lines.slice(0,30)}); return;
+  }
   if(!lines.length){ _echoReply(_echoRangeLabel(from,to)+'에는 일정이 없어요.'); return; }
   const mine=lines.filter(l=>l.row);
   if(mine.length===1) _echo.lastId=mine[0].row.id;
@@ -22995,11 +23813,21 @@ function _echoFind(c,raw){
     _echoOk();
     _echoReply('이 일정이에요.',{lines:[_echoLineOf(r)]}); return;
   }
-  const lines=c.date?_echoLinesInRange(c.date,c.dateTo||c.date,c.keywords):_echoSearch(c.keywords).map(_echoLineOf);
+  let lines;
+  if(c.date){
+    lines=_echoLinesInRange(c.date,c.dateTo||c.date,c.keywords);
+    // '25일 회식' — 다가오는 25일에 없으면 지난 25일에서
+    if(!lines.length&&c.dateAlt) lines=_echoLinesInRange(c.dateAlt,c.dateAlt,c.keywords);
+    lines=_echoNarrow(lines,c.hints);   // '내일 저녁 약속' — '점심 약속'도 있으면 저녁 것만
+  }else lines=_echoSearch(c.keywords,c.hints).map(_echoLineOf);
+  // '내일 저녁 약속 있어?' — '약속'이라는 일정은 없어도 그날 일정을 보여 준다
+  if(!lines.length&&c.what==='generic'&&c.date){ _echoList(c); return; }
   if(!lines.length){
-    _echoMiss('no_match');   // 낱말이 일정 이름이 아니라 못 알아들은 말일 수도 있다(예: '안녕')
+    _echoMiss(c.soft?'unknown':'no_match');   // 낱말이 일정 이름이 아니라 못 알아들은 말일 수도 있다(예: '안녕')
     const where=c.date?_echoRangeLabel(c.date,c.dateTo||c.date)+'에 ':'';
-    _echoReply(where+'"'+c.keywords.join(' ')+'" 일정을 찾지 못했어요.'); return;
+    const kw=c.keywords.join(' ');
+    // 동사 없이 낱말만 말했을 때 — 넣으려던 말일 수도 있다
+    _echoReply(c.soft?'"'+kw+'" 일정을 찾지 못했어요.\n새로 넣으려면 "내일 '+kw+' 추가"처럼 말해 주세요.':where+'"'+kw+'" 일정을 찾지 못했어요.'); return;
   }
   _echoOk();
   if(lines[0].row) _echo.lastId=lines[0].row.id;
@@ -23014,6 +23842,14 @@ function _echoCreate(c,raw){
   if(!t.title){ _echoMiss('no_title'); _echoReply('어떤 일정을 넣을까요? 예: "내일 오후 3시 치과 추가"'); return; }
   if(c.vagueDate){ _echoMiss('vague_date'); _echoReply('정확히 며칠인지 알려 주세요. 예: "다음 주 화요일 '+t.title+' 추가"'); return; }
   _echoOk();
+  if(c.repeat){
+    // 반복 일정 — 바로 만들지 않고 일정 창에 채워 연다(끝나는 날·횟수는 창에서)
+    const title=_echoCut(t.title,ECHO_TITLE_MAX);
+    _echoSay({mine:false,text:'반복 일정은 일정 창에서 확인하고 저장해요.\n말한 대로 채워서 열어 드릴게요.',
+      card:{kind:'editor',turn:_echoTurn,date:ECHO.ymd(c.date||_echoToday()),title,time:c.time,end:c.endTime,row:null,
+        prefill:{title,time:c.time,endTime:c.endTime,color:t.color||null,repeat:c.repeat},changes:[['반복',ECHO.repeatLabel(c.repeat)]]}});
+    return;
+  }
   const color=t.color||effectiveDefaultColor('ev');
   let use=pages, page=pages.findIndex(p=>p.colors.some(x=>x.key===color));
   if(page<0){ use=_colorPagesForRoom(color); page=Math.max(0,use.findIndex(p=>p.colors.some(x=>x.key===color))); }
@@ -23035,9 +23871,17 @@ function _echoMove(c,raw){
   _echoSay({mine:false,text:'어떤 일정을 옮길까요?',choices:cands.slice(0,5),choiceCmd:c,choiceRaw:raw});
 }
 function _echoMoveCands(c){
-  let list=_echoSearch(c.keywords);
-  const src=ECHO.ymd(c.sourceDate);
-  if(src) list=list.filter(r=>{ if(r.date===src) return true; try{ return (getDayEvents(src)||[]).some(e=>e.id===r.id); }catch(_){ return false; } });
+  const all=_echoSearch(c.keywords,c.hints);
+  const on=(from,end)=>{
+    const src=ECHO.ymd(from); if(!src) return all;
+    const to=ECHO.ymd(end)||src;   // '다음 주 회식' 처럼 원래 날짜가 기간이면 그 안의 것
+    return all.filter(r=>{ if(r.date>=src&&r.date<=to) return true; if(to!==src) return false; try{ return (getDayEvents(src)||[]).some(e=>e.id===r.id); }catch(_){ return false; } });
+  };
+  let list=on(c.sourceDate,c.dateTo);
+  // '3일 회의' — 다가오는 3일에 없으면 지난 3일에서
+  if(!list.length&&c.dateAlt) list=on(c.dateAlt,null);
+  // '3시 회의 4시로' — 그 시간 것이 있으면 그것만
+  if(c.sourceTime){ const same=list.filter(r=>(r.time||'').slice(0,5)===c.sourceTime); if(same.length) list=same; }
   const t=ECHO.ymd(_echoToday());
   const up=list.filter(r=>!_echoIsRepeat(r)&&r.date>=t);
   return up.length?up:list;
@@ -23052,25 +23896,30 @@ function _echoProposeMove(r,c,raw,chosen){
   _echo.lastId=r.id;
   if(!chosen) _echoOk();
   if(_echoBad(r)){ _echoReply('이 일정은 ECHO가 바꿀 수 없어요. 달력에서 눌러 주세요.',{lines:[_echoLineOf(r)]}); return; }
+  if(c.shiftMin!=null&&c.time==null&&!r.time){ _echoReply('시간이 없는 일정이라 몇 분씩 옮길 수 없어요. "'+(r.title||'그거')+' 3시로 옮겨"처럼 시간을 말해 주세요.',{lines:[_echoLineOf(r)]}); return; }
   const to=_echoMoveResult(r,c);
   const why=_echoComplexReason(r);
   if(why){
-    const p={date:(c.shiftDays==null&&c.date)?ECHO.ymd(c.date):null,shiftDays:c.shiftDays,time:c.time?to.time:null,endTime:c.time?to.end:null};
+    // 달력에 보이는 그 회차 기준으로 새 날짜·시간을 정해 수정 창에 채운다
+    const base=ECHO.parseYmd(_echoOccOf(r,c.sourceDate))||_echoToday();
+    const newDate=(c.shiftDays==null&&c.date)?ECHO.ymd(_echoSpanDate(c,base)):null;
+    const timed=c.time!=null||c.shiftMin!=null;
+    const p={date:newDate,shiftDays:c.shiftDays,time:timed?to.time:null,endTime:timed?to.end:null};
     const ch=[];
-    if(p.date) ch.push(['날짜',ECHO.fmtDate(c.date,_echoToday())]);
+    if(newDate) ch.push(['날짜',ECHO.fmtDate(ECHO.parseYmd(newDate),_echoToday())]);
     if(c.shiftDays!=null) ch.push(['날짜',c.shiftDays>0?c.shiftDays+'일 뒤로':(-c.shiftDays)+'일 앞으로']);
-    if(c.time) ch.push(['시간',_echoTimeRange(to.time,to.end)]);
+    if(timed) ch.push(['시간',_echoTimeRange(to.time,to.end)]);
     _echoProposeEditor(r,why,p,ch,c.sourceDate); return;
   }
   if(to.date===r.date&&to.time===(r.time||null)&&to.end===(r.end_time||null)){ _echoReply('이미 그 날짜·시간이에요.',{lines:[_echoLineOf(r)]}); return; }
   const g=r.multi_group_id||null;
   _echoSay({mine:false,text:(g?'이렇게 옮길까요?\n여러 방에 넣은 일정이라 모든 방에서 함께 옮겨요.':'이렇게 옮길까요?')+_echoOwnerNote(r),card:{kind:'move',turn:_echoTurn,date:to.date,title:r.title||'',time:to.time,end:to.end,row:r,groupId:g}});
 }
-function echoChoose(i,j){
+function echoChoose(i,j,said){
   const m=_echo&&_echo.msgs[i]; if(!m||m.choicesUsed) return;
   const r=m.choices[j]; if(!r) return;
   m.choicesUsed=true;
-  _echoSay({mine:true,text:r.title||''});
+  if(!said) _echoSay({mine:true,text:r.title||''});
   if(m.choiceCmd&&m.choiceCmd.kind==='delete') _echoProposeDelete(r,true,m.choiceCmd.date);
   else if(m.choiceCmd&&m.choiceCmd.kind==='edit') _echoProposeEdit(r,m.choiceCmd,true);
   else _echoProposeMove(r,m.choiceCmd,m.choiceRaw||'',true);
@@ -23078,7 +23927,13 @@ function echoChoose(i,j){
 /* ── 지우기(2026-12-15) — 2.0 echo_screen _delete 와 같은 규칙: 제목·일정 날짜·'오늘 만든'(created_at)으로 거른다 ── */
 function _echoMadeDay(r){ if(!r||!r.created_at) return null; const t=new Date(r.created_at); return isNaN(t)?null:ECHO.ymd(t); }
 function _echoDeleteCands(c){
-  const made=ECHO.ymd(c.createdOn), from=ECHO.ymd(c.date), to=ECHO.ymd(c.dateTo||c.date);
+  const list=_echoDeleteOn(c,c.date,c.dateTo||c.date);
+  // '3일 회식 지워' — 다가오는 3일에 없으면 지난 3일에서
+  if(!list.length&&c.dateAlt) return _echoDeleteOn(c,c.dateAlt,c.dateAlt);
+  return list;
+}
+function _echoDeleteOn(c,dFrom,dTo){
+  const made=ECHO.ymd(c.createdOn), from=ECHO.ymd(dFrom), to=ECHO.ymd(dTo);
   const keep=r=>{
     if(!r.date||r.date.length<10) return false;
     if(made&&_echoMadeDay(r)!==made) return false;
@@ -23088,10 +23943,7 @@ function _echoDeleteCands(c){
   };
   let list;
   if(c.keywords.length){
-    const rows=_echoRows().filter(keep);
-    let hit=rows.filter(r=>_echoTitleHas(r.title,c.keywords));
-    if(!hit.length) hit=rows.filter(r=>_echoTitleHas(r.title,c.keywords,true));
-    list=_echoSort(_echoDedupe(hit));
+    list=_echoSearch(c.keywords,c.hints,_echoRows().filter(keep));
   }else if(made||from){
     list=_echoSort(_echoDedupe(_echoRows().filter(keep)));
   }else return [];
@@ -23104,6 +23956,7 @@ function _echoDeleteCands(c){
 function _echoMadeLabel(d){ const n=Math.round((_echoToday()-ECHO.dayOnly(d))/864e5); return n===0?'오늘':n===1?'어제':n===2?'그제':ECHO.fmtDate(d); }
 function _echoDelete(c,raw){
   const kw=c.keywords.join(' ');
+  if(c.what==='all'&&!c.date&&!c.createdOn){ _echoMiss('unsupported'); _echoReply('한꺼번에 모두 지울 수는 없어요. "내일 회식 지워"처럼 하나씩 말해 주세요.'); return; }
   if(!c.keywords.length&&!c.createdOn&&!c.date){
     const r=_echoRowById(_echo.lastId);
     if(!r){ _echoMiss('no_match'); _echoReply(c.refersLast?'"그거"가 어떤 일정인지 모르겠어요. 먼저 "회식 언제야?"처럼 찾아 주세요.':'어떤 일정을 지울까요? 일정 이름을 함께 말해 주세요. 예: "내일 회식 지워"'); return; }
@@ -23119,7 +23972,7 @@ function _echoDelete(c,raw){
   }
   if(cands.length===1){ _echoProposeDelete(cands[0],false,c.date); return; }
   _echoOk();
-  _echoSay({mine:false,text:'어떤 일정을 지울까요?',choices:cands.slice(0,5),choiceCmd:c,choiceRaw:raw});
+  _echoSay({mine:false,text:c.what==='all'?'한 번에 하나씩 지울 수 있어요. 어떤 일정부터 지울까요?':'어떤 일정을 지울까요?',choices:cands.slice(0,5),choiceCmd:c,choiceRaw:raw});
 }
 function _echoProposeDelete(r,chosen,prefer){
   _echo.lastId=r.id;
@@ -23190,6 +24043,25 @@ function _echoProposeEdit(r,c,chosen){
 /* 수정 창을 열고 말한 값으로 채운다 — 저장·범위는 사용자가 창에서 */
 async function _echoRunEditor(c){
   const r=c.row, p=c.prefill||{};
+  if(!r){
+    // 새 일정(반복) — 새 일정 창을 열고 말한 값으로 채운다. 저장은 사용자가 창에서
+    closeEcho();
+    _selectedDate=c.date;
+    try{
+      openAddEvent();
+      if(p.title!=null){ const el=document.getElementById('evTitle'); if(el) el.value=p.title; }
+      if(p.color) selectColor(p.color);
+      if(p.time) setEvTimeFields(p.time,p.endTime||'');
+      const rp=p.repeat;
+      if(rp&&rp.type){
+        _evRepeatWeekdays=(rp.weekdays||[]).slice().sort((a,b)=>a-b);
+        _evRepeatInterval=rp.interval>1?rp.interval:1;
+        onEvRepeatSelect(rp.type);
+        try{ updateEvRepeatSummaryText(); }catch(_){}
+      }
+    }catch(e){ console.warn('ECHO 일정 창 열기 실패',e); }
+    return;
+  }
   closeEcho();
   _selectedDate=c.occDate||r.date;
   _editingEvent=null;
@@ -23243,7 +24115,7 @@ function _echoTodoAdd(c){
   if(!c.title){ _echoMiss('no_title'); _echoReply('어떤 할 일을 넣을까요? 예: "우유 사기 할 일 추가"'); return; }
   if(c.vagueDate){ _echoMiss('vague_date'); _echoReply('정확히 며칠인지 알려 주세요. 예: "금요일 할 일 '+c.title+' 추가"'); return; }
   _echoOk();
-  _echoSay({mine:false,text:'할 일로 넣을까요?',card:{kind:'todo',turn:_echoTurn,date:ECHO.ymd(c.date||_echoToday()),title:_echoCut(c.title,ECHO_TITLE_MAX),time:c.time,end:c.endTime}});
+  _echoSay({mine:false,text:c.repeat?'반복하는 할 일은 아직 ECHO가 만들지 못해요.\n한 번짜리 할 일로 넣을까요? 반복은 넣은 뒤 할 일을 눌러 정할 수 있어요.':'할 일로 넣을까요?',card:{kind:'todo',turn:_echoTurn,date:ECHO.ymd(c.date||_echoToday()),title:_echoCut(c.title,ECHO_TITLE_MAX),time:c.time,end:c.endTime}});
 }
 function _echoTodoAct(c,raw){
   const doneNow=c.kind==='todoDone'?false:c.kind==='todoUndone'?true:null;
@@ -23266,11 +24138,11 @@ function _echoTodoAct(c,raw){
   if(list.length===1){ _echoTodoDo(c,list[0]); return; }
   _echoSay({mine:false,text:'어떤 할 일인가요?',todoChoices:list.slice(0,5),choiceCmd:c,choiceRaw:raw});
 }
-function echoTodoChoose(i,j){
+function echoTodoChoose(i,j,said){
   const m=_echo&&_echo.msgs[i]; if(!m||m.choicesUsed) return;
   const t=m.todoChoices[j]; if(!t) return;
   m.choicesUsed=true;
-  _echoSay({mine:true,text:t.title||''});
+  if(!said) _echoSay({mine:true,text:t.title||''});
   _echoTodoDo(m.choiceCmd,t);
 }
 window.echoTodoChoose=echoTodoChoose;
@@ -23306,9 +24178,11 @@ async function _echoTodoDo(c,t){
 }
 function _echoTodoList(c){
   const date=c.date?ECHO.ymd(c.date):null;
-  const list=_echoTodoSearch(c.keywords,null,date).sort((a,b)=>(a.is_done?1:0)-(b.is_done?1:0));
+  // '완료한 할 일' · '남은 할 일' — 그것만
+  const only=c.what==='done'?true:(c.what==='open'?false:null);
+  const list=_echoTodoSearch(c.keywords,only,date).sort((a,b)=>(a.is_done?1:0)-(b.is_done?1:0));
   _echoOk();
-  const when=c.date?ECHO.fmtDate(c.date,_echoToday())+' ':'';
+  const when=(c.date?ECHO.fmtDate(c.date,_echoToday())+' ':'')+(only==null?'':(only?'완료한 ':'남은 '));
   if(!list.length){ _echoReply(when+'할 일이 없어요.'); return; }
   const shown=list.slice(0,15);
   const more=list.length>shown.length?'\n…외 '+(list.length-shown.length)+'개':'';
@@ -23376,7 +24250,7 @@ function _echoNotify(action,title,date,time,end){
 async function echoConfirm(i){
   const m=_echo&&_echo.msgs[i]; if(!m||!m.card||m.card.used||_echo.busy) return;
   const c=m.card;
-  if(c.kind==='editor'){ c.used=true; _echoReply('수정 창을 열었어요. 저장하면 바뀌어요.'); _echoRunEditor(c); return; }
+  if(c.kind==='editor'){ c.used=true; _echoReply(c.row?'수정 창을 열었어요. 저장하면 바뀌어요.':'일정 창을 열었어요. 확인하고 저장하면 들어가요.'); _echoRunEditor(c); return; }
   if(c.kind==='deleteFlow'){ c.used=true; _echoRunDeleteFlow(c); return; }
   c.used=true; c.saving=true; _echo.busy=true; _echoRender(false);
   try{
