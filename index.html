@@ -8103,10 +8103,20 @@ async function saveProfileBirthday(){
     toast('저장 실패: '+(e.message||e));
   }
 }
+/* [개인정보 1단계 2026-12-15] 내 프로필은 서버 함수 my_profile() 로 읽는다 — 다음 단계에서 profiles 의
+   email·agreed_at·notif_prefs 칸 읽기 권한을 거둬도 내 것은 계속 보이게. 함수가 없거나 실패하면 예전처럼 직접 읽기. */
+async function _myProfileRow(cols){
+  const keys=cols.split(',').map(k=>k.trim());
+  try{
+    const {data,error}=await supa.rpc('my_profile');
+    if(!error){ if(!data||typeof data!=='object')return {data:null}; const o={}; keys.forEach(k=>{ if(k in data)o[k]=data[k]; }); return {data:o}; }
+  }catch(e){}
+  return await supa.from('profiles').select(cols).eq('id',_currentUser.id).maybeSingle();
+}
 async function loadProfilePhoto(){
   if(!_currentUser)return;
   try{
-    const {data}=await supa.from('profiles').select('avatar_url,name,birthday,agreed_at').eq('id',_currentUser.id).maybeSingle();
+    const {data}=await _myProfileRow('avatar_url,name,birthday,agreed_at');
     _currentProfile=data||{};
     // 생일 셀렉트 다시 동기화 (모달 열려있을 때 반영)
     if(document.getElementById('profileBdMonth'))fillBirthdaySelects();
@@ -9468,7 +9478,7 @@ async function loadCurrentProfile(force){
   if(_profileLoaded && !force){ updateUserAvatar(); return; }
   let ok=false;
   try{
-    const {data}=await supa.from('profiles').select('avatar_url,name,birthday,agreed_at').eq('id',_currentUser.id).maybeSingle();
+    const {data}=await _myProfileRow('avatar_url,name,birthday,agreed_at');
     _currentProfile=data||{}; ok=true;
   }catch(e){
     console.warn('프로필 로드 실패',e);
@@ -14391,9 +14401,9 @@ function renderDateSheetList(){
     const photoHtml = _evPhotoList.length
       ? `<div class="dp-photo-strip">`+_evPhotoList.map(u=>{
           if(_evPhotoExpired){
-            return `<div class="dp-photo-thumb dp-photo-locked" onclick="event.stopPropagation();openPremiumSheet()" title="보관 기간 만료"><img src="${escapeHtml(u)}" alt="첨부 사진" loading="lazy"><span class="dp-photo-lock-ov">${_LOCK_SVG}</span></div>`;
+            return `<div class="dp-photo-thumb dp-photo-locked" onclick="event.stopPropagation();openPremiumSheet()" title="보관 기간 만료">${_phImg(u,'alt="첨부 사진" loading="lazy"')}<span class="dp-photo-lock-ov">${_LOCK_SVG}</span></div>`;
           }
-          return `<div class="dp-photo-thumb" data-u="${escapeHtml(u)}" onclick="event.stopPropagation();openPhotoView(this.dataset.u)"><img src="${escapeHtml(u)}" alt="첨부 사진" loading="lazy">`+
+          return `<div class="dp-photo-thumb" data-u="${escapeHtml(u)}" onclick="event.stopPropagation();openPhotoView(this.dataset.u)">${_phImg(u,'alt="첨부 사진" loading="lazy"')}`+
             ((_evKeepLeft!==null&&_evKeepLeft<=7)?`<span class="dp-photo-keep">${_evKeepLeft>0?('D-'+_evKeepLeft):'만료'}</span>`:'')+
             `</div>`;
         }).join('')+`</div>`
@@ -17388,6 +17398,58 @@ function removeEventPhotoAt(idx){
 }
 
 /* 사진 썸네일 줄 렌더 (썸네일 + 추가 버튼 + 장수 표시) */
+/* [사진 비공개 준비 2026-12-15, AP-0005] 일정 사진은 '기한 있는 주소'(signed URL, 1시간)로 보인다.
+   지금은 버킷이 공개라 저장된 공개 주소도 그대로 열리지만, 나중에 버킷을 비공개로 바꿔도 이 앱은 계속 보이게 미리 바꿔 둔다.
+   그리는 곳은 _phImg(u) 로 <img> 를 만들고(아직 주소가 없으면 투명 그림 + data-psrc), 화면에 붙으면 _phHydrate 가 한꺼번에 주소를 받아 바꾼다.
+   주소 받기에 실패하면 예전처럼 공개 주소로. 테마·공지 사진(themes/·announcements/)은 대상이 아니다. */
+const _PH_BLANK='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+const _phCache=new Map();   // 공개 주소 → {u:기한 있는 주소, exp}
+function _phPath(u){
+  const m=/\/storage\/v1\/object\/public\/event-photos\/([^?#]+)/.exec(u||'');
+  if(!m) return null;
+  let p; try{ p=decodeURIComponent(m[1]); }catch(_){ p=m[1]; }
+  if(/^(themes|announcements)\//.test(p)) return null;
+  return p;
+}
+function _phCached(u){ const c=_phCache.get(u); return (c&&c.exp>Date.now())?c.u:null; }
+function _phImg(u,attrs){
+  attrs=attrs||'';
+  if(!_phPath(u)) return `<img src="${escapeHtml(u||'')}" ${attrs}>`;
+  const c=_phCached(u);
+  if(c) return `<img src="${escapeHtml(c)}" ${attrs}>`;
+  return `<img src="${_PH_BLANK}" data-psrc="${escapeHtml(u)}" ${attrs}>`;
+}
+/* 공개 주소 여러 개 → 기한 있는 주소(한 번에). 실패한 것은 공개 주소 그대로 돌려준다. */
+async function _phSign(urls){
+  const out={}; const need=[];
+  urls.forEach(u=>{ const c=_phCached(u); if(c) out[u]=c; else if(_phPath(u)) need.push(u); else out[u]=u; });
+  if(need.length && typeof supa!=='undefined' && supa && _currentUser){
+    try{
+      const paths=[...new Set(need.map(_phPath))];
+      const {data,error}=await supa.storage.from('event-photos').createSignedUrls(paths,3600);
+      if(!error && Array.isArray(data)){
+        const byPath={}; data.forEach(d=>{ if(d && d.path && d.signedUrl && !d.error) byPath[d.path]=d.signedUrl; });
+        need.forEach(u=>{ const su=byPath[_phPath(u)]; if(su){ _phCache.set(u,{u:su,exp:Date.now()+50*60*1000}); out[u]=su; } });
+      }
+    }catch(e){ console.warn('사진 주소 받기 실패',e); }
+  }
+  need.forEach(u=>{ if(!out[u]) out[u]=u; });
+  return out;
+}
+let _phPending=false;
+async function _phHydrate(){
+  _phPending=false;
+  const imgs=[...document.querySelectorAll('img[data-psrc]')];
+  if(!imgs.length) return;
+  const urls=[...new Set(imgs.map(i=>i.getAttribute('data-psrc')))];
+  const map=await _phSign(urls);
+  imgs.forEach(i=>{ const u=i.getAttribute('data-psrc'); if(u && map[u]){ i.src=map[u]; i.removeAttribute('data-psrc'); } });
+}
+try{
+  new MutationObserver(()=>{ if(_phPending) return; if(!document.querySelector('img[data-psrc]')) return; _phPending=true; setTimeout(_phHydrate,0); })
+    .observe(document.documentElement,{childList:true,subtree:true});
+}catch(_){}
+
 function renderPhotoStrip(){
   const strip=document.getElementById('evPhotoStrip');
   if(!strip)return;
@@ -17395,7 +17457,7 @@ function renderPhotoStrip(){
   let html='';
   _evPhotos.forEach((p,i)=>{
     const src=p.kind==='new'?p.previewUrl:p.url;
-    html+=`<div class="ev-photo-thumb-item"><img src="${escapeHtml(src||'')}" alt="첨부 사진 ${i+1}"><button type="button" class="ev-photo-remove" onclick="removeEventPhotoAt(${i})" aria-label="사진 제거">×</button></div>`;
+    html+=`<div class="ev-photo-thumb-item">${p.kind==='new'?`<img src="${escapeHtml(src||'')}" alt="첨부 사진 ${i+1}">`:_phImg(src,`alt="첨부 사진 ${i+1}"`)}<button type="button" class="ev-photo-remove" onclick="removeEventPhotoAt(${i})" aria-label="사진 제거">×</button></div>`;
   });
   if(_evPhotos.length<lim){
     html+=`<button type="button" class="ev-photo-add-btn" id="evPhotoAddBtn" onclick="pickEventPhoto()">📷<span>추가</span></button>`;
@@ -17508,7 +17570,11 @@ function openPhotoView(url){
   if(!url)return;
   const img=document.getElementById('photoViewImg');
   const ov=document.getElementById('photoViewOverlay');
-  if(img)img.src=url;
+  if(img){
+    const c=_phPath(url)?_phCached(url):url;
+    img.src=c||_PH_BLANK;
+    if(!c){ img.dataset.want=url; _phSign([url]).then(m=>{ if(img.dataset.want===url) img.src=m[url]||url; }); }
+  }
   if(ov)ov.classList.add('on');
   try{ _subScreenEnter(); }catch(_){}
 }
@@ -17632,13 +17698,13 @@ function renderPgMonth(){
     const keepLeft=photoKeepDaysLeft(evLike);
     if(expired){
       return '<div class="pg-cell pg-cell-locked" data-pglock="1">'
-        +'<img src="'+escapeHtml(it.url)+'" loading="lazy" alt="">'
+        +_phImg(it.url,'loading="lazy" alt=""')
         +'<div class="pg-lock-overlay"><span class="pg-lock-ic">'+LOCK_SVG+'</span></div>'
         +'<span class="pg-cell-keep pg-cell-expired">보관 만료</span>'
         +'</div>';
     }
     return '<div class="pg-cell" data-pgidx="'+it._idx+'" data-pgurl="'+escapeHtml(it.url)+'">'
-      +'<img src="'+escapeHtml(it.url)+'" loading="lazy" alt="">'
+      +_phImg(it.url,'loading="lazy" alt=""')
       +((keepLeft!==null)?('<span class="pg-cell-keep">D-'+keepLeft+'</span>'):'')
       +'</div>';
   }
@@ -17694,7 +17760,7 @@ function openPgPhotoInfo(ym,idx,url){
   if(!it && url){ it=arr.find(function(x){ return x.url===url; }); }
   if(!it)return;
   _pgInfoTarget=it;
-  const img=document.getElementById('pgInfoImg'); if(img)img.src=it.url;
+  const img=document.getElementById('pgInfoImg'); if(img){ const _u=it.url; const c=_phPath(_u)?_phCached(_u):_u; img.src=c||_PH_BLANK; if(!c){ img.dataset.want=_u; _phSign([_u]).then(m=>{ if(img.dataset.want===_u) img.src=m[_u]||_u; }); } }
   const d=parseDateKey(it.date);
   const dateStr=d?((d.getMonth()+1)+'월 '+d.getDate()+'일 '+DOW_NAMES[d.getDay()]+'요일'):it.date;
   // setText는 하단 IIFE 내부 private 헬퍼라 이 전역 함수 스코프에선 보이지 않음 → 직접 DOM 쓰기
@@ -22152,7 +22218,7 @@ async function openNotifSettings(){
   try{
     if(_currentUser){
       const [profRes,memRes]=await Promise.all([
-        supa.from('profiles').select('notif_prefs').eq('id',_currentUser.id).maybeSingle(),
+        _myProfileRow('notif_prefs'),
         supa.from('members').select('notifications_enabled').eq('user_id',_currentUser.id).limit(1).maybeSingle()
       ]);
       _notifPrefs=(profRes.data&&profRes.data.notif_prefs)||{};
@@ -24921,11 +24987,14 @@ async function doAdminGrantSearch(){
   if(q.length<2){el.innerHTML='<div class="ag-empty">2글자 이상 입력해주세요</div>';return}
   el.innerHTML='<div class="ag-empty">검색 중...</div>';
   try{
-    // name 또는 email로 LIKE 검색
-    const {data,error}=await supa.from('profiles')
-      .select('id, name, email, avatar_url')
-      .or(`name.ilike.%${q}%,email.ilike.%${q}%`)
-      .limit(20);
+    // 이름·이메일 검색 — 관리자 서버 함수(admin.html 과 같은 것). 다음 단계에서 profiles.email 직접 읽기가 막혀도 동작.
+    let {data,error}=await supa.rpc('admin_search_users_v2',{p_q:q,p_limit:20});
+    if(error){
+      ({data,error}=await supa.from('profiles')
+        .select('id, name, email, avatar_url')
+        .or(`name.ilike.%${q}%,email.ilike.%${q}%`)
+        .limit(20));
+    }
     if(error)throw error;
     if(!data||!data.length){
       el.innerHTML='<div class="ag-empty">검색 결과가 없어요</div>';
@@ -27298,7 +27367,7 @@ async function changeRoomTheme(themeKey){
   if(typeof renderStoreThemes==='function'){ try{renderStoreThemes();}catch(_){} }
   // 내 프로필에 저장 (사용자별 전역 테마) — .select()로 실제 저장 여부 확인
   try{
-    const {data,error}=await supa.from('profiles').update({theme:themeKey}).eq('id',_currentUser.id).select();
+    const {data,error}=await supa.from('profiles').update({theme:themeKey}).eq('id',_currentUser.id).select('id');  // [개인정보] 돌려받는 칸은 id 만(나중에 민감 칸 읽기 권한을 거둬도 실패하지 않게)
     if(error)throw error;
     if(!data||!data.length)throw new Error('not saved');
     toast(`테마: ${themeName(themeKey)}`);

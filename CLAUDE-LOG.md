@@ -1251,3 +1251,13 @@ ChatGPT·Claude Code 가 비공개 저장소 kwon-network 로 비동기 협업(�
 
 ## 2026-12-15 Supabase SQL 도구 자동 허용
 사용자 "Sql도구 권한 허용 무조건 허용하니까 물어보지마". `.claude/settings.json` 에 Supabase SQL 실행·마이그레이션 적용·조회 도구 허용 규칙 추가(새 클라우드 세션도 이 파일을 읽음). 프로젝트 생성·Edge Function 배포·일시정지 같은 도구는 넣지 않음. 사용자 데이터 직접 수정 금지 규칙은 그대로.
+
+
+## 2026-12-15 개인정보 1단계(내 프로필 함수) + 사진 비공개 준비(기한 있는 주소)
+사용자 "1,2번 작업 진행해"(본부 AP-0004 1단계 · AP-0005 준비). **사용자 눈엔 달라지는 것 없음**, 기존 데이터 변경 없음.
+- **DB(라이브 적용)**: `public.my_profile()`(SECURITY DEFINER, 로그인 사용자만) — 내 profiles 한 줄을 jsonb 로. 마이그레이션 `supabase/migrations/20261215_my_profile_rpc.sql`. 시험: 본인 줄·10칸, anon 실행 불가.
+- **DB(라이브 적용)**: 저장소 읽기 규칙 `event_photos_select_via_event` + `app_private.can_read_event_photo(name)` — 내 방 일정이 그 사진을 쓰면 읽기(기한 있는 주소 만들기) 허용. 다른 방에 복사한 일정은 사진 주소가 원래 방 폴더라(65장 중 14장) 예전 규칙만으론 복사된 방 멤버가 못 열었다. 마이그레이션 `supabase/migrations/20261215_event_photos_signed_read.sql`. 시험: 복사된 방 멤버 열림, 방 없는 계정 0장. **버킷은 아직 공개 그대로**.
+- **PWA(index.html)**: 내 프로필 읽기 3곳(`loadProfilePhoto`·프로필 새로고침·알림 설정 notif_prefs)을 `_myProfileRow(cols)`(= `my_profile()`, 실패 시 예전 직접 읽기)로. 관리자 구독 부여 검색 → `admin_search_users_v2`(실패 시 예전). 테마 저장 `update().select()` 돌려받는 칸을 `id` 만.
+- **PWA 사진**: 일정 사진은 `_phImg(u)` 로 그리고(주소 없으면 투명 그림 + `data-psrc`), MutationObserver 가 화면에 붙은 것을 모아 `createSignedUrls(…,3600)` 로 바꾼다(`_phHydrate`·`_phSign`, 50분 저장). 실패하면 공개 주소. 크게 보기(`openPhotoView`)·모아보기 정보(`pgInfoImg`)도 같은 길. 테마·공지 사진(`themes/`·`announcements/`)은 대상 아님. DB 엔 계속 공개 주소를 저장한다.
+- **2.0(uri-calendar-app, 다음 빌드 2.0.8)**: `lib/data/my_profile.dart` `fetchMyProfile`(session `loadProfile`·알림 설정 `TodoDb.myProfile`), `lib/data/photo_signer.dart` `PhotoSigner`(30ms 안 요청을 모아 `createSignedUrlsResult`, 50분 저장, 실패 시 공개 주소) → `UriImage.signer`(main.dart 등록) — 일정 사진은 `_SignedNetImage`(기기 저장 키 = 공개 주소). 시험 `test/my_profile_test.dart`·`test/photo_signer_test.dart`, 전체 1638개 통과.
+- **남은 단계(대표 확인 뒤)**: ① profiles 의 email·agreed_at·notif_prefs·provider 직접 읽기 권한 거두기 — 옛 1.x 앱·2.0.7 이하가 아직 `select()`(전체 칸)로 읽으므로 2.0.8 이 충분히 퍼진 뒤. upsert(on conflict) 가 칸 권한에 걸리지 않는지 그때 시험. ② event-photos 버킷 비공개 — 2.0.7 이하·옛 PWA 캐시는 공개 주소로만 그리므로 같은 조건. 테마(`themes/`)·공지(`announcements/`) 사진은 공개로 남기거나 버킷을 나눠야 한다.
