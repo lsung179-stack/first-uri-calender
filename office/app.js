@@ -13,6 +13,25 @@ const WORK_MS = 15 * 60_000;
 const SLEEP_MS = 12 * 3_600_000;
 const HELPER_RE = /도우미|에이전트|subagent|sonnet|소넷|haiku|하이쿠|병렬/i;
 
+/* 팀(방) 나누기 — 기록 글에 나온 말로만 정한다. ECHO 는 우리 캘린더 기능이라 우리 캘린더 팀. */
+const ZONES = { uri: '우리 캘린더', loopa: '루파', hq: '본부' };
+const ZONE_CSS = { uri: 'uri', loopa: 'loopa', hq: 'hq' };
+const LOOPA_RE = /loopa|루파/i;
+const URI_RE = /(^|[^a-z])uri([^a-z]|$)|우리\s?캘린더|first-uri|uri-calendar|캘린더|echo|에코|(^|[^\d.])2\.0(\.\d+)?([^\d]|$)|pwa|위젯/i;
+function zoneOfText(t) {
+  const s = String(t || '');
+  if (LOOPA_RE.test(s)) return 'loopa';
+  if (URI_RE.test(s)) return 'uri';
+  return 'hq';
+}
+function zoneOfTask(t) {
+  if (t.project === 'loopa') return 'loopa';
+  if (t.project === 'uri' || t.project === 'echo') return 'uri';
+  if (t.project && t.project !== 'hq') return 'hq';
+  return zoneOfText(t.title);
+}
+const FEEDS = { loopa: ['loopa', '루파 앱'], 'uri-calendar-app': ['uri', '우리 캘린더 2.0'] };
+
 const supa = window.supabase.createClient(SUPABASE_URL, ANON, {
   auth: { flowType: 'pkce', storageKey: 'kwonOffice', persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
 });
@@ -62,11 +81,19 @@ function handoffTime(h, hqCommits) {
   return Number.isFinite(t) ? t : Date.parse(`${h.date}T00:00:00+09:00`);
 }
 
-function compute(d, ext, now = Date.now()) {
-  const hq = (d.commits || []).map((c) => ({ ...c, src: '본부' }));
-  const all = [...hq, ...ext].sort((a, b) => Date.parse(b.t) - Date.parse(a.t));
+function feedCommits(feeds) {
+  const out = [];
+  for (const [repo, [zone, src]] of Object.entries(FEEDS)) {
+    for (const c of feeds?.[repo]?.commits || []) if (c && c.t) out.push({ ...c, src, zone });
+  }
+  return out;
+}
+
+function compute(d, ext, feeds, now = Date.now()) {
+  const hq = (d.commits || []).map((c) => ({ ...c, src: '본부', zone: zoneOfText(c.msg) }));
+  const all = [...hq, ...ext, ...feedCommits(feeds)].sort((a, b) => Date.parse(b.t) - Date.parse(a.t));
   const last = (who) => all.find((c) => c.who === who) || null;
-  const handoff = (d.handoff || []).map((h) => ({ ...h, at: handoffTime(h, hq) }));
+  const handoff = (d.handoff || []).map((h) => ({ ...h, at: handoffTime(h, hq), zone: zoneOfText(h.title) }));
 
   const ai = (who) => {
     const lc = last(who);
@@ -77,7 +104,12 @@ function compute(d, ext, now = Date.now()) {
     if (lc && now - lt < WORK_MS) state = 'work';
     else if (asks.length) state = 'turn';
     else if (lc) state = now - lt > SLEEP_MS ? 'sleep' : 'idle';
-    return { who, state, last: lc, inbox, asks };
+    // 앉을 방: 받은 일을 볼 차례면 가장 최근 부탁의 팀, 아니면 마지막 기록의 팀
+    const newestAsk = [...asks].sort((a, b) => b.at - a.at)[0];
+    const zone = state === 'turn' && newestAsk ? newestAsk.zone : lc?.zone || 'hq';
+    const asksBy = { uri: 0, loopa: 0, hq: 0 };
+    for (const h of asks) asksBy[h.zone]++;
+    return { who, state, last: lc, inbox, asks, zone, asksBy };
   };
 
   const dayAgo = now - 24 * 3_600_000;
@@ -94,7 +126,21 @@ function compute(d, ext, now = Date.now()) {
   const toCeo = handoff.filter((h) => h.to === 'ceo' && now - h.at < 3 * 86_400_000);
   const ceo = { who: 'ceo', approvals, toCeo, state: approvals.length || toCeo.length ? 'turn' : 'idle' };
 
-  return { gpt: ai('chatgpt'), claude: ai('claude'), help, ceo, all, handoff };
+  const gpt = ai('chatgpt'), cl = ai('claude');
+  const open = (d.tasks || []).filter((t) => t.status !== 'done').sort((a, b) => Date.parse(b.updated_at) - Date.parse(a.updated_at));
+  const zones = {};
+  for (const z of Object.keys(ZONES)) {
+    const here = [gpt, cl].filter((x) => x.zone === z && (x.state === 'work' || x.state === 'turn'));
+    zones[z] = {
+      key: z,
+      here,
+      active: here.some((x) => x.state === 'work'),
+      tasks: open.filter((t) => zoneOfTask(t) === z),
+      commits: all.filter((c) => c.zone === z),
+      handoff: handoff.filter((h) => h.zone === z),
+    };
+  }
+  return { gpt, claude: cl, help, ceo, all, handoff, zones };
 }
 
 /* ───────── 문장 ───────── */
@@ -116,12 +162,13 @@ function chipOf(kind, info) {
   return CHIP[info.state];
 }
 
-function feedHtml(list) {
+function feedHtml(list, opt = {}) {
   return list.length
     ? `<ol class="feed">${list
         .map((c) => {
           const who = c.who === 'none' ? '대표' : NAMES[c.who] || '미확인';
-          return `<li><span class="who-dot" style="background:var(--${COLOR[c.who] || 'idle'})"></span><span class="msg"><b class="c-${COLOR[c.who] || 'idle'}">${esc(who)}</b> ${esc(c.msg)}${c.src !== '본부' ? ` <span class="tag">${esc(c.src)}</span>` : ''}</span><time datetime="${esc(c.t)}">${esc(ago(c.t))}</time></li>`;
+          const src = c.src !== '본부' ? c.src : opt.team === false ? '' : ZONES[c.zone];
+          return `<li><span class="who-dot" style="background:var(--${COLOR[c.who] || 'idle'})"></span><span class="msg"><b class="c-${COLOR[c.who] || 'idle'}">${esc(who)}</b> ${esc(c.msg)}${src ? ` <span class="tag z-${ZONE_CSS[c.zone] || 'hq'}">${esc(src)}</span>` : ''}</span><time datetime="${esc(c.t)}">${esc(ago(c.t))}</time></li>`;
         })
         .join('')}</ol>`
     : '<p class="empty">기록 없음</p>';
@@ -129,7 +176,7 @@ function feedHtml(list) {
 function handoffHtml(list) {
   return list.length
     ? `<ol class="feed">${list
-        .map((h) => `<li><span class="who-dot" style="background:var(--${COLOR[h.from] || 'idle'})"></span><span class="msg"><b>${esc(h.id)}</b> <span class="c-${COLOR[h.from] || 'idle'}">${esc(NAMES[h.from] || h.from)}</span> → <span class="c-${COLOR[h.to] || 'idle'}">${esc(NAMES[h.to] || h.to)}</span> · ${esc(h.title || '')}${h.ask ? ' <span class="tag warn">부탁 있음</span>' : ''}</span><time>${esc(ago(h.at))}</time></li>`)
+        .map((h) => `<li><span class="who-dot" style="background:var(--${COLOR[h.from] || 'idle'})"></span><span class="msg"><b>${esc(h.id)}</b> <span class="c-${COLOR[h.from] || 'idle'}">${esc(NAMES[h.from] || h.from)}</span> → <span class="c-${COLOR[h.to] || 'idle'}">${esc(NAMES[h.to] || h.to)}</span> · ${esc(h.title || '')}${h.ask ? ' <span class="tag warn">부탁 있음</span>' : ''} <span class="tag z-${ZONE_CSS[h.zone] || 'hq'}">${esc(ZONES[h.zone] || '본부')}</span></span><time>${esc(ago(h.at))}</time></li>`)
         .join('')}</ol>`
     : '<p class="empty">인수인계 기록 없음</p>';
 }
@@ -178,9 +225,26 @@ function personHtml(kind, st) {
   }
   const why = info.state === 'work' ? '15분 안에 남긴 기록이 있어요.' : info.state === 'turn' ? `마지막 기록 뒤에 받은 부탁이 ${info.asks.length}건 있어요.` : info.state === 'sleep' ? '12시간 넘게 기록이 없어요.' : info.last ? '최근 15분 안 기록은 없어요.' : '아직 기록이 없어요.';
   body += `<p class="why">${esc(why)}${info.last ? ` 마지막 기록 <b>${esc(ago(info.last.t))}</b>.` : ''}</p>`;
+  if (info.state === 'work' || info.state === 'turn') body += `<p class="why">지금 자리: <span class="tag z-${ZONE_CSS[info.zone]}">${esc(ZONES[info.zone])}</span> ${info.state === 'turn' ? '— 가장 최근 부탁이 이 팀 일이라서요.' : '— 마지막 기록이 이 팀 일이라서요.'}</p>`;
   if (info.asks.length) body += `<h3>받은 부탁</h3>${handoffHtml(info.asks)}`;
   body += `<h3>최근 기록</h3>${feedHtml(st.all.filter((c) => c.who === kind).slice(0, 8))}`;
   return body;
+}
+
+const ZONE_WHY = {
+  uri: '우리 캘린더 2.0 앱 저장소·웹 저장소의 커밋과, 본부 기록 중 우리 캘린더·ECHO·위젯·PWA 이야기가 여기로 와요.',
+  loopa: '루파 앱 저장소의 커밋과, 본부 기록 중 루파 이야기가 여기로 와요.',
+  hq: '어느 앱 이야기도 아닌 본부 기록(운영·보고·설계 등)이 여기로 와요.',
+};
+function zoneHtml(z) {
+  const info = st.zones[z];
+  const here = info.here.length
+    ? info.here.map((x) => `<span class="chip ${chipOf(x.who, x)[0]}">${esc(NAMES[x.who])} · ${esc(chipOf(x.who, x)[1])}</span>`).join(' ')
+    : '<span class="chip sleep">지금 이 방엔 아무도 없어요</span>';
+  return `<p class="state">${here}</p><p class="why">${esc(ZONE_WHY[z])}</p>
+    <h3>진행 중 업무 (${info.tasks.length})</h3>${tasksHtml(info.tasks)}
+    ${info.handoff.length ? `<h3>인수인계</h3>${handoffHtml(info.handoff.slice(0, 6))}` : ''}
+    <h3>최근 기록</h3>${feedHtml(info.commits.slice(0, 10), { team: false })}`;
 }
 
 /* ───────── 데이터 ───────── */
@@ -222,7 +286,7 @@ async function loadExt() {
     const list = await r.json();
     ext = list.map((c) => {
       const m = c.commit?.message || '';
-      return { sha: (c.sha || '').slice(0, 7), t: c.commit?.committer?.date, who: attribute(m), msg: m.split('\n')[0].slice(0, 110), helper: HELPER_RE.test(m), src: '우리 캘린더 웹' };
+      return { sha: (c.sha || '').slice(0, 7), t: c.commit?.committer?.date, who: attribute(m), msg: m.split('\n')[0].slice(0, 110), helper: HELPER_RE.test(m), src: '우리 캘린더 웹', zone: 'uri' };
     }).filter((c) => c.t);
     if (snap) render(snap);
   } catch { /* 공개 저장소를 못 읽어도 본부 기록만으로 그린다 */ }
@@ -240,41 +304,48 @@ function worldOf(d, s) {
   const usage = d.usage || [];
   const pct = (ai) => { const u = usage.find((x) => x.ai === ai); return u && u.remaining_pct != null ? u.remaining_pct : null; };
   return {
-    chatgpt: { state: s.gpt.state, last: s.gpt.last, asks: s.gpt.asks },
-    claude: { state: s.claude.state, last: s.claude.last, asks: s.claude.asks },
+    chatgpt: { state: s.gpt.state, last: s.gpt.last, asks: s.gpt.asks, zone: s.gpt.zone, asksBy: s.gpt.asksBy },
+    claude: { state: s.claude.state, last: s.claude.last, asks: s.claude.asks, zone: s.claude.zone, asksBy: s.claude.asksBy },
     ceo: { approvals: s.ceo.approvals },
     help: { n: s.help.n, state: s.help.state },
     tasks: d.tasks || [],
     credits: { claude: pct('claude'), chatgpt: pct('chatgpt') },
-    handoffs: s.handoff.map((h) => ({ id: h.id, from: h.from, to: h.to, ask: h.ask })),
+    handoffs: s.handoff.map((h) => ({ id: h.id, from: h.from, to: h.to, ask: h.ask, zone: h.zone })),
+    zones: Object.fromEntries(Object.entries(s.zones).map(([k, z]) => [k, { tasks: z.tasks, active: z.active }])),
   };
 }
 
 function renderStatus() {
+  const teams = Object.keys(ZONES).map((z) => {
+    const info = st.zones[z];
+    const who = info.here.map((x) => (x.who === 'chatgpt' ? 'GPT' : 'Claude')).join('·');
+    return `<button type="button" class="who-btn team z-${ZONE_CSS[z]}" data-k="zone_${z}"><span class="name">${esc(ZONES[z])}</span><span class="chip ${info.active ? 'work' : 'idle'}">${who ? esc(who) + ' · ' : ''}업무 ${info.tasks.length}</span></button>`;
+  });
   const items = [['chatgpt', st.gpt], ['claude', st.claude], ['help', st.help], ['ceo', st.ceo]].map(([k, info]) => {
     const c = chipOf(k, info);
     return `<button type="button" class="who-btn" data-k="${k}"><span class="name c-${COLOR[k]}">${esc(NAMES[k])}</span><span class="chip ${c[0]}">${esc(c[1])}</span></button>`;
   });
   const usage = snap.data.usage || [];
   const cr = ['claude', 'chatgpt'].map((ai) => { const u = usage.find((x) => x.ai === ai); return `${ai === 'claude' ? 'Claude' : 'GPT'} ${u?.remaining_pct != null ? u.remaining_pct + '%' : '미확인'}`; }).join(' · ');
-  const open = (snap.data.tasks || []).filter((t) => t.status !== 'done').length;
   items.push(
     `<button type="button" class="who-btn plain" data-k="feed"><span class="name">최근 기록</span><span class="chip idle">${st.handoff[0] ? esc(st.handoff[0].id.replace(/^H-\d{4}-/, 'H-')) : '—'}</span></button>`,
-    `<button type="button" class="who-btn plain" data-k="tasks"><span class="name">업무</span><span class="chip idle">${open}건</span></button>`,
     `<button type="button" class="who-btn plain" data-k="credits"><span class="name">남은 사용량</span><span class="chip idle">${esc(cr)}</span></button>`
   );
-  $('status').innerHTML = items.join('');
+  $('status').innerHTML = `<div class="status-row teams">${teams.join('')}</div><div class="status-row">${items.join('')}</div>`;
 }
 
-const TITLES = { chatgpt: 'ChatGPT', claude: 'Claude Code', ceo: '대표', help: '도우미 에이전트', feed: '최근 기록 · 인수인계', tasks: '업무 화이트보드', credits: '남은 사용량', approvals: '대표 결재함', sync: '동기화' };
+const TITLES = { chatgpt: 'ChatGPT', claude: 'Claude Code', ceo: '대표', help: '도우미 에이전트', feed: '최근 기록 · 인수인계', tasks: '업무 화이트보드', credits: '남은 사용량', approvals: '대표 결재함', sync: '동기화', zone_uri: '우리 캘린더 팀', zone_loopa: '루파 팀', zone_hq: '본부' };
 function drawerHtml(k) {
   const d = snap.data;
   if (['chatgpt', 'claude', 'ceo', 'help'].includes(k)) return personHtml(k, st);
+  if (k.startsWith('zone_') && st.zones[k.slice(5)]) return zoneHtml(k.slice(5));
   if (k === 'feed') return `<h3>인수인계</h3>${handoffHtml(st.handoff.slice(0, 8))}<h3>커밋</h3>${feedHtml(st.all.slice(0, 14))}`;
   if (k === 'tasks') return tasksHtml(d.tasks || []);
   if (k === 'credits') return creditsHtml(d.usage || []);
   if (k === 'approvals') return approvalsHtml(d.approvals || []);
-  return `<p class="why">본부 저장소 <b>${esc(snap.head || '—')}</b> 기준, ${esc(ago(snap.synced_at))}에 받아 왔어요.</p><p class="why">정리본 만든 시각 ${esc(new Date(d.built_at).toLocaleString('ko-KR'))}. 이 화면은 20초마다 새로 확인하고, 사람들의 움직임은 커밋·인수인계 기록에서만 정해요(실시간 작업 신호가 아니에요).</p>`;
+  const fd = snap.feeds || {};
+  const feedLine = Object.entries(FEEDS).map(([repo, [, src]]) => `${esc(src)} ${fd[repo]?.synced_at ? esc(ago(fd[repo].synced_at)) : '아직 없음'}`).join(' · ');
+  return `<p class="why">본부 저장소 <b>${esc(snap.head || '—')}</b> 기준, ${esc(ago(snap.synced_at))}에 받아 왔어요.</p><p class="why">앱 저장소 커밋: ${feedLine}</p><p class="why">정리본 만든 시각 ${esc(new Date(d.built_at).toLocaleString('ko-KR'))}. 이 화면은 20초마다 새로 확인하고, 사람들의 움직임은 커밋·인수인계 기록에서만 정해요(실시간 작업 신호가 아니에요).</p>`;
 }
 function openDrawer(k) {
   if (!snap?.data || !st) return;
@@ -300,7 +371,7 @@ function render(prev) {
     return;
   }
   const d = snap.data;
-  st = compute(d, ext);
+  st = compute(d, ext, snap.feeds);
   if (!mounted) {
     mounted = true;
     Office.mount($('stage'), { onPick: openDrawer });
