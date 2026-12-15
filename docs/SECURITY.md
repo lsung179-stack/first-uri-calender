@@ -19,6 +19,7 @@
 | 웹 화면에 악성 코드 넣기(XSS) | DB 값은 `escapeHtml`, onclick 안 글자는 `_jsStr`, 색은 `_safeColor`, CSP 헤더, 외부 라이브러리 버전 고정 + 무결성 해시(SRI) | `index.html`, `vercel.json` |
 | 비밀값 유출 | 키는 Supabase 시크릿·Vault 에만. 저장소엔 없음(2026-12-01 두 저장소 확인) | — |
 | 이름 위장 | 일정 만든 사람(`created_by`)·할 일 완료한 사람(`done_by`)은 서버가 로그인한 본인으로 채움 | 트리거 |
+| 말로 일정 관리(ECHO)에서 모은 문장 | 본인 넣기만·읽기는 관리자만(본인도 못 읽음), 1인 하루 50줄, 200자, 90일 뒤 자동 삭제, 탈퇴 시 함께 삭제, 화면에서 끌 수 있음(2026-12-15) | `echo_misses`, 트리거 `app_private.echo_misses_cap`, pg_cron `echo-misses-purge` |
 
 ## 2. 해킹 시나리오별 위험과 대비
 

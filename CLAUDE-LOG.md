@@ -1275,3 +1275,12 @@ ChatGPT·Claude Code 가 비공개 저장소 kwon-network 로 비동기 협업(�
 - 서버 RPC **`reissue_room_code(p_room uuid) → text`**(SECURITY DEFINER, 방장 또는 관리자 id 만, anon 실행 불가): 앱과 같은 글자(0·O·I·1 제외 32자) 6자리, 겹치지 않을 때까지 다시 뽑음, **아직 멤버가 아닌 사람의 입장 허가(`room_join_grants`)도 삭제**. 마이그레이션 `supabase/migrations/20261215_reissue_room_code.sql`(라이브). 적용 전 되돌려지는 거래에서 확인: 방장 변경 OK·형식 맞음·남의 방 막힘·대기 허가 삭제·예전 코드 조회 0·새 코드 조회 1·anon 실행 불가.
 - PWA: `#uniRoomCodeBtn`(설정)·`#roomSetCodeBtn`(옛 방 설정 시트), `reissueRoomCode()`. 2.0(uri-calendar-app): `SettingsApi.reissueRoomCode` → `act.reissueRoomCode(context, read)` → `patchRoomCode`(session_patch), 설정 화면 `MiniBtn('변경')`(방장만). 시험 `settings_screen_test` 에 방장 흐름 추가.
 - 이로써 위 점검 (c) '내보낸 사람이 코드를 알면 다시 들어옴' 은 방장이 코드를 바꿔 막을 수 있다.
+
+## 2026-12-15 말로 일정 관리 'ECHO 베타'(2.0 전용) + 개인정보처리방침에 '알아듣지 못한 문장' 추가
+- **2.0 앱(uri-calendar-app) 설정 › 프리미엄 칸 'ECHO 말로 일정 관리 · 베타'** — 글로 말하면 일정을 찾고(“치과 언제야?”)·보고(“내일 뭐 있어?” “이번 주 일정”)·만들고(“내일 오후 3시 치과 추가”)·옮기고(“치과 하루 미뤄” “그거 목요일로 옮겨”)·되돌린다(“방금 거 되돌려”). **AI 없이 규칙으로만**(`lib/features/echo/logic/echo_parse.dart` — 날짜·시간 계산은 코드가 한다).
+- **프리미엄(체험 포함) 전용** — 무료 사용자는 소개 + '7일 무료로 써 보기'(`AppNav.premium(context, 'echo')`). 저장은 보통 일정 줄이라 서버 쪽 추가 확인은 없다(비용 드는 호출이 없음).
+- 만들기·옮기기는 **확인 카드에서 눌러야 저장**, ECHO 로 한 일은 '되돌리기'(그 화면에 있는 동안). 1차 범위 = **내가 만든 혼자·하루·반복 없는 일정만** 만들고 옮긴다 — 함께 일정·반복·여러 날·여러 방·다른 사람 일정은 찾기만(`echoBlockReason`). 지우기는 아직 안 함. 만들기·옮기기 때 방 멤버 알림·별점 요청 고리는 일정 편집기와 같게.
+- **알아듣지 못한 문장 저장**: 새 표 `public.echo_misses`(user_id·text ≤200자·reason·app_ver·created_at) — 본인 넣기만, **읽기는 관리자만**(본인도 못 읽음), 1인 하루 50줄 상한(트리거 `app_private.echo_misses_cap`, 넘으면 조용히 버림), **90일 뒤 자동 삭제**(pg_cron `echo-misses-purge` 매일 04:23 UTC), 탈퇴 시 함께 삭제(FK cascade). 이유 값: unknown·unsupported·cancel(확인 카드에서 '아니요')·no_match·no_title·vague_date. 화면 아래 안내 줄에서 **끄기/켜기**(기기 `uricalv2.echoMissLog`='0'). 마이그레이션 파일은 uri-calendar-app `supabase/migrations/20261215_echo_misses.sql`(라이브 적용, 되돌리는 시험 7가지 통과). 보는 법: `select created_at, reason, text from echo_misses order by created_at desc limit 100;`
+- **개인정보처리방침 3곳**(privacy.html·index.html `#privacyCard`·2.0 `legal_text.dart`) — 수집 항목·이용 목적·보관 기간(90일)에 위 문장 추가, **시행일 2026-12-15**.
+- 앱 사용 통계(문장 없이): `echo_open`·`echo_cmd{kind,result}`·`echo_done{kind}`.
+- 시험: `test/echo_parse_test.dart`(32)·`echo_logic_test.dart`·`echo_screen_test.dart`(9), 그림 `tool/visual/echo_shot_test.dart`(build/visual/echo_*.png). 2.0 전체 1689 통과. PWA 엔 넣지 않음(전환 기간 버그 수정만).
