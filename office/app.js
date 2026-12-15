@@ -226,7 +226,7 @@ function personHtml(kind, st) {
   const why = info.state === 'work' ? '15분 안에 남긴 기록이 있어요.' : info.state === 'turn' ? `마지막 기록 뒤에 받은 부탁이 ${info.asks.length}건 있어요.` : info.state === 'sleep' ? '12시간 넘게 기록이 없어요.' : info.last ? '최근 15분 안 기록은 없어요.' : '아직 기록이 없어요.';
   body += `<p class="why">${esc(why)}${info.last ? ` 마지막 기록 <b>${esc(ago(info.last.t))}</b>.` : ''}</p>`;
   if (info.state === 'work' || info.state === 'turn') body += `<p class="why">지금 자리: <span class="tag z-${ZONE_CSS[info.zone]}">${esc(ZONES[info.zone])}</span> ${info.state === 'turn' ? '— 가장 최근 부탁이 이 팀 일이라서요.' : '— 마지막 기록이 이 팀 일이라서요.'}</p>`;
-  if (info.asks.length) body += `<h3>받은 부탁</h3>${handoffHtml(info.asks)}`;
+  if (info.asks.length) body += `<h3>받은 부탁</h3>${asksHtml(info.asks, '')}`;
   body += `<h3>최근 기록</h3>${feedHtml(st.all.filter((c) => c.who === kind).slice(0, 8))}`;
   return body;
 }
@@ -255,11 +255,11 @@ let failed = false;
 let st = null;
 let openKey = null;
 let mounted = false;
+let centered = false;
 
 async function loadSnap() {
   if (busy) return;
   busy = true;
-  $('refreshBtn').disabled = true;
   try {
     const { data, error } = await supa.rpc('hq_office_snapshot');
     if (error) {
@@ -275,7 +275,6 @@ async function loadSnap() {
     renderPill();
   } finally {
     busy = false;
-    $('refreshBtn').disabled = false;
   }
 }
 
@@ -292,12 +291,9 @@ async function loadExt() {
   } catch { /* 공개 저장소를 못 읽어도 본부 기록만으로 그린다 */ }
 }
 
+// 화면엔 글자 막대를 두지 않는다 — 연결이 끊기면 탭 제목으로만 알린다
 function renderPill() {
-  const p = $('syncPill');
-  if (failed) { p.textContent = '연결 끊김 · 다시 시도 중'; p.classList.add('stale'); return; }
-  if (!snap) { p.textContent = '동기화 기록 없음'; p.classList.add('stale'); return; }
-  p.classList.remove('stale');
-  p.textContent = `본부 반영 ${ago(snap.synced_at)} · ${snap.head || '—'}`;
+  document.title = failed ? 'KWON 사무실 · 연결 끊김' : 'KWON 사무실';
 }
 
 function worldOf(d, s) {
@@ -315,28 +311,38 @@ function worldOf(d, s) {
   };
 }
 
-function renderStatus() {
-  const teams = Object.keys(ZONES).map((z) => {
-    const info = st.zones[z];
-    const who = info.here.map((x) => (x.who === 'chatgpt' ? 'GPT' : 'Claude')).join('·');
-    return `<button type="button" class="who-btn team z-${ZONE_CSS[z]}" data-k="zone_${z}"><span class="name">${esc(ZONES[z])}</span><span class="chip ${info.active ? 'work' : 'idle'}">${who ? esc(who) + ' · ' : ''}업무 ${info.tasks.length}</span></button>`;
-  });
-  const items = [['chatgpt', st.gpt], ['claude', st.claude], ['help', st.help], ['ceo', st.ceo]].map(([k, info]) => {
-    const c = chipOf(k, info);
-    return `<button type="button" class="who-btn" data-k="${k}"><span class="name c-${COLOR[k]}">${esc(NAMES[k])}</span><span class="chip ${c[0]}">${esc(c[1])}</span></button>`;
-  });
-  const usage = snap.data.usage || [];
-  const cr = ['claude', 'chatgpt'].map((ai) => { const u = usage.find((x) => x.ai === ai); return `${ai === 'claude' ? 'Claude' : 'GPT'} ${u?.remaining_pct != null ? u.remaining_pct + '%' : '미확인'}`; }).join(' · ');
-  items.push(
-    `<button type="button" class="who-btn plain" data-k="feed"><span class="name">최근 기록</span><span class="chip idle">${st.handoff[0] ? esc(st.handoff[0].id.replace(/^H-\d{4}-/, 'H-')) : '—'}</span></button>`,
-    `<button type="button" class="who-btn plain" data-k="credits"><span class="name">남은 사용량</span><span class="chip idle">${esc(cr)}</span></button>`
-  );
-  $('status').innerHTML = `<div class="status-row teams">${teams.join('')}</div><div class="status-row">${items.join('')}</div>`;
-}
-
 const TITLES = { chatgpt: 'ChatGPT', claude: 'Claude Code', ceo: '대표', help: '도우미 에이전트', feed: '최근 기록 · 인수인계', tasks: '업무 화이트보드', credits: '남은 사용량', approvals: '대표 결재함', sync: '동기화', zone_uri: '우리 캘린더 팀', zone_loopa: '루파 팀', zone_hq: '본부' };
+function titleOf(k) {
+  if (TITLES[k]) return TITLES[k];
+  const [kind, a, b] = k.split(':');
+  if (kind === 'commit') return '기록 내용';
+  if (kind === 'asks') return `${NAMES[a] || a} · 받은 부탁`;
+  if (kind === 'papers') return `${ZONES[a] || '본부'} 책상 · ${NAMES[b] || b} 서류`;
+  if (kind === 'handoff') return a;
+  return '';
+}
+const plain = (t) => esc(String(t || '').replace(/\*\*(.+?)\*\*/g, '$1').replace(/`([^`]+)`/g, '$1'));
+function commitHtml(sha) {
+  const c = st.all.find((x) => x.sha === sha);
+  if (!c) return '<p class="empty">이 기록은 지금 목록에서 빠졌어요(오래된 기록).</p>';
+  const who = c.who === 'none' ? '대표' : NAMES[c.who] || '미확인';
+  return `<p class="detail-meta"><b class="c-${COLOR[c.who] || 'idle'}">${esc(who)}</b><span class="tag z-${ZONE_CSS[c.zone] || 'hq'}">${esc(c.src !== '본부' ? c.src : ZONES[c.zone])}</span><time>${esc(fmtTime(c.t))} · ${esc(ago(c.t))}</time><span>${esc(c.sha)}</span></p>
+    <h3>${esc(c.msg)}</h3>${c.body ? `<p class="detail">${plain(c.body)}</p>` : '<p class="why">제목 말고 더 적힌 내용은 없어요.</p>'}`;
+}
+function askCard(h) {
+  return `<div class="ask-card"><p class="detail-meta"><b>${esc(h.id)}</b><span class="c-${COLOR[h.from] || 'idle'}">${esc(NAMES[h.from] || h.from)}</span>→<span class="c-${COLOR[h.to] || 'idle'}">${esc(NAMES[h.to] || h.to)}</span><span class="tag z-${ZONE_CSS[h.zone] || 'hq'}">${esc(ZONES[h.zone] || '본부')}</span>${h.ask ? '<span class="tag warn">부탁 있음</span>' : ''}<time>${esc(ago(h.at))}</time></p>
+    <h4>${esc(h.title || '')}</h4>${h.text ? `<p class="detail">${plain(h.text)}</p>` : ''}</div>`;
+}
+function asksHtml(list, empty) {
+  return list.length ? list.map(askCard).join('') : `<p class="empty">${esc(empty)}</p>`;
+}
 function drawerHtml(k) {
   const d = snap.data;
+  const [kind, a, b] = k.split(':');
+  if (kind === 'commit') return commitHtml(a);
+  if (kind === 'asks') { const info = a === 'chatgpt' ? st.gpt : st.claude; return asksHtml(info?.asks || [], '받은 부탁이 없어요.'); }
+  if (kind === 'papers') { const info = b === 'chatgpt' ? st.gpt : st.claude; return asksHtml((info?.asks || []).filter((h) => h.zone === a), '방금 전달된 서류예요. 본부 기록이 반영되면 내용이 보여요.'); }
+  if (kind === 'handoff') { const h = st.handoff.find((x) => x.id === a); return h ? askCard(h) : '<p class="empty">아직 반영되지 않은 인수인계예요.</p>'; }
   if (['chatgpt', 'claude', 'ceo', 'help'].includes(k)) return personHtml(k, st);
   if (k.startsWith('zone_') && st.zones[k.slice(5)]) return zoneHtml(k.slice(5));
   if (k === 'feed') return `<h3>인수인계</h3>${handoffHtml(st.handoff.slice(0, 8))}<h3>커밋</h3>${feedHtml(st.all.slice(0, 14))}`;
@@ -350,7 +356,7 @@ function drawerHtml(k) {
 function openDrawer(k) {
   if (!snap?.data || !st) return;
   openKey = k;
-  $('drawerTitle').textContent = TITLES[k] || '';
+  $('drawerTitle').textContent = titleOf(k);
   $('drawerBody').innerHTML = drawerHtml(k);
   $('drawer').hidden = false;
   $('scrim').hidden = false;
@@ -366,10 +372,7 @@ function closeDrawer() {
 
 function render(prev) {
   renderPill();
-  if (!snap?.data) {
-    $('foot').textContent = '아직 본부에서 받은 기록이 없어요. 본부 저장소에 기록이 올라오면 1분 안에 채워져요.';
-    return;
-  }
+  if (!snap?.data) return;
   const d = snap.data;
   st = compute(d, ext, snap.feeds);
   if (!mounted) {
@@ -379,9 +382,8 @@ function render(prev) {
     if (sc.scrollWidth > sc.clientWidth) sc.scrollLeft = 0;
   }
   Office.update(worldOf(d, st));
-  renderStatus();
-  if (openKey) $('drawerBody').innerHTML = drawerHtml(openKey);
-  $('foot').textContent = `정리본 ${new Date(d.built_at).toLocaleString('ko-KR')} · 20초마다 확인 · 움직임은 커밋·인수인계 기록을 따라가요(실시간 작업 신호 아님)`;
+  if (openKey) { $('drawerTitle').textContent = titleOf(openKey); $('drawerBody').innerHTML = drawerHtml(openKey); }
+  if (!centered) { centered = true; centerOn('claude'); }
 
   // 새 인수인계 → 보낸 사람이 서류를 들고 받는 사람 책상까지 걸어간다
   const h = st.handoff[0];
@@ -394,10 +396,40 @@ function render(prev) {
   if (prev?.head && prev.head !== snap.head) toast('본부에 새 기록이 올라왔어요');
 }
 
-$('status').addEventListener('click', (e) => { const b = e.target.closest('[data-k]'); if (b) openDrawer(b.dataset.k); });
 $('drawerClose').onclick = closeDrawer;
 $('scrim').onclick = closeDrawer;
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && openKey) closeDrawer(); });
+
+/* ───────── 화면 밀기(마우스로 끌기) · 처음 위치 ───────── */
+function centerOn(id) {
+  const sc = $('scene');
+  const f = Office.focusTarget?.(id) || Office.focusOf(id);
+  if (!f) return;
+  const stg = $('stage');
+  sc.scrollLeft = Math.max(0, f.x * stg.clientWidth - sc.clientWidth / 2);
+  sc.scrollTop = Math.max(0, f.y * stg.clientHeight - sc.clientHeight / 2);
+}
+(() => {
+  const sc = $('scene');
+  let drag = null, moved = false;
+  sc.addEventListener('pointerdown', (e) => {
+    if (e.pointerType !== 'mouse' || e.button !== 0 || e.target.closest('button, .ob.tap')) return;
+    drag = { x: e.clientX, y: e.clientY, l: sc.scrollLeft, t: sc.scrollTop };
+    moved = false;
+  });
+  addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (!moved && Math.hypot(dx, dy) < 5) return;
+    moved = true;
+    sc.classList.add('dragging');
+    sc.scrollLeft = drag.l - dx;
+    sc.scrollTop = drag.t - dy;
+  });
+  addEventListener('pointerup', () => { drag = null; sc.classList.remove('dragging'); });
+  // 끌고 난 뒤의 클릭은 '누르기'로 치지 않는다
+  sc.addEventListener('click', (e) => { if (moved) { moved = false; e.stopPropagation(); e.preventDefault(); } }, true);
+})();
 
 /* ───────── 로그인 ───────── */
 let timers = [];
@@ -405,7 +437,6 @@ function showLogin(msg) {
   timers.forEach(clearInterval);
   timers = [];
   $('app').hidden = true;
-  $('topRight').hidden = true;
   $('login').hidden = false;
   $('loginErr').textContent = msg || '';
   $('loginBtn').disabled = false;
@@ -414,7 +445,6 @@ function showLogin(msg) {
 function showApp() {
   $('login').hidden = true;
   $('app').hidden = false;
-  $('topRight').hidden = false;
   if (timers.length) return;
   loadSnap();
   loadExt();
@@ -440,8 +470,6 @@ $('loginBtn').onclick = async () => {
   });
   if (error) showLogin('카카오 로그인을 시작하지 못했어요. 잠시 뒤 다시 눌러 주세요.');
 };
-$('logoutBtn').onclick = async () => { await supa.auth.signOut({ scope: 'local' }); showLogin(''); };
-$('refreshBtn').onclick = () => { loadSnap(); loadExt(); };
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && !$('app').hidden) loadSnap(); });
 
 supa.auth.onAuthStateChange((ev, session) => { if (ev === 'SIGNED_IN' || ev === 'SIGNED_OUT') check(session); });

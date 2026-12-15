@@ -1347,3 +1347,7 @@ ChatGPT·Claude Code 가 비공개 저장소 kwon-network 로 비동기 협업(�
 - `office/{office.js,app.js,style.css,index.html}` 다시 복사(원본은 비공개 본부 저장소 `office/public/`). 화면만 바뀜 — 방 4개(우리 캘린더·루파·본부·대표실), 방 이름표 단추, 팀별 창.
 - DB: `app_private.hq_office_feed` + `hq_office_feed_put`(service_role 만) — 앱 저장소 커밋 제목·시각만(저장소마다 30개). `hq_office_snapshot()` 이 `feeds` 를 함께 돌려줌(관리자 id 만). Edge Function `hq-office-ingest` v3 가 loopa·uri-calendar-app 의 `office-feed.yml`(main) OIDC 토큰만 받음.
 - `vercel.json` CSP 변경 없음(새 외부 주소 없음).
+
+### 2026-12-15 내부 화면 `/office/` 를 사무실만으로(앱 영향 없음)
+- 사용자 "전체화면을 사무실로 채워줘 말풍선이나 서류를 누르면 해당 내용을 보여주고" — `office/` 의 머리줄·상태 단추·안내 글을 빼고 사무실 그림이 화면 전체. 말풍선·책상 위 서류 더미를 누르면 그 기록 본문 창.
+- Edge Function `hq-office-ingest` v4 — 앱 저장소 커밋 본문(서명 줄 뺌, 400자)도 받음. 원본은 비공개 본부 저장소 `office/`. 앱(index.html·2.0)은 바뀐 것 없음.

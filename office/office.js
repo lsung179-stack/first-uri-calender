@@ -150,8 +150,10 @@
     const glow = st === 'work' ? (Math.sin(now() / 250) > 0 ? ACC[owner] : '#ffffff') : '#8a949e';
     R(cx - 1, y - 5, 3, 3, glow);
   }
-  function pile(x, y, n, st) {
+  let DYN = []; // 이번 그림에서 누를 수 있는 서류 더미
+  function pile(x, y, n, st, key) {
     n = Math.min(7, n);
+    if (n && key) DYN.push({ k: key, x: x - 3, y: y - n * 1.4 - (st === 'turn' ? 16 : 5), w: 17, h: n * 1.4 + (st === 'turn' ? 20 : 9) });
     for (let i = 0; i < n; i++) { R(x + (i % 2), y + 1 - i * 1.4, 10, 2, '#ffffff'); R(x + (i % 2), y + 2 - i * 1.4, 10, 1, '#d9dde3'); }
     if (n && st === 'turn') { const b = Math.sin(now() / 200) * 1.5; R(x + 4, y - 14 - n * 1.4 + b, 3, 6, '#f2b233'); R(x + 4, y - 7 - n * 1.4 + b, 3, 2, '#f2b233'); }
   }
@@ -170,7 +172,7 @@
       const s = Math.floor(now() / 400) % 3; R(x + 5, y - 6 - s, 1, 1, 'rgba(255,255,255,.7)');
       R(x + w - 22, y - 9, 1, 9, '#555b66'); R(x + w - 25, y - 11, 6, 3, '#e3c15a');
     }
-    pile(x + w - 14, y, papersOf(zone, owner), here ? st : '');
+    pile(x + w - 14, y, papersOf(zone, owner), here ? st : '', `papers:${zone}:${owner}`);
   }
   function chair(x, y, color = '#3b4250') {
     R(x - 6, y - 17, 12, 10, color); R(x - 6, y - 17, 12, 1, 'rgba(255,255,255,.25)');
@@ -187,7 +189,7 @@
       const st = world?.[id]?.state;
       const here = zoneOf(id) === 'hq' && (st === 'work' || st === 'turn');
       laptop(cx, y + 1, id, here, st);
-      pile(cx + 8, y + 2, papersOf('hq', id), here ? st : '');
+      pile(cx + 8, y + 2, papersOf('hq', id), here ? st : '', `papers:hq:${id}`);
     }
   }
   function hqBoard() {
@@ -228,6 +230,7 @@
     R(x + 3, y + 1, 13, 4, '#2a2f38'); // 결재함
     const n = Math.min(7, papersOf('', 'ceo'));
     for (let i = 0; i < n; i++) R(x + 4, y + 1 - i * 1.4, 11, 2, i % 2 ? '#f4f6f9' : '#ffffff');
+    if (n) DYN.push({ k: 'approvals', x: x + 1, y: y - n * 1.4 - 14, w: 17, h: n * 1.4 + 20 });
     if (n) { const b = Math.sin(now() / 220) * 1.2; R(x + 8, y - 12 - n * 1.4 + b, 3, 6, '#f2b233'); R(x + 8, y - 5 - n * 1.4 + b, 3, 2, '#f2b233'); }
     R(x + 36, y - 10, 14, 10, '#2d323b'); R(x + 42, y, 2, 2, '#2d323b'); R(x + 20, y + 3, 8, 3, '#d9b45a');
   }
@@ -411,11 +414,12 @@
     if (a.after) { const f = a.after; a.after = null; f(a); }
   }
   // 옆 사람 말풍선이 떠 있으면 겹치지 않게 이번엔 말하지 않는다(다음 차례에 말함)
-  function say(a, text, ms = 4200) {
+  // key = 말풍선을 누르면 열 내용(app.js drawer 키). 없으면 누를 수 없는 혼잣말
+  function say(a, text, ms = 4200, key = null) {
     if (!text) return false;
     const t = now();
     if (actors.some((o) => o !== a && o.bubble && t < o.bubbleUntil && Math.abs(o.x - a.x) < 100 && Math.abs(o.y - a.y) < 40)) return false;
-    a.bubble = String(text); a.bubbleUntil = t + ms;
+    a.bubble = String(text); a.bubbleUntil = t + ms; a.bubbleKey = key;
     return true;
   }
   const cut = (s, n) => { const c = Array.from(String(s || '')); return c.length > n ? c.slice(0, n - 1).join('') + '…' : c.join(''); };
@@ -432,9 +436,9 @@
       a.typing = st === 'work';
       if (now() > a.nextTalk) {
         a.nextTalk = now() + rand(9000, 15000);
-        if (a.id === 'ceo') { if (st === 'turn') say(a, `결재 ${world.ceo.approvals.length}건`); }
-        else if (st === 'work' && info.last) say(a, cut(info.last.msg, 26));
-        else if (st === 'turn') say(a, `받은 일 ${info.asks?.length || 0}건`);
+        if (a.id === 'ceo') { if (st === 'turn') say(a, `결재 ${world.ceo.approvals.length}건`, 6000, 'approvals'); }
+        else if (st === 'work' && info.last) say(a, cut(info.last.msg, 26), 6000, 'commit:' + info.last.sha);
+        else if (st === 'turn') say(a, `받은 일 ${info.asks?.length || 0}건`, 6000, 'asks:' + a.id);
       }
       a.until = now() + 2500;
       return;
@@ -509,13 +513,13 @@
     sender.carry = true;
     goTo(sender, dropOf(recv), (a) => {
       a.dir = 'up';
-      say(a, `${h.id.replace(/^H-\d{4}-/, 'H-')} 전달`, 2400);
+      say(a, `${h.id.replace(/^H-\d{4}-/, 'H-')} 전달`, 4000, 'handoff:' + h.id);
       setTimeout(() => {
         a.carry = false;
         const k = recv === 'ceo' ? 'ceo' : zoneOf(recv) + ':' + recv;
         extra[k] = (extra[k] || 0) + 1;
         const r = actors.find((x) => x.id === recv);
-        if (r) say(r, '받았어요', 2200);
+        if (r) say(r, '받았어요', 3000, 'handoff:' + h.id);
         setTimeout(() => { a.busy = false; a.until = 0; }, 900);
       }, 1100);
     });
@@ -537,6 +541,7 @@
     const ph = phase(kst().f);
     if (ph !== bgKey) { bg = drawBg(ph); bgKey = ph; }
     ctx.drawImage(bg, 0, 0);
+    DYN = [];
     whiteboard(70, 9, 70, 34, 'uri'); whiteboard(232, 9, 62, 34, 'loopa');
     clock(); tv(); batteries();
     // 깊이 순서(발 위치 y)로 그린다
@@ -603,6 +608,8 @@
         el = document.createElement('div');
         el.className = 'otag';
         el.innerHTML = '<span class="ob" hidden></span><span class="on"></span>';
+        const ob = el.querySelector('.ob');
+        ob.addEventListener('click', (e) => { e.stopPropagation(); if (ob.dataset.k) opts.onPick?.(ob.dataset.k); });
         layer.appendChild(el);
         tags.set(a.id, el);
       }
@@ -618,6 +625,9 @@
       const bt = a.bubble && now() < a.bubbleUntil ? a.bubble : '';
       if (b.textContent !== bt) b.textContent = bt;
       b.hidden = !bt;
+      const bk = bt ? a.bubbleKey || '' : '';
+      if (b.dataset.k !== bk) { b.dataset.k = bk; b.classList.toggle('tap', !!bk); if (bk) { b.setAttribute('role', 'button'); b.title = '눌러서 내용 보기'; } else { b.removeAttribute('role'); b.removeAttribute('title'); } }
+      b.style.setProperty('--c', ACC[a.id] || ACC.help);
       const top = a.pose === 'sleep' ? a.y - 14 : a.y - (a.pose === 'sit' || a.pose === 'read' || a.pose === 'sitSofa' ? 19 : 22);
       el.style.transform = `translate(${Math.round(a.x * sx)}px, ${Math.round(top * sy)}px) translate(-50%, -100%)`;
     }
@@ -636,6 +646,7 @@
   function pos(ev) { const r = cv.getBoundingClientRect(); return { x: ((ev.clientX - r.left) / r.width) * W, y: ((ev.clientY - r.top) / r.height) * H }; }
   function pick(ev) {
     const { x, y } = pos(ev);
+    for (const d of DYN) if (x > d.x && x < d.x + d.w && y > d.y && y < d.y + d.h) return opts.onPick?.(d.k);
     for (const a of [...actors].reverse()) {
       if (a.kind === 'bot' && !a.visible) continue;
       const top = a.pose === 'sleep' ? a.y - 12 : a.y - 24;
@@ -646,7 +657,7 @@
   function hover(ev) {
     const { x, y } = pos(ev);
     const onA = actors.some((a) => (a.kind === 'person' || a.visible) && x > a.x - 9 && x < a.x + 9 && y > a.y - 24 && y < a.y + 2);
-    const onH = HOT.some((h) => x > h.x && x < h.x + h.w && y > h.y && y < h.y + h.h);
+    const onH = [...HOT, ...DYN].some((h) => x > h.x && x < h.x + h.w && y > h.y && y < h.y + h.h);
     cv.style.cursor = onA || onH ? 'pointer' : 'default';
   }
 
@@ -685,5 +696,11 @@
     },
     deliver,
     focusOf(id) { const a = actors.find((x) => x.id === id); return a ? { x: a.x / W, y: a.y / H } : null; },
+    // 처음 화면을 맞출 곳: 일하거나 받은 일이 있으면 그 자리, 아니면 지금 위치
+    focusTarget(id) {
+      const st = world?.[id]?.state;
+      const s = st === 'work' || st === 'turn' ? SPOTS[seatOf(id)] : actors.find((x) => x.id === id);
+      return s ? { x: s.x / W, y: s.y / H } : null;
+    },
   };
 })();
