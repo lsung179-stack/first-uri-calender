@@ -1330,3 +1330,8 @@ ChatGPT·Claude Code 가 비공개 저장소 kwon-network 로 비동기 협업(�
 - PWA: `ECHO` 해석기 `parseOpen`·`parseTodo`·`parseEdit`(2.0 과 같은 문장 시험 91개 통과), 화면 `_echoComplexReason`·`_echoOwnerNote`·`_echoOccOf`·`_echoEdit`·`_echoRunEditor`·`_echoRunDeleteFlow`·`_echoTodo*`·`_echoOpen`, 되돌리기 종류 patch·todoCreate·todoToggle. 헤드리스로 다른 멤버 일정 옮기기·제목 바꾸고 되돌리기·색·메모·반복 일정 수정 창/지우기 흐름·할 일 추가/완료/되돌리기/목록·방 옮기기·스토어·달 넘기기 눌러 봄.
 - 아직: D-day 만들기·설정 값 바꾸기는 ECHO 로 못 함. 대화 기록은 그대로 echo_log(처리방침 변경 없음).
 - (추가) 사용자가 같은 요청을 다시 보냄 → 지우기 말('취소해줘'·'없애줘'·'오늘 만든 … 삭제')은 이미 지우기로 알아들음을 확인. 다만 **'회식 수정해줘' '그거 고쳐줘'처럼 뭘 바꿀지 없이 말하면 못 알아듣던 것**을 고침 — 날짜·시간 말이 없으면 `field:'open'` → 그 일정 수정 창을 그대로 연다(2.0 `_parseEdit`·`_proposeEdit`, PWA `parseEdit`·`_echoProposeEdit`). '회식 8시로 수정'·'금요일로 수정해줘'는 그대로 옮기기.
+
+## 2026-12-15 별도 내부 화면용 DB·함수 추가(앱 영향 없음)
+- 같은 Supabase 프로젝트에 내부 상황판용 저장소를 더함: `app_private.hq_office`(한 줄), `hq_office_put(jsonb)`(service_role 만), `hq_office_snapshot()`(관리자 id 만, 로그인 안 하면 실행 불가), Edge Function `hq-office-ingest`(verify_jwt=false — Vercel 빌드 OIDC 토큰을 공개키로 확인하고 팀·프로젝트·production 이 맞을 때만 저장, 틀린·없는 토큰 401 확인).
+- 처음엔 공유 열쇠(sha256 비교) 방식 `hq_office_ingest` 로 만들었다가 열쇠를 다루지 않는 OIDC 방식으로 바꾸며 그 함수와 열쇠 표는 지움(마이그레이션 `hq_office` → `hq_office_oidc`).
+- 우리 캘린더 앱(index.html·2.0)·사용자 데이터와 무관. 정의·소스는 비공개 본부 저장소. docs/SECURITY.md 1절에 한 줄.
