@@ -1318,3 +1318,14 @@ ChatGPT·Claude Code 가 비공개 저장소 kwon-network 로 비동기 협업(�
 - 범위는 옮기기와 같음(내가 만든 혼자·하루·반복 아닌 일정, 여러 방 묶음은 모든 방 함께). **D-day 와 이어진 일정(anniversaries.event_id)은 지우지 않고** 달력에서 지우라고 안내(지우면 D-day 쪽 트리거가 바뀌고 되돌려도 이어짐이 안 돌아옴).
 - 저장: 지우기 전 줄 전체를 읽어 두고(`select *`) 지움 → 되돌리기는 그 줄을 같은 id 로 다시 insert. 멤버 알림은 달력에서 지울 때와 같은 `notifyEventDeleted`. 카드 버튼 '지우기'(빨강).
 - 시험: 2.0 parse·normalize·screen(오늘 만든 것만·되돌리기·묶음·다른 멤버·D-day) 전체 1727 통과, PWA node 시험 58 + 학습 시험 + 헤드리스로 지우기·되돌리기·묶음 지우기 눌러 봄.
+
+## 2026-12-15 ECHO 모든 기능 접근 — 다른 멤버 일정·고치기·할 일·화면 열기 (2.0 + PWA)
+- 사용자: "삭제 수정도 가능하게 해줘 … 에코가 사용자들이 사용하는 기능들을 모두 자유롭게 접근할 수 있게해줘 대신 많은 변화가 일어나는 작업 같은 경우는 한번 더 물어보고 진행하고".
+- 권한: 달력과 같게 — 같은 방 멤버 일정도 옮기기·지우기·고치기(DB 쓰기에서 user_id 거름을 뺌, RLS `events_update_v2`/`events_delete_v2`/`events_insert_v2` 는 방 멤버 허용이라 되돌리기 다시 넣기도 됨). 카드에 '○○님이 만든 일정이에요'(created_by → 행 주인).
+- 고치기: "치과 제목 정형외과로 바꿔" "회식 빨간색으로 바꿔" "치과 메모에 … 적어 / 메모 지워" "치과를 정형외과로 바꿔"(날짜·시간 낱말 없을 때만). 색은 그 방에서 쓸 수 있는 색 칸 중 가까운 색(`nearestColor`). 되돌리기 = 바꾸기 전 값으로.
+- '많은 변화' = 반복·함께·여러 날 일정: ECHO 가 직접 쓰지 않고 2.0 은 수정 창(`EventEditorArgs(prefill:, quiet:true)` — 날짜 시트를 다시 열지 않음)·`AppNav.deleteEventQuiet`, PWA 는 `openEditEvent`(+ 제목·메모·색·시간·날짜 채우기)·`deleteEvent` 로 넘겨 그 창이 범위를 묻는다. 회차는 말한 날 → 오늘부터 400일 안 가장 가까운 날 → 원래 날. D-day 와 이어진 일정 지우기도 이 흐름(캘린더 표시만/D-day 까지 묻는 창).
+- 할 일: 추가(확인 카드, 하루·혼자 'single' 줄), 완료·완료 취소(앱 `toggleTodoDone` 그대로 — 바로, 되돌리기), 지우기(앱 할 일 지우기 — '삭제할까요?'·반복 범위를 그쪽이 물음), 목록. "체크인/체크아웃"·만들기 말이 있는 문장은 완료로 안 읽음.
+- 화면: 설정·스토어·코인·검색·D-day·알림·알림 설정·공지·구독·고객센터·사진·고급 설정·날짜 강조·다른 방 일정 가져오기·컬러 팩·방 프로필·방 만들기·방 참여·캘린더·방 목록, "가족방으로 가"(방 이름 정확 → 포함 → 자모 1글자), "다음 달로 가" "3월로 이동". "내일 일정 보여줘"는 그대로 보기. PWA 엔 휴대폰 캘린더가 없어 '새 앱에서' 안내.
+- 2.0: uri-calendar-app `49235bb`(+ 문구 `ef76dae`) — echo_parse(`_parseOpen`·`_parseTodo`·`_parseEdit`), echo_logic(`echoComplexReason`·`echoTodoSearch`·`echoNewTodo`), echo_api(user 거름 뺌, `insertTodo`·`deleteTodo`), nav(`EventPrefill`, `deleteEventQuiet`·`toggleTodoDone`·`deleteTodo`), event_editor(`applyEventPrefill`, quiet). 시험 전체 1734 통과.
+- PWA: `ECHO` 해석기 `parseOpen`·`parseTodo`·`parseEdit`(2.0 과 같은 문장 시험 91개 통과), 화면 `_echoComplexReason`·`_echoOwnerNote`·`_echoOccOf`·`_echoEdit`·`_echoRunEditor`·`_echoRunDeleteFlow`·`_echoTodo*`·`_echoOpen`, 되돌리기 종류 patch·todoCreate·todoToggle. 헤드리스로 다른 멤버 일정 옮기기·제목 바꾸고 되돌리기·색·메모·반복 일정 수정 창/지우기 흐름·할 일 추가/완료/되돌리기/목록·방 옮기기·스토어·달 넘기기 눌러 봄.
+- 아직: D-day 만들기·설정 값 바꾸기는 ECHO 로 못 함. 대화 기록은 그대로 echo_log(처리방침 변경 없음).
