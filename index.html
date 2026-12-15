@@ -9734,20 +9734,17 @@ async function createRoom(){
   btn.disabled=true;btn.textContent='만드는 중...';
 
   try{
-    // 코드 중복 회피 (최대 5회 시도) — RPC로 (RLS 우회)
-    let code=null;
-    for(let i=0;i<5;i++){
-      const c=genRoomCode();
-      const {data:exist}=await supa.rpc('lookup_room_by_code',{invite_code:c});
-      if(!exist||!exist.length){code=c;break}
-    }
-    if(!code)throw new Error('코드 생성 실패');
-
     // 방 INSERT (mode 'shared' 고정 — 멤버 탭으로 본인/전체 전환)
-    const {data:room,error:e1}=await supa.from('rooms').insert({
-      code,name,mode:'shared',theme:'vintage',owner_id:_currentUser.id,
-      is_admin_mode: (_createAdminMode && isAdmin()) ? true : false
-    }).select().single();
+    // 코드 중복은 DB 고유 제약(rooms_code_key)이 막는다 — 겹치면(23505) 새 코드로 다시(최대 5번).
+    // 예전처럼 lookup_room_by_code 로 미리 확인하면 '틀린 초대 코드' 횟수를 써 버려 쓰지 않는다 [2026-12-15]
+    let room=null,e1=null;
+    for(let i=0;i<5;i++){
+      ({data:room,error:e1}=await supa.from('rooms').insert({
+        code:genRoomCode(),name,mode:'shared',theme:'vintage',owner_id:_currentUser.id,
+        is_admin_mode: (_createAdminMode && isAdmin()) ? true : false
+      }).select().single());
+      if(!e1||e1.code!=='23505')break;
+    }
     if(e1)throw e1;
 
     // 본인을 첫 멤버로 (owner role 명시 — RLS에서 방 이름·삭제 등 owner 권한 필요)
