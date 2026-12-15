@@ -1301,3 +1301,12 @@ ChatGPT·Claude Code 가 비공개 저장소 kwon-network 로 비동기 협업(�
 - 위젯(`widgets_module.dart`): 앱 시작 때만 — 마지막 방으로 곧 들어가면 방 목록 뒤 기록은 건너뛰고, 첫 일정 기록은 `startDelay`(1.5초) 뒤(`WidgetSync.request(delay:)` 추가). 그다음부터는 예전처럼 바로.
 - 시험: 새 `test/boot_prefetch_test.dart` 4개(방 목록보다 먼저 보냄·두 번 안 보냄·실패 시 다시·마지막 방 없으면 안 함·다른 방은 새로), `widgets_module_test` 를 새 동작으로. 가짜 서버(왕복 100ms) 기준 **시작 로고 400ms → 200ms**. 2.0 전체 1693 통과. 실제 휴대폰 반영은 다음 빌드(2.0.8)부터.
 - PWA 는 이미 같은 선행 조회(`_bootStartPrefetch`)가 있어 이번엔 손대지 않음.
+
+### 2026-12-15 ECHO 학습 — 대화 기록·관리자 승인 사전·사투리/오타/숫자·방과 색 고르기·여러 방 묶음 옮기기 (2.0 + PWA)
+- 사용자 "사용자의 ai대화 내용을 수집하고 … 사투리라던가 오타라던가 한번에 잘 알아들을 수 있도록 … 색상이나 어느방에 생성할건지 얘기를 안 했으면 색상 및 방목록을 띄우고 선택" → 결정: 대화 문장 전부 모음, **운영자 페이지에서 후보를 보고 승인/거부**, 여러 방 + 묶음째 옮기기.
+- DB(uri-calendar-app `supabase/migrations/20261215_echo_learning.sql`, 라이브 적용): `echo_log`(text·result ok/miss/cancel·kind·reason·fixed·app_ver, 본인 insert 만, 읽기는 관리자 함수, 트리거 `echo_log_cap` 1인 하루 300줄·created_at 서버값), `echo_lexicon`(mode word/part/sentence·src·dst, 로그인 사용자 읽기만), `echo_candidates`(관리자만). `app_private.echo_collect()` = 못 알아들음/취소 뒤 5분 안 같은 사람의 성공 문장을 짝지어 후보(문장, 한 단어만 다르면 단어 후보도). pg_cron `echo-collect`(매시 41분)·`echo-log-purge`(90일). 관리자 함수 `admin_echo_overview`·`admin_echo_log_page`·`admin_echo_candidates`·`admin_echo_collect_now`·`admin_echo_decide`·`admin_echo_lexicon_put`·`admin_echo_lexicon_remove`. 되돌리는 시험(일반 사용자 읽기·쓰기·관리자 함수·시각 위조 막힘, 후보 3개 생성) 통과.
+- 해석 앞단(2.0 `echo_normalize.dart`, PWA `ECHO_LEARN`): 글자 정리 → 승인된 문장/부분/단어 → 기본 사투리(넣어도·잡아주이소·옮겨도고·해유 …) → 한글 숫자(세시 반·삼월 오일) → 마지막 말 오타(자모 1글자) → 그래도 모르면 모든 말 오타 고쳐 다시. 찾기도 제목 오타 1글자까지.
+- 만들기 카드: 말한 방·색(`extractTargets` — '회사방에'·'모든 방에'·'빨간색으로'·'민트로')을 먼저 채우고, 카드에서 방(여러 개, 1개 이상)·색 페이지·색을 눌러 바꿈. 색 페이지 = 일정 폼과 같은 규칙(무료=기본+코인으로 산 팩, 프리미엄=사용하기 켠 팩). 여러 방이면 `multi_group_id` 로 묶어 넣고, ECHO 옮기기·되돌리기는 내 묶음 줄 전부.
+- 화면 문구: 'ECHO 대화는 더 잘 알아듣게 고치는 데 쓰여요(90일 뒤 삭제) · 끄기'. 개인정보처리방침 3곳(수집 항목·보관 90일·이용 목적) 갱신.
+- 관리자 페이지 `admin.html` 새 탭 '🗣️ ECHO 학습': 숫자 카드, 승인 대기 후보(바꿀 말 고쳐서 승인/거부 — 개인 정보가 든 말은 거부), 사전(직접 추가·빼기), 대화 기록(결과별·검색·100줄씩).
+- 시험: 2.0 새 `test/echo_normalize_test.dart` + echo_screen(사투리·사전·방 여러 개·민트·묶음 옮기기/되돌리기) — 전체 통과. PWA 는 같은 문장으로 node 시험 + 헤드리스로 눌러 확인.

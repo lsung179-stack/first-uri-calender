@@ -3171,6 +3171,14 @@ body.align-right .cal-evbar{text-align:right}
 .eco-btns button{flex:1;height:42px;border-radius:12px;font-size:calc(14.5px*var(--fsk,1));font-weight:700;font-family:inherit;cursor:pointer;white-space:nowrap}
 .eco-ok{background:var(--accent);color:#fff;border:0}
 .eco-no{background:transparent;color:var(--text);border:1px solid var(--border)}
+.eco-pk-l{margin:10px 0 6px;font-size:calc(12.5px*var(--fsk,1));color:var(--sub)}
+.eco-pk{display:flex;flex-wrap:wrap;gap:6px}
+.eco-pk.eco-pk-scroll{flex-wrap:nowrap;overflow-x:auto;margin-bottom:8px;padding-bottom:2px;scrollbar-width:none}
+.eco-pc{padding:7px 11px;border-radius:99px;border:1px solid var(--border);background:var(--card);color:var(--text);font-size:calc(12.5px*var(--fsk,1));font-weight:600;font-family:inherit;cursor:pointer;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;flex-shrink:0}
+.eco-pc.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.eco-sw{display:flex;flex-wrap:wrap;gap:7px}
+.eco-sw button{width:30px;height:30px;border-radius:50%;border:1px solid var(--borderL);padding:0;cursor:pointer;color:#fff;font-size:calc(14px*var(--fsk,1));font-weight:700;line-height:1}
+.eco-sw button.on{border:2.5px solid var(--text)}
 .eco-done{margin-top:12px;font-size:calc(12.5px*var(--fsk,1));color:var(--mute)}
 .eco-mini{margin-top:10px;padding:6px 12px;border-radius:99px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:calc(12.5px*var(--fsk,1));font-weight:700;font-family:inherit;cursor:pointer;white-space:nowrap}
 .eco-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
@@ -6030,15 +6038,15 @@ try{var _cp=window.Capacitor&&window.Capacitor.getPlatform&&window.Capacitor.get
 
     <h3>1. 수집하는 개인정보 항목</h3>
     <p><b>가입 시 수집</b><br>· 이메일, 비밀번호 (이메일 가입 시)<br>· 이름, 프로필 사진, 카카오 계정 식별자 (카카오 가입 시)</p>
-    <p><b>서비스 이용 중 수집</b><br>· 일정 정보 (제목, 날짜, 시간, 메모, 사진)<br>· 멤버 정보 (색상, 생일 — 선택)<br>· 이모지 반응 기록<br>· 말로 일정 관리(ECHO 베타)에서 알아듣지 못한 문장 (기능 개선용 — ECHO 화면에서 끌 수 있음)</p>
+    <p><b>서비스 이용 중 수집</b><br>· 일정 정보 (제목, 날짜, 시간, 메모, 사진)<br>· 멤버 정보 (색상, 생일 — 선택)<br>· 이모지 반응 기록<br>· 말로 일정 관리(ECHO 베타)에 입력한 문장과 처리 결과 (알아듣는 말 개선용 — 운영자만 보며 계정을 알 수 없게 표시, ECHO 화면에서 끌 수 있음)</p>
     <p><b>유료 서비스 이용 시 수집</b><br>· 구독 상태 및 만료일<br>· RevenueCat 구독 식별자 (결제 처리용 ID)<br>· App Store<span class="and-only"> 또는 Google Play</span> 결제 영수증 정보 (카드번호 등 원시 결제 정보는 회사가 저장하지 않습니다)</p>
     <p><b>자동 수집</b><br>· 푸시 알림 토큰<br>· 기기 정보 (User-Agent)<br>· 접속 로그 (변조 방지 목적)<br>· 앱 이용 기록 (가입·방 만들기·일정 추가 같은 기능 사용 여부와 횟수, 앱 버전·기기 종류 — 이름·이메일·일정 내용은 포함하지 않음)<br>· 광고 식별자 (무료 이용 시 광고 표시·앱 사용 통계)</p>
 
     <h3>2. 개인정보 이용 목적</h3>
-    <p>· 서비스 제공 (일정 공유, 푸시 알림 발송)<br>· 본인 확인 및 회원 관리<br>· 유료 구독 관리 및 결제 검증<br>· 부정 이용 방지 및 보안 강화<br>· 고객 문의 응대<br>· 서비스 개선을 위한 통계 분석<br>· 말로 일정 관리(ECHO) 인식 개선</p>
+    <p>· 서비스 제공 (일정 공유, 푸시 알림 발송)<br>· 본인 확인 및 회원 관리<br>· 유료 구독 관리 및 결제 검증<br>· 부정 이용 방지 및 보안 강화<br>· 고객 문의 응대<br>· 서비스 개선을 위한 통계 분석<br>· 말로 일정 관리(ECHO) 인식 개선 (사투리·오타 사전 — 운영자가 확인 후 반영, 개인을 알 수 있는 말은 넣지 않음)</p>
 
     <h3>3. 보관 및 이용 기간</h3>
-    <p>· 회원 정보: 회원탈퇴 시 즉시 삭제<br>· 접속 로그: 1년 보관 후 삭제<br>· 인앱 알림: 30일 후 자동 삭제<br>· ECHO가 알아듣지 못한 문장: 90일 후 자동 삭제<br>· <b>결제·거래 기록: 전자상거래법 제6조에 따라 5년 보관</b><br>· 단, 그 외 관련 법령에 따라 보존 의무가 있는 경우 해당 기간 동안 보관합니다.</p>
+    <p>· 회원 정보: 회원탈퇴 시 즉시 삭제<br>· 접속 로그: 1년 보관 후 삭제<br>· 인앱 알림: 30일 후 자동 삭제<br>· ECHO에 입력한 문장: 90일 후 자동 삭제<br>· <b>결제·거래 기록: 전자상거래법 제6조에 따라 5년 보관</b><br>· 단, 그 외 관련 법령에 따라 보존 의무가 있는 경우 해당 기간 동안 보관합니다.</p>
 
     <h3>4. 개인정보의 제3자 제공</h3>
     <p>회사는 회원의 개인정보를 외부에 제공하지 않습니다. 다만, 다음의 경우는 예외로 합니다.<br>· 회원이 사전에 동의한 경우<br>· 법령에 의거하거나 수사기관의 적법한 요청이 있는 경우</p>
@@ -22331,13 +22339,227 @@ const ECHO=(function(){
   }
   return {parse,fmtDate,fmtTime,ymd,parseYmd,addDays,dayOnly,stripParticle,loosenParticle,pad2};
 })();
+/* ── ECHO 학습(2026-12-15) — 2.0 echo_normalize.dart / echo_targets.dart 와 같은 규칙(한쪽을 바꾸면 둘 다, 시험 문장도 같게) ──
+   ① 관리자가 승인한 사전(echo_lexicon — 문장·낱말·조각) ② 기본 사투리·오타 사전 ③ 한글 숫자 ④ 비슷한 명령어(자모 한 개 차이)
+   그리고 새 일정 제목에서 '어느 방에'·'무슨 색으로'를 떼어 낸다. (정규식 lookbehind 금지 — iOS 16.4 미만) */
+const ECHO_LEARN=(function(){
+  const normText=t=>String(t||'').toLowerCase().replace(/[​⁠]/g,'').replace(/[?!.~…,·]+/g,' ').replace(/\s+/g,' ').trim();
+  function lexFromRows(rows){
+    const s={}, w={}, p=[];
+    (rows||[]).forEach(r=>{
+      const src=String(r.src||''), dst=String(r.dst||''); if(!src) return;
+      if(r.mode==='sentence') s[normText(src)]=dst;
+      else if(r.mode==='word') w[src.toLowerCase()]=dst;
+      else if(r.mode==='part') p.push([src.toLowerCase(),dst]);
+    });
+    p.sort((a,b)=>b[0].length-a[0].length);
+    return {sentences:s,words:w,parts:p};
+  }
+  const EMPTY={sentences:{},words:{},parts:[]};
+  const TAILS=['에서는','에서','에는','에도','으로','부터','까지','이랑','하고','은','는','이','가','을','를','에','로','도','만','랑','요','야','날'];
+  const own=(m,k)=>Object.prototype.hasOwnProperty.call(m,k);
+  function wordSub(tok,map){
+    if(own(map,tok)) return map[tok];
+    for(const t of TAILS){ if(tok.length>t.length&&tok.endsWith(t)){ const b=tok.slice(0,tok.length-t.length); if(own(map,b)) return map[b]+t; } }
+    return null;
+  }
+  const BUILTIN=(function(){
+    const m={
+      '네일':'내일','냬일':'내일','모래':'모레','내일모래':'내일모레','낼모래':'낼모레','글페':'글피','어재':'어제','오눌':'오늘',
+      '언재':'언제','은제':'언제','운제':'언제','언지':'언제','언제고':'언제','언제여':'언제','언제래':'언제','언젠교':'언제','언제노':'언제','언제라':'언제','언재야':'언제야','은제야':'언제야',
+      '머':'뭐','모':'뭐','머야':'뭐야','모야':'뭐야','뭐꼬':'뭐야','머꼬':'뭐야','뭐노':'뭐야','머노':'뭐야','머여':'뭐야','뭐여':'뭐야','뭐임':'뭐야','머임':'뭐야','머있어':'뭐있어','모있어':'뭐있어','머가':'뭐가','모가':'뭐가',
+      '있노':'있어','있능교':'있어','있나예':'있어','있당가':'있어','있간디':'있어','있슈':'있어','있남':'있어','있수':'있어','있어예':'있어','있드나':'있어','잇어':'있어','이써':'있어','있써':'있어','잇나':'있나','있냥':'있어',
+      '일졍':'일정','일쩡':'일정','스케쥴':'스케줄','스캐줄':'스케줄','스캐쥴':'스케줄','츄가':'추가','추가애':'추가해',
+      '되돌여':'되돌려','되둘려':'되돌려','되돌려조':'되돌려줘','미러':'미뤄','미러줘':'미뤄줘','미러주세요':'미뤄주세요',
+      '옴겨':'옮겨','옴겨줘':'옮겨줘','옴겨주세요':'옮겨주세요','옴길래':'옮길래','옴기기':'옮기기',
+      '해조':'해줘','해죠':'해줘','해쥬':'해줘','해줭':'해줘','해주라':'해줘','해도':'해줘','해도고':'해줘','해도라':'해줘',
+      '해주이소':'해줘','해주소':'해줘','해주쇼':'해줘','해주랑께':'해줘','해줘유':'해줘','해주세여':'해주세요','해부러':'해','해불어':'해','해유':'해'
+    };
+    const stems=['넣어','옮겨','잡아','만들어','바꿔','미뤄','당겨','알려','보여','찾아','등록해','추가해','되돌려','변경해'];
+    const ends={'도':'줘','도고':'줘','도라':'줘','주이소':'줘','주소':'줘','주쇼':'줘','주라':'줘','조':'줘','죠':'줘','쥬':'줘','줭':'줘','주랑께':'줘','부러':'','불어':'','유':'','주세여':'주세요'};
+    stems.forEach(s=>Object.keys(ends).forEach(e=>{ if(!own(m,s+e)) m[s+e]=s+ends[e]; }));
+    return m;
+  })();
+  const NATIVE_H={'한':1,'두':2,'세':3,'네':4,'다섯':5,'여섯':6,'일곱':7,'여덟':8,'아홉':9,'열':10,'열한':11,'열두':12};
+  const SINO_D={'일':1,'이':2,'삼':3,'사':4,'오':5,'육':6,'칠':7,'팔':8,'구':9};
+  const MONTH_W={'일':1,'이':2,'삼':3,'사':4,'오':5,'유':6,'육':6,'칠':7,'팔':8,'구':9,'시':10,'십':10,'십일':11,'십이':12};
+  function sinoValue(s){
+    const m=/^(?:([이삼사오육칠팔구])?(십))?([일이삼사오육칠팔구])?$/.exec(s);
+    if(!m||!s) return null;
+    let v=0;
+    if(m[2]) v+=(m[1]?SINO_D[m[1]]:1)*10;
+    if(m[3]) v+=SINO_D[m[3]];
+    return v||null;
+  }
+  function koreanNumbers(s){
+    s=s.replace(/(^|[^가-힣]|오전|오후|아침|저녁|밤|새벽|낮|점심)\s*(열두|열한|다섯|여섯|일곱|여덟|아홉|열|한|두|세|네)\s*시(?=$|\s|\d|반|에|쯤|부터|까지|로|으로|에서|~|-)/g,(a,p,h)=>p+' '+NATIVE_H[h]+'시');
+    s=s.replace(/(\d\s*시\s*)((?:[이삼사오]?십)?[일이삼사오육칠팔구]?)\s*분/g,(a,p,g)=>{ const v=sinoValue(g); return v==null||v>59?a:p+v+'분'; });
+    s=s.replace(/(^|[^가-힣])(십이|십일|시|십|일|이|삼|사|오|유|육|칠|팔|구)\s*월(?=\s*(\d|[이삼]?십|[일이삼사오육칠팔구]\s*일))/g,(a,p,w)=>p+MONTH_W[w]+'월');
+    s=s.replace(/(^|[^가-힣]|\d\s*월\s*)((?:[이삼]?십)[일이삼사오육칠팔구]?|[일이삼사오육칠팔구])\s*일(?=$|\s|에|날|부터|까지|으로|로|은|는|도|쯤)/g,(a,p,g)=>{
+      if(g.indexOf('십')<0&&p.indexOf('월')<0) return a;
+      const v=sinoValue(g); return v==null||v>31?a:p+v+'일';
+    });
+    return s;
+  }
+  function preprocess(raw,lex){
+    lex=lex||EMPTY;
+    let t=normText(raw);
+    if(!t) return t;
+    if(own(lex.sentences,t)&&String(lex.sentences[t]).trim()) t=normText(lex.sentences[t]);
+    lex.parts.forEach(([a,b])=>{ if(a&&t.indexOf(a)>=0) t=t.split(a).join(b); });
+    const toks=t.split(' ');
+    for(let i=0;i<toks.length;i++){ const w=toks[i]; if(!w) continue; const x=wordSub(w,lex.words); toks[i]=x!=null?x:(wordSub(w,BUILTIN)!=null?wordSub(w,BUILTIN):w); }
+    t=koreanNumbers(toks.join(' '));
+    return t.replace(/\s+/g,' ').trim();
+  }
+  function jamo(s){
+    const out=[];
+    for(const ch of String(s)){
+      const r=ch.codePointAt(0);
+      if(r>=0xAC00&&r<=0xD7A3){ const v=r-0xAC00; out.push(1000+Math.floor(v/588),2000+Math.floor((v%588)/28)); if(v%28) out.push(3000+v%28); }
+      else out.push(r);
+    }
+    return out;
+  }
+  function jamoDist(a,b,max){
+    max=max==null?1:max;
+    const x=jamo(a), y=jamo(b);
+    if(Math.abs(x.length-y.length)>max) return max+1;
+    let prev=[]; for(let j=0;j<=y.length;j++) prev.push(j);
+    for(let i=1;i<=x.length;i++){
+      const cur=[i]; let best=i;
+      for(let j=1;j<=y.length;j++){
+        let v=prev[j-1]+(x[i-1]===y[j-1]?0:1);
+        if(prev[j]+1<v) v=prev[j]+1;
+        if(cur[j-1]+1<v) v=cur[j-1]+1;
+        cur.push(v); if(v<best) best=v;
+      }
+      if(best>max) return max+1;
+      prev=cur;
+    }
+    return prev[y.length]>max?max+1:prev[y.length];
+  }
+  const VERB=['추가','추가해','추가해줘','등록','등록해','등록해줘','만들어','만들어줘','넣어','넣어줘','잡아줘',
+    '옮겨','옮겨줘','미뤄','미뤄줘','당겨','당겨줘','바꿔','바꿔줘','변경','변경해줘',
+    '언제','언제야','보여줘','알려줘','찾아줘','뭐있어','되돌려','되돌려줘','도움말'];
+  const ANY=VERB.concat(['오늘','내일','모레','어제','글피','일정','스케줄','이번주','다음주','월요일','화요일','수요일','목요일','금요일','토요일','일요일']);
+  function closest(w,vocab){
+    if(Array.from(w).length<2||vocab.indexOf(w)>=0) return null;
+    for(const v of vocab) if(jamoDist(w,v)<=1) return v;
+    return null;
+  }
+  function fuzzyFix(t,all){
+    const toks=t.split(' ');
+    if(!toks.length) return t;
+    if(all){ for(let i=0;i<toks.length;i++) toks[i]=closest(toks[i],ANY)||toks[i]; }
+    else toks[toks.length-1]=closest(toks[toks.length-1],VERB)||toks[toks.length-1];
+    return toks.join(' ');
+  }
+  function understand(raw,now,lex){
+    const t=fuzzyFix(preprocess(raw,lex));
+    const c=ECHO.parse(t,now);
+    if(c.kind==='unknown'){
+      const f=fuzzyFix(t,true);
+      if(f!==t){ const c2=ECHO.parse(f,now); if(c2.kind!=='unknown') return {cmd:c2,text:f}; }
+    }
+    return {cmd:c,text:t};
+  }
+  /* 제목 안 같은 길이 조각과 자모 한 개 차이까지(두 글자 이상) */
+  function fuzzyHas(t,k){
+    const kr=Array.from(k), n=kr.length; if(n<2) return false;
+    const tr=Array.from(t);
+    for(let i=0;i+n<=tr.length;i++) if(jamoDist(tr.slice(i,i+n).join(''),k)<=1) return true;
+    return false;
+  }
+
+  /* ── 방·색 떼어 내기 ── */
+  const COLOR_WORDS={
+    '빨간':'#e53935','빨강':'#e53935','붉은':'#e53935','레드':'#e53935',
+    '주황':'#fb8c00','오렌지':'#fb8c00','노란':'#fdd835','노랑':'#fdd835','옐로':'#fdd835','옐로우':'#fdd835',
+    '초록':'#43a047','녹색':'#43a047','그린':'#43a047','연두':'#9ccc65','포레스트':'#2e7d32',
+    '파란':'#1e88e5','파랑':'#1e88e5','블루':'#1e88e5','남색':'#283593','네이비':'#283593',
+    '보라':'#8e24aa','퍼플':'#8e24aa','라일락':'#b39ddb','분홍':'#ec407a','핑크':'#ec407a','블러시':'#f48fb1',
+    '하늘':'#4fc3f7','스카이':'#4fc3f7','민트':'#4db6ac','갈색':'#795548','브라운':'#795548',
+    '회색':'#9e9e9e','그레이':'#9e9e9e','검정':'#212121','검은':'#212121','까만':'#212121','블랙':'#212121',
+    '베이지':'#d7ccc8','피치':'#ffab91','살구':'#ffab91','버터':'#fff176'
+  };
+  const RE_COLOR=new RegExp('^('+Object.keys(COLOR_WORDS).join('|')+')(색깔|색)?(으로|로|이|에)?$');
+  const RE_ROOM_TAIL=/^(방)?(에다가|에다|에서|에도|에|으로|로|도|이랑|랑|하고|과|와)?$/;
+  const RE_ALL_TOK=/^(모든|전체|모두|전부)방(에다가|에다|에도|에|마다)?$/;
+  const RE_ALL_WORD=/^(모든|전체|모두|전부)$/;
+  const RE_ROOM_WORD=/^방(에다가|에다|에도|에|마다)?$/;
+  function rgb(hex){
+    let h=String(hex||'').replace('#','');
+    if(h.length===3) h=h.split('').map(c=>c+c).join('');
+    const v=parseInt(h.length===6?h:'000000',16)||0;
+    return [(v>>16)&255,(v>>8)&255,v&255];
+  }
+  function nearestColor(word,colors){
+    if(!colors.length) return null;
+    for(const c of colors) if(c.name&&c.name===word) return c.key;
+    const base=COLOR_WORDS[word]; if(!base) return null;
+    const a=rgb(base); let best=null, bd=Infinity;
+    colors.forEach(c=>{ const b=rgb(c.hex); const d=3*(a[0]-b[0])**2+4*(a[1]-b[1])**2+2*(a[2]-b[2])**2; if(d<bd){ bd=d; best=c.key; } });
+    return best;
+  }
+  const ns=s=>String(s||'').replace(/ /g,'').toLowerCase();
+  function extractTargets(title,rooms,colors){
+    let toks=String(title||'').split(' ').filter(Boolean);
+    const picked=[]; let all=false, color=null;
+    for(let i=0;i<toks.length;i++){
+      if(RE_ALL_TOK.test(toks[i])){ all=true; toks[i]=''; }
+      else if(RE_ALL_WORD.test(toks[i])&&i+1<toks.length&&RE_ROOM_WORD.test(toks[i+1])){ all=true; toks[i]=''; toks[i+1]=''; }
+    }
+    toks=toks.filter(Boolean);
+    const rs=rooms.filter(r=>ns(r.name)).slice().sort((a,b)=>ns(b.name).length-ns(a.name).length);
+    rs.forEach(r=>{
+      const nm=ns(r.name); let hit=false;
+      for(let i=0;i<toks.length&&!hit;i++){
+        for(let n=1;n<=3&&i+n<=toks.length;n++){
+          const j=ns(toks.slice(i,i+n).join(''));
+          if(j.indexOf(nm)!==0) continue;
+          const rest=j.slice(nm.length), m=RE_ROOM_TAIL.exec(rest);
+          if(!m) continue;
+          const ok=!!m[1]||(m[2]||'').indexOf('에')===0||(rest===''&&/방$/.test(nm));
+          if(!ok) continue;
+          picked.push(r.id); toks.splice(i,n); hit=true; break;
+        }
+      }
+    });
+    for(let i=0;i<toks.length;i++){
+      const m=RE_COLOR.exec(toks[i]); if(!m) continue;
+      if(!m[2]&&m[3]!=='으로'&&m[3]!=='로') continue;
+      const k=nearestColor(m[1],colors); if(!k) continue;
+      color=k; toks.splice(i,1); break;
+    }
+    if(!color){
+      outer: for(let i=0;i<toks.length;i++){
+        for(const c of colors){
+          if(!c.name) continue;
+          if(toks[i]===c.name+'색'||toks[i]===c.name+'로'||toks[i]===c.name+'으로'||toks[i]===c.name+'색으로'){ color=c.key; toks.splice(i,1); break outer; }
+        }
+      }
+    }
+    if(toks.length) toks[toks.length-1]=ECHO.stripParticle(toks[toks.length-1]);
+    const ids=all?rooms.map(r=>r.id):(picked.length?picked:null);
+    return {title:toks.join(' ').trim(),roomIds:ids,color};
+  }
+  return {normText,lexFromRows,EMPTY,preprocess,koreanNumbers,jamoDist,fuzzyFix,understand,fuzzyHas,extractTargets,nearestColor};
+})();
 /* ── ECHO 화면(설정 › 프리미엄 › 'ECHO 말로 일정 관리', 프리미엄·체험 전용) — 2.0 echo_screen.dart / echo_logic.dart 와 같은 동작 ──
    1차 범위: 내가 만든 혼자·하루 일정만 만들고 옮긴다(확인 카드를 눌러야 저장), ECHO 로 한 일만 되돌린다.
-   알아듣지 못한 문장은 (끄지 않았으면) echo_misses 에 — 관리자만 읽음·90일 뒤 삭제(개인정보처리방침 3곳에 적혀 있음). */
+   여러 방에 넣은 내 일정은 묶음째 옮긴다. 새 일정은 카드에서 방(여러 개)·색을 고른다(말한 것이 있으면 미리 골라 둠).
+   대화 문장은 (끄지 않았으면) echo_log 에 — 관리자만 읽음·90일 뒤 삭제(개인정보처리방침 3곳). 관리자가 승인한 사전(echo_lexicon)은
+   ECHO 를 열 때마다 받아 바로 쓴다(ECHO_LEARN). */
 const ECHO_MISS_KEY='uricalv2.echoMissLog';   // '0' = 저장 안 함(이 기기)
 const ECHO_EXAMPLES=['내일 오후 3시 치과 추가','치과 언제야?','그거 목요일로 옮겨','이번 주 일정 보여줘','방금 거 되돌려'];
 const ECHO_TITLE_MAX=40;
 let _echo=null;   // {roomId, msgs, undo, lastId, busy} — 같은 방이면 창을 닫았다 열어도 대화가 남는다
+let _echoLex=null;   // 관리자가 승인한 사전(열 때마다 새로 받음, 실패하면 지난 것)
+let _echoTurn=null;  // 지금 다루는 문장 {raw,text,kind} — 기록용
+async function _echoLoadLex(){
+  try{ const {data,error}=await supa.from('echo_lexicon').select('mode,src,dst').limit(3000); if(!error&&data) _echoLex=ECHO_LEARN.lexFromRows(data); }catch(_){}
+}
 function _echoMissOn(){ try{ return localStorage.getItem(ECHO_MISS_KEY)!=='0'; }catch(_){ return true; } }
 function _echoToday(){ return ECHO.dayOnly(new Date()); }
 function _echoRows(){ try{ return Object.values(_events||{}).reduce((a,b)=>a.concat(b),[]); }catch(_){ return []; } }
@@ -22349,14 +22571,13 @@ function _echoBlockReason(r){
   if(r.shared_id) return '함께 일정';
   if(_echoIsRepeat(r)) return '반복 일정';
   if(r.range_group_id||r.is_multi) return '여러 날 일정';
-  if(r.multi_group_id) return '여러 방에 넣은 일정';
-  return null;
+  return null;   // 여러 방에 넣은 일정(multi_group_id)은 묶음째 옮긴다
 }
 const _echoN=s=>String(s||'').replace(/\s+/g,'').toLowerCase();
-function _echoTitleHas(title,kws){
+function _echoTitleHas(title,kws,fuzzy){
   if(!kws.length) return false;
   const t=_echoN(title); if(!t) return false;
-  return kws.every(k=>{ const a=_echoN(k); if(!a||t.includes(a)) return true; const b=_echoN(ECHO.loosenParticle(k)); return b!==a&&t.includes(b); });
+  return kws.every(k=>{ const a=_echoN(k); if(!a||t.includes(a)) return true; const b=_echoN(ECHO.loosenParticle(k)); if(b!==a&&t.includes(b)) return true; return !!fuzzy&&ECHO_LEARN.fuzzyHas(t,b); });
 }
 function _echoDedupe(rows){
   const me=_currentUser&&_currentUser.id, out=new Map();
@@ -22380,7 +22601,13 @@ function _echoSort(rows){
     return c||tc(a,b);
   });
 }
-function _echoSearch(kws){ return _echoSort(_echoDedupe(_echoRows().filter(r=>_echoTitleHas(r.title,kws)))); }
+/* 그대로 못 찾으면 오타 한 개까지 봐 준다('치가 언제야' → 치과) */
+function _echoSearch(kws){
+  const rows=_echoRows();
+  let hit=rows.filter(r=>_echoTitleHas(r.title,kws));
+  if(!hit.length) hit=rows.filter(r=>_echoTitleHas(r.title,kws,true));
+  return _echoSort(_echoDedupe(hit));
+}
 function _echoLineOf(r){ return {date:r.date,time:r.time||null,end:r.end_time||null,title:r.title||'',color:r.color,row:r}; }
 /* 기간의 일정(반복 포함 — 달력과 같은 getDayEvents 로 펼친다, 최대 62일) */
 function _echoLinesInRange(from,to,kws){
@@ -22430,6 +22657,7 @@ function openEcho(){
   try{ hideTabbar(); }catch(_){}
   _subScreenEnter();
   _echoRender(true);
+  _echoLoadLex();
   try{ _audit('echo.open',{}); }catch(_){}
 }
 function closeEcho(){
@@ -22449,6 +22677,38 @@ function _echoLineHTML(l,tail){
   const sub=[d?ECHO.fmtDate(d,T):'', _echoTimeRange(l.time,l.end), (l.row&&_echoIsRepeat(l.row))?'반복':''].filter(Boolean).join(' · ');
   return `<div class="eco-line"><i style="background:${_safeColor(colorHex(l.color))}"></i><div class="eco-line-t"><b>${escapeHtml(l.title)}</b><span>${escapeHtml(sub)}</span></div>${tail||''}</div>`;
 }
+/* 새 일정 카드 — 방(여러 개)·색 고르기 */
+function _echoPickersHTML(c,i){
+  let x='';
+  const rooms=_myRooms||[];
+  const dis=c.used?' disabled':'';
+  if(rooms.length>1){
+    x+='<div class="eco-pk-l">방 (여러 개 고를 수 있어요)</div><div class="eco-pk">'+rooms.map(r=>{
+      const on=c.rooms.indexOf(r.id)>=0;
+      return `<button type="button" class="eco-pc${on?' on':''}" onclick="echoPickRoom(${i},'${_jsStr(r.id)}')"${dis}>${on?'✓ ':''}${escapeHtml(r.name||'이름 없는 방')}</button>`;
+    }).join('')+'</div>';
+  }
+  if(c.pages&&c.pages.length){
+    const pg=c.pages[Math.min(c.page||0,c.pages.length-1)];
+    x+='<div class="eco-pk-l">색</div>';
+    if(c.pages.length>1) x+='<div class="eco-pk eco-pk-scroll">'+c.pages.map((p,k)=>`<button type="button" class="eco-pc${k===c.page?' on':''}" onclick="echoPickPage(${i},${k})"${dis}>${escapeHtml(p.name||'컬러 팩')}</button>`).join('')+'</div>';
+    x+='<div class="eco-sw">'+pg.colors.map(cl=>{
+      const on=c.color===cl.key;
+      return `<button type="button" class="${on?'on':''}" style="background:${_safeColor(cl.hex)}" aria-label="${escapeHtml(cl.name||'색')}" aria-pressed="${on}" onclick="echoPickColor(${i},'${_jsStr(cl.key)}')"${dis}>${on?'✓':''}</button>`;
+    }).join('')+'</div>';
+  }
+  return x;
+}
+function _echoCardOf(i){ const m=_echo&&_echo.msgs[i]; return m&&m.card&&!m.card.used?m.card:null; }
+function echoPickRoom(i,rid){
+  const c=_echoCardOf(i); if(!c) return;
+  const k=c.rooms.indexOf(rid);
+  if(k>=0){ if(c.rooms.length>1) c.rooms.splice(k,1); } else c.rooms.push(rid);
+  _echoRender(false);
+}
+function echoPickPage(i,k){ const c=_echoCardOf(i); if(!c) return; c.page=k; _echoRender(false); }
+function echoPickColor(i,key){ const c=_echoCardOf(i); if(!c) return; c.color=key; _echoRender(false); }
+window.echoPickRoom=echoPickRoom; window.echoPickPage=echoPickPage; window.echoPickColor=echoPickColor;
 function _echoMsgHTML(m,i){
   let x='';
   if(m.lines&&m.lines.length) x+='<div class="eco-lines">'+m.lines.map(l=>_echoLineHTML(l)).join('')+'</div>';
@@ -22459,6 +22719,8 @@ function _echoMsgHTML(m,i){
       +(f?row('지금',ECHO.fmtDate(ECHO.parseYmd(f.date),T)+(f.time?' '+_echoTimeRange(f.time,f.end_time):'')):'')
       +row(f?'바꿀 날':'날짜',ECHO.fmtDate(ECHO.parseYmd(c.date),T))
       +row('시간',c.time?_echoTimeRange(c.time,c.end):'시간 없음')
+      +(c.groupId?row('방','여러 방 모두'):'')
+      +(c.kind==='create'?_echoPickersHTML(c,i):'')
       +(c.used?`<div class="eco-done">${_echo.busy&&c.saving?'저장 중…':'처리했어요'}</div>`
         :`<div class="eco-btns"><button class="eco-ok" onclick="echoConfirm(${i})">${c.kind==='create'?'넣기':'옮기기'}</button><button class="eco-no" onclick="echoCancel(${i})">아니요</button></div>`)
       +'</div>';
@@ -22483,13 +22745,13 @@ function _echoRender(scroll){
   }
   body.innerHTML='<div class="eco-chat">'+_echo.msgs.map(_echoMsgHTML).join('')+'</div>';
   const on=_echoMissOn();
-  document.getElementById('echoMiss').innerHTML=on?'알아듣지 못한 말은 개선을 위해 저장돼요(90일 뒤 삭제) · <u>끄기</u>':'알아듣지 못한 말을 저장하지 않아요 · <u>켜기</u>';
+  document.getElementById('echoMiss').innerHTML=on?'ECHO 대화는 더 잘 알아듣게 고치는 데 쓰여요(90일 뒤 삭제) · <u>끄기</u>':'ECHO 대화를 저장하지 않아요 · <u>켜기</u>';
   if(scroll) requestAnimationFrame(()=>{ body.scrollTop=body.scrollHeight; });
 }
 function echoToggleMiss(){
   const on=_echoMissOn();
   try{ localStorage.setItem(ECHO_MISS_KEY,on?'0':'1'); }catch(_){}
-  toast(on?'알아듣지 못한 말을 저장하지 않아요':'알아듣지 못한 말을 저장해 ECHO를 고치는 데 써요');
+  toast(on?'ECHO 대화를 저장하지 않아요':'ECHO 대화를 저장해 더 잘 알아듣게 고치는 데 써요');
   _echoRender(false);
 }
 function echoUseExample(k){ const inp=document.getElementById('echoInput'); if(!inp) return; inp.value=ECHO_EXAMPLES[k]||''; inp.focus(); }
@@ -22497,10 +22759,14 @@ window.echoToggleMiss=echoToggleMiss; window.echoUseExample=echoUseExample;
 
 function _echoSay(m){ _echo.msgs.push(m); if(_echo.msgs.length>120) _echo.msgs.splice(0,_echo.msgs.length-120); _echoRender(true); }
 function _echoReply(text,o){ _echoSay(Object.assign({mine:false,text},o||{})); }
-function _echoMiss(raw,reason){
-  if(!_echoMissOn()||!raw) return;
-  try{ supa.from('echo_misses').insert({text:String(raw).slice(0,200),reason,app_ver:'pwa'}).then(()=>{},()=>{}); }catch(_){}
+/* 대화 한 줄 기록(echo_log — 넣기만, 관리자만 읽음). result: ok | miss | cancel */
+function _echoLog(turn,result,reason){
+  if(!_echoMissOn()||!turn||!turn.raw) return;
+  const fixed=ECHO_LEARN.normText(turn.raw)===turn.text?null:_echoCut(turn.text,200);
+  try{ supa.from('echo_log').insert({text:_echoCut(String(turn.raw).trim(),200),result,kind:turn.kind||null,reason:reason||null,fixed,app_ver:'pwa'}).then(()=>{},()=>{}); }catch(_){}
 }
+function _echoOk(){ _echoLog(_echoTurn,'ok'); }
+function _echoMiss(reason){ _echoLog(_echoTurn,'miss',reason); }
 function echoSend(){
   const inp=document.getElementById('echoInput');
   const raw=(inp&&inp.value||'').trim();
@@ -22512,13 +22778,16 @@ function echoSend(){
 window.echoSend=echoSend;
 function _echoHandle(raw){
   if(!_currentRoom||!_currentUser){ _echoReply('방에 들어간 뒤에 쓸 수 있어요.'); return; }
-  const c=ECHO.parse(raw,new Date());
+  const u=ECHO_LEARN.understand(raw,new Date(),_echoLex);
+  const c=u.cmd;
+  _echoTurn={raw,text:u.text,kind:c.kind};
   switch(c.kind){
     case 'help':
-      _echoReply('이렇게 말할 수 있어요.\n· 찾기: "치과 언제야?"\n· 보기: "내일 뭐 있어?" "이번 주 일정"\n· 만들기: "금요일 저녁 7시 가족 외식 추가"\n· 옮기기: "치과 하루 미뤄" "그거 목요일로 옮겨"\n· 되돌리기: "방금 거 되돌려"\n\n지금은 내가 만든 혼자 일정만 만들고 옮길 수 있어요.',{examples:true}); return;
-    case 'undo': echoUndo(); return;
-    case 'unsupported': _echoMiss(raw,'unsupported'); _echoReply('지우기는 아직 ECHO가 못 해요. 달력에서 일정을 눌러 지워 주세요.\n방금 ECHO로 한 일이면 "되돌려"라고 말해 보세요.'); return;
-    case 'unknown': _echoMiss(raw,'unknown'); _echoReply('무슨 말인지 잘 모르겠어요. "도움말"이라고 하면 할 수 있는 말을 알려 드려요.'); return;
+      _echoOk();
+      _echoReply('이렇게 말할 수 있어요.\n· 찾기: "치과 언제야?"\n· 보기: "내일 뭐 있어?" "이번 주 일정"\n· 만들기: "금요일 저녁 7시 가족 외식 추가"\n· 방·색까지: "가족방에 빨간색으로 저녁 약속 추가"\n· 옮기기: "치과 하루 미뤄" "그거 목요일로 옮겨"\n· 되돌리기: "방금 거 되돌려"\n\n지금은 내가 만든 혼자 일정만 만들고 옮길 수 있어요. 여러 방에 넣은 일정은 모든 방에서 함께 옮겨요.',{examples:true}); return;
+    case 'undo': _echoOk(); echoUndo(); return;
+    case 'unsupported': _echoMiss('unsupported'); _echoReply('지우기는 아직 ECHO가 못 해요. 달력에서 일정을 눌러 지워 주세요.\n방금 ECHO로 한 일이면 "되돌려"라고 말해 보세요.'); return;
+    case 'unknown': _echoMiss('unknown'); _echoReply('무슨 말인지 잘 모르겠어요. "도움말"이라고 하면 할 수 있는 말을 알려 드려요.'); return;
     case 'list': return _echoList(c);
     case 'find': return _echoFind(c,raw);
     case 'create': return _echoCreate(c,raw);
@@ -22529,6 +22798,7 @@ function _echoRowById(id){ if(!id) return null; return _echoRows().find(r=>r.id=
 function _echoList(c){
   const from=c.date||_echoToday(), to=c.dateTo||from;
   const lines=_echoLinesInRange(from,to);
+  _echoOk();
   if(!lines.length){ _echoReply(_echoRangeLabel(from,to)+'에는 일정이 없어요.'); return; }
   const mine=lines.filter(l=>l.row);
   if(mine.length===1) _echo.lastId=mine[0].row.id;
@@ -22537,30 +22807,41 @@ function _echoList(c){
 function _echoFind(c,raw){
   if(!c.keywords.length&&c.refersLast){
     const r=_echoRowById(_echo.lastId);
-    if(!r){ _echoReply('어떤 일정을 말하는지 모르겠어요. 일정 이름으로 말해 주세요.'); return; }
+    if(!r){ _echoMiss('no_match'); _echoReply('어떤 일정을 말하는지 모르겠어요. 일정 이름으로 말해 주세요.'); return; }
+    _echoOk();
     _echoReply('이 일정이에요.',{lines:[_echoLineOf(r)]}); return;
   }
   const lines=c.date?_echoLinesInRange(c.date,c.dateTo||c.date,c.keywords):_echoSearch(c.keywords).map(_echoLineOf);
   if(!lines.length){
-    _echoMiss(raw,'no_match');   // 낱말이 일정 이름이 아니라 못 알아들은 말일 수도 있다(예: '안녕')
+    _echoMiss('no_match');   // 낱말이 일정 이름이 아니라 못 알아들은 말일 수도 있다(예: '안녕')
     const where=c.date?_echoRangeLabel(c.date,c.dateTo||c.date)+'에 ':'';
     _echoReply(where+'"'+c.keywords.join(' ')+'" 일정을 찾지 못했어요.'); return;
   }
+  _echoOk();
   if(lines[0].row) _echo.lastId=lines[0].row.id;
   const h=lines[0], when=ECHO.fmtDate(ECHO.parseYmd(h.date),_echoToday())+(h.time?' '+ECHO.fmtTime(h.time):'');
   _echoReply(lines.length===1?'"'+h.title+'" — '+when+'이에요.':lines.length+'개 찾았어요. 가장 가까운 건 '+when+'이에요.',{lines:lines.slice(0,10)});
 }
+/* 이 방에서 쓸 수 있는 색 칸 — 일정 만들기 창과 같다(무료: 기본 + 코인으로 산 팩, 프리미엄: + '사용하기' 켠 팩) */
 function _echoCreate(c,raw){
-  if(!c.title){ _echoMiss(raw,'no_title'); _echoReply('어떤 일정을 넣을까요? 예: "내일 오후 3시 치과 추가"'); return; }
-  if(c.vagueDate){ _echoMiss(raw,'vague_date'); _echoReply('정확히 며칠인지 알려 주세요. 예: "다음 주 화요일 '+c.title+' 추가"'); return; }
-  _echoSay({mine:false,text:'이렇게 넣을까요?',card:{kind:'create',raw,date:ECHO.ymd(c.date||_echoToday()),title:_echoCut(c.title,ECHO_TITLE_MAX),time:c.time,end:c.endTime}});
+  const pages=_colorPagesForRoom(null);
+  const t=ECHO_LEARN.extractTargets(c.title,(_myRooms||[]).map(r=>({id:r.id,name:r.name||''})),
+    [].concat(...pages.map(p=>p.colors.map(x=>({key:x.key,hex:x.hex,name:x.name||''})))));
+  if(!t.title){ _echoMiss('no_title'); _echoReply('어떤 일정을 넣을까요? 예: "내일 오후 3시 치과 추가"'); return; }
+  if(c.vagueDate){ _echoMiss('vague_date'); _echoReply('정확히 며칠인지 알려 주세요. 예: "다음 주 화요일 '+t.title+' 추가"'); return; }
+  _echoOk();
+  const color=t.color||effectiveDefaultColor('ev');
+  let use=pages, page=pages.findIndex(p=>p.colors.some(x=>x.key===color));
+  if(page<0){ use=_colorPagesForRoom(color); page=Math.max(0,use.findIndex(p=>p.colors.some(x=>x.key===color))); }
+  _echoSay({mine:false,text:'이렇게 넣을까요?\n방과 색은 눌러서 바꿀 수 있어요.',card:{kind:'create',turn:_echoTurn,date:ECHO.ymd(c.date||_echoToday()),title:_echoCut(t.title,ECHO_TITLE_MAX),time:c.time,end:c.endTime,
+    rooms:(t.roomIds||[_currentRoom.id]).slice(),color,pages:use,page}});
 }
 function _echoMove(c,raw){
   const kw=c.keywords.join(' ');
-  if(c.vagueDate){ _echoMiss(raw,'vague_date'); _echoReply('언제로 옮길까요? 예: "'+(kw||'그거')+' 금요일로 옮겨" "하루 미뤄"'); return; }
+  if(c.vagueDate){ _echoMiss('vague_date'); _echoReply('언제로 옮길까요? 예: "'+(kw||'그거')+' 금요일로 옮겨" "하루 미뤄"'); return; }
   if(!c.keywords.length){
     const r=_echoRowById(_echo.lastId);
-    if(!r){ _echoReply(c.refersLast?'"그거"가 어떤 일정인지 모르겠어요. 먼저 "치과 언제야?"처럼 찾아 주세요.':'어떤 일정을 옮길까요? 일정 이름을 함께 말해 주세요.'); return; }
+    if(!r){ _echoMiss('no_match'); _echoReply(c.refersLast?'"그거"가 어떤 일정인지 모르겠어요. 먼저 "치과 언제야?"처럼 찾아 주세요.':'어떤 일정을 옮길까요? 일정 이름을 함께 말해 주세요.'); return; }
     _echoProposeMove(r,c,raw); return;
   }
   let list=_echoSearch(c.keywords);
@@ -22569,30 +22850,33 @@ function _echoMove(c,raw){
   const t=ECHO.ymd(_echoToday());
   const up=list.filter(r=>!_echoIsRepeat(r)&&r.date>=t);
   const cands=up.length?up:list;
-  if(!cands.length){ _echoReply('"'+kw+'" 일정을 찾지 못했어요.'); return; }
+  if(!cands.length){ _echoMiss('no_match'); _echoReply('"'+kw+'" 일정을 찾지 못했어요.'); return; }
   if(cands.length===1){ _echoProposeMove(cands[0],c,raw); return; }
+  _echoOk();
   _echoSay({mine:false,text:'어떤 일정을 옮길까요?',choices:cands.slice(0,5),choiceCmd:c,choiceRaw:raw});
 }
-function _echoProposeMove(r,c,raw){
+function _echoProposeMove(r,c,raw,chosen){
   _echo.lastId=r.id;
+  if(!chosen) _echoOk();
   const why=_echoBlockReason(r);
   if(why){ _echoReply(why+'은 아직 ECHO가 옮길 수 없어요. 달력에서 일정을 눌러 바꿔 주세요.',{lines:[_echoLineOf(r)]}); return; }
   const to=_echoMoveResult(r,c);
   if(to.date===r.date&&to.time===(r.time||null)&&to.end===(r.end_time||null)){ _echoReply('이미 그 날짜·시간이에요.',{lines:[_echoLineOf(r)]}); return; }
-  _echoSay({mine:false,text:'이렇게 옮길까요?',card:{kind:'move',raw,date:to.date,title:r.title||'',time:to.time,end:to.end,row:r}});
+  const g=r.multi_group_id||null;
+  _echoSay({mine:false,text:g?'이렇게 옮길까요?\n여러 방에 넣은 일정이라 모든 방에서 함께 옮겨요.':'이렇게 옮길까요?',card:{kind:'move',turn:_echoTurn,date:to.date,title:r.title||'',time:to.time,end:to.end,row:r,groupId:g}});
 }
 function echoChoose(i,j){
   const m=_echo&&_echo.msgs[i]; if(!m||m.choicesUsed) return;
   const r=m.choices[j]; if(!r) return;
   m.choicesUsed=true;
   _echoSay({mine:true,text:r.title||''});
-  _echoProposeMove(r,m.choiceCmd,m.choiceRaw||'');
+  _echoProposeMove(r,m.choiceCmd,m.choiceRaw||'',true);
 }
 window.echoChoose=echoChoose;
 function echoCancel(i){
   const m=_echo&&_echo.msgs[i]; if(!m||!m.card||m.card.used) return;
   m.card.used=true;
-  _echoMiss(m.card.raw,'cancel');   // 잘못 알아들어서 취소했을 수 있다 — 개선용으로 남긴다
+  _echoLog(m.card.turn,'cancel','cancel');   // 잘못 알아들어서 취소했을 수 있다 — 다음 문장과 짝지어 학습 후보가 된다
   _echoReply('알겠어요, 그대로 둘게요. 다르게 말해 보시겠어요?');
 }
 window.echoCancel=echoCancel;
@@ -22616,23 +22900,47 @@ async function echoConfirm(i){
   try{
     const T=_echoToday();
     if(c.kind==='create'){
-      const row={room_id:_currentRoom.id,user_id:_currentUser.id,date:c.date,title:_echoCut(c.title,ECHO_TITLE_MAX),time:c.time||null,end_time:c.end||null,
-        color:effectiveDefaultColor('ev'),bar_style:'solid',recurring_yearly:false,repeat_type:'none'};
-      const {data,error}=await supa.from('events').insert(row).select('id').single();
+      const cur=_currentRoom.id;
+      const rooms=[].concat(c.rooms.indexOf(cur)>=0?[cur]:[],c.rooms.filter(x=>x!==cur));   // 지금 방을 맨 앞에
+      const mgid=rooms.length>1?genShared():null;
+      const rows=rooms.map(rid=>{
+        const o={room_id:rid,user_id:_currentUser.id,date:c.date,title:_echoCut(c.title,ECHO_TITLE_MAX),time:c.time||null,end_time:c.end||null,
+          color:c.color||effectiveDefaultColor('ev'),bar_style:'solid',recurring_yearly:false,repeat_type:'none'};
+        if(mgid) o.multi_group_id=mgid;
+        return o;
+      });
+      const {data,error}=await supa.from('events').insert(rows).select('id');
       if(error) throw error;
-      _echo.undo.push({kind:'create',id:data.id,row});
-      _echo.lastId=data.id;
+      const ids=(data||[]).map(d=>d.id);
+      const row=rows[0];
+      _echo.undo.push({kind:'create',ids,row});
+      _echo.lastId=rooms[0]===cur&&ids.length?ids[0]:null;
       await loadEvents();
-      _echoNotify('create',row.title,row.date,row.time,row.end_time);
-      try{ _audit('echo.done',{meta:{kind:'create'}}); }catch(_){}
+      if(rooms[0]===cur) _echoNotify('create',row.title,row.date,row.time,row.end_time);
+      try{ _audit('echo.done',{meta:{kind:'create',rooms:rooms.length}}); }catch(_){}
       c.saving=false; _echo.busy=false;
-      _echoReply('넣었어요. '+ECHO.fmtDate(ECHO.parseYmd(c.date),T)+'에 "'+row.title+'"',{undoable:true});
+      const nm=id=>{ const r=(_myRooms||[]).find(x=>x.id===id); return r?r.name||'':''; };
+      const where=rooms.length>1?' ('+rooms.length+'개 방)':(rooms[0]!==cur?' ('+nm(rooms[0])+')':'');
+      _echoReply('넣었어요. '+ECHO.fmtDate(ECHO.parseYmd(c.date),T)+'에 "'+row.title+'"'+where,{undoable:true});
     }else{
       const r=c.row;
-      const {data:upd,error}=await supa.from('events').update({date:c.date,time:c.time||null,end_time:c.end||null}).eq('id',r.id).eq('user_id',_currentUser.id).select('id');
-      if(error) throw error;
-      if(!upd||!upd.length) throw new Error('no row');
-      _echo.undo.push({kind:'move',id:r.id,title:r.title||'',date:r.date,time:r.time||null,end:r.end_time||null});
+      const vals={date:c.date,time:c.time||null,end_time:c.end||null};
+      let prev;
+      if(c.groupId){
+        const roomIds=(_myRooms||[]).map(x=>x.id);
+        const {data:pv,error:e0}=await supa.from('events').select('id,date,time,end_time').eq('multi_group_id',c.groupId).eq('user_id',_currentUser.id).is('shared_id',null).in('room_id',roomIds);
+        if(e0) throw e0;
+        const {data:upd,error}=await supa.from('events').update(vals).eq('multi_group_id',c.groupId).eq('user_id',_currentUser.id).is('shared_id',null).in('room_id',roomIds).select('id');
+        if(error) throw error;
+        if(!upd||!upd.length) throw new Error('no row');
+        prev=pv||[];
+      }else{
+        const {data:upd,error}=await supa.from('events').update(vals).eq('id',r.id).eq('user_id',_currentUser.id).select('id');
+        if(error) throw error;
+        if(!upd||!upd.length) throw new Error('no row');
+        prev=[{id:r.id,date:r.date,time:r.time||null,end_time:r.end_time||null}];
+      }
+      _echo.undo.push({kind:'move',title:r.title||'',date:r.date,time:r.time||null,end:r.end_time||null,prev});
       _echo.lastId=r.id;
       await loadEvents();
       _echoNotify('update',c.title,c.date,c.time,c.end);
@@ -22654,17 +22962,18 @@ async function echoUndo(){
   _echo.busy=true;
   try{
     if(op.kind==='create'){
-      const {error}=await supa.from('events').delete().eq('id',op.id).eq('user_id',_currentUser.id);
+      const {error}=await supa.from('events').delete().in('id',op.ids).eq('user_id',_currentUser.id);
       if(error) throw error;
-      if(_echo.lastId===op.id) _echo.lastId=null;
+      if(op.ids.indexOf(_echo.lastId)>=0) _echo.lastId=null;
       await loadEvents();
-      try{ notifyEventDeleted(op.row); }catch(_){}
+      if(op.row.room_id===_currentRoom.id){ try{ notifyEventDeleted(op.row); }catch(_){} }
       _echo.busy=false;
       _echoReply('되돌렸어요. 방금 넣은 "'+op.row.title+'" 일정을 뺐어요.');
     }else{
-      const {data:upd,error}=await supa.from('events').update({date:op.date,time:op.time,end_time:op.end}).eq('id',op.id).eq('user_id',_currentUser.id).select('id');
-      if(error) throw error;
-      if(!upd||!upd.length) throw new Error('no row');
+      for(const p of op.prev){
+        const {error}=await supa.from('events').update({date:p.date,time:p.time||null,end_time:p.end_time||null}).eq('id',p.id).eq('user_id',_currentUser.id);
+        if(error) throw error;
+      }
       await loadEvents();
       _echoNotify('update',op.title,op.date,op.time,op.end);
       _echo.busy=false;
