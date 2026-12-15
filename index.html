@@ -22386,6 +22386,12 @@ const ECHO=(function(){
     if(cm) return editCmd(cm[1],'color',cm[2],today);
     const cm2=new RegExp('^(.*?)\\s+(\\S+?)(?:색깔|색)\\s*(?:으로|로)\\s*'+V_EDIT+'$').exec(text);
     if(cm2) return editCmd(cm2[1],'color',cm2[2],today);
+    // 뭘 바꿀지 없이 '회식 수정해줘' — 수정 창을 연다(날짜·시간 말이 있으면 옮기기)
+    const om=/^(.+?)\s*(?:일정)?(?:을|를)?\s*(?:수정|고쳐|고치|변경|편집)(?:해|하기|할래|하고\s*싶어)?(?:줘|주세요|줄래|봐|요)?$/.exec(text);
+    if(om){
+      const sc=new Scan(text,today,true); sc.times(); sc.datesScan();
+      if(sc.time==null&&!sc.dates.some(d=>d.pos>0)){ const e=editCmd(om[1].replace(/\s*일정$/,''),'open',null,today); if(e) return e; }
+    }
     const gm=/^(.+?)(?:을|를)\s+(.+?)\s*(?:이라고|라고|으로|로)\s*(?:바꿔|변경|고쳐)(?:줘|주세요|줄래|봐|요|해|해줘|해주세요)?$/.exec(text);
     if(gm){
       const sc=new Scan(text,today,true); sc.times(); sc.datesScan();
@@ -23148,6 +23154,13 @@ function _echoProposeEdit(r,c,chosen){
   _echo.lastId=r.id;
   const ok=()=>{ if(!chosen) _echoOk(); };
   if(_echoBad(r)){ ok(); _echoReply('이 일정은 ECHO가 고칠 수 없어요. 달력에서 눌러 주세요.',{lines:[_echoLineOf(r)]}); return; }
+  if(c.field==='open'){
+    ok();
+    const d=_echoOccOf(r,c.sourceDate), why=_echoComplexReason(r);
+    _echoSay({mine:false,text:'수정 창을 열어 드릴게요. 바꾸고 저장해 주세요.'+(why?'\n'+why+'이라 바꿀 범위를 창에서 한 번 더 골라요.':'')+_echoOwnerNote(r),
+      card:{kind:'editor',turn:_echoTurn,date:d,title:r.title||'',time:r.time||null,end:r.end_time||null,row:r,occDate:d,prefill:{},changes:[]}});
+    return;
+  }
   const values={}, changes=[], p={};
   if(c.field==='title'){
     const v=_echoCut(c.value||'',ECHO_TITLE_MAX).trim();
