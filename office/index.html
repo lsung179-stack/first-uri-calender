@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#e8edf3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#151b26" media="(prefers-color-scheme: dark)">
+<title>KWON 사무실</title>
+<link rel="stylesheet" href="/office/style.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js" integrity="sha384-Rj26LVGvoeRVR6+mwQmFfcR3QOBEwT+ZmuCWpuiqeTzJpCs0ER4ITAWGb4Hiy3Ok" crossorigin="anonymous"></script>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true">K</span>
+    <div>
+      <h1>KWON 사무실</h1>
+      <p class="sub">본부 기록으로 움직이는 AI 팀</p>
+    </div>
+  </div>
+  <div class="top-right" id="topRight" hidden>
+    <span class="pill" id="syncPill" title="본부 저장소에서 마지막으로 받아 온 시각">동기화 —</span>
+    <button type="button" class="btn ghost" id="refreshBtn">새로고침</button>
+    <button type="button" class="btn ghost" id="logoutBtn">로그아웃</button>
+  </div>
+</header>
+
+<main id="login" class="login" hidden>
+  <div class="login-card">
+    <h2>대표 전용 사무실</h2>
+    <p>본부 업무 기록을 보여 주는 화면이라 대표 계정으로만 열려요.</p>
+    <button type="button" class="btn kakao" id="loginBtn">카카오로 로그인</button>
+    <p class="err" id="loginErr" role="alert"></p>
+  </div>
+</main>
+
+<main id="app" hidden>
+  <div class="scene" id="scene">
+    <div class="stage" id="stage"></div>
+  </div>
+  <p class="scene-hint">사람, TV, 화이트보드, 배터리, 대표 결재함을 누르면 자세히 보여요.</p>
+
+  <nav class="status" id="status" aria-label="사무실 사람들과 기록"></nav>
+
+  <p class="foot" id="foot"></p>
+</main>
+
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer" id="drawer" aria-labelledby="drawerTitle" hidden>
+  <div class="drawer-head">
+    <h2 id="drawerTitle"></h2>
+    <button type="button" class="btn ghost" id="drawerClose">닫기</button>
+  </div>
+  <div class="drawer-body" id="drawerBody"></div>
+</aside>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="/office/office.js"></script>
+<script src="/office/app.js"></script>
+</body>
+</html>

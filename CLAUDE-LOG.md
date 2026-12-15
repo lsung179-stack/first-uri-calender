@@ -1335,3 +1335,10 @@ ChatGPT·Claude Code 가 비공개 저장소 kwon-network 로 비동기 협업(�
 - 같은 Supabase 프로젝트에 내부 상황판용 저장소를 더함: `app_private.hq_office`(한 줄), `hq_office_put(jsonb)`(service_role 만), `hq_office_snapshot()`(관리자 id 만, 로그인 안 하면 실행 불가), Edge Function `hq-office-ingest`(verify_jwt=false — Vercel 빌드 OIDC 토큰을 공개키로 확인하고 팀·프로젝트·production 이 맞을 때만 저장, 틀린·없는 토큰 401 확인).
 - 처음엔 공유 열쇠(sha256 비교) 방식 `hq_office_ingest` 로 만들었다가 열쇠를 다루지 않는 OIDC 방식으로 바꾸며 그 함수와 열쇠 표는 지움(마이그레이션 `hq_office` → `hq_office_oidc`).
 - 우리 캘린더 앱(index.html·2.0)·사용자 데이터와 무관. 정의·소스는 비공개 본부 저장소. docs/SECURITY.md 1절에 한 줄.
+
+### 2026-12-15 내부 화면을 `/office/` 로 옮김(앱 영향 없음)
+- 내부 상황판 화면을 이 저장소 `office/`(index.html·app.js·office.js·style.css)에 두어 `https://first-uri-calender.vercel.app/office/` 로 연다 — 따로 Vercel 프로젝트를 만들 수 없어서. 화면 코드에는 기록이 없고, 기록은 관리자 카카오 로그인 뒤 `hq_office_snapshot()` 으로만 받는다.
+- `vercel.json`: 기존 전체 헤더 규칙에서 `/office` 를 빼고 `/office(/.*)?` 전용 규칙(좁은 CSP — jsdelivr 스크립트·Supabase·api.github.com 만, noindex, no-cache)을 따로 둠.
+- Edge Function `hq-office-ingest` v2: GitHub Actions OIDC 토큰도 받음(발급자·audience·저장소·main·작업 파일 이름 확인). 가짜 토큰·토큰 없음 401 확인.
+- 카카오 로그인 돌아올 주소는 끝에 `/` 를 붙여 항상 `/office/` 로(Supabase Redirect URLs 에 이 주소가 있어야 함).
+
