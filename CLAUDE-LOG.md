@@ -1293,3 +1293,11 @@ ChatGPT·Claude Code 가 비공개 저장소 kwon-network 로 비동기 협업(�
 - 알아듣지 못한 문장 = 2.0 과 같은 `echo_misses`(app_ver 'pwa'), 같은 끄기 키 `uricalv2.echoMissLog`. 기록 `audit_log` `echo.open`·`echo.done{kind}`(문장 없이).
 - 무료 사용자 = 소개 + '7일 무료로 써 보기'. 구독 상태가 늦게 와도 `_syncPremEntries` 가 열린 ECHO 를 다시 그린다. 광고 숨김(`_AD_HIDE_SHEET_IDS`)·뒤로가기·`closeMainModals` 목록에 `echoCard` 추가. 글씨는 모두 `calc(Npx*var(--fsk,1))`, 입력 칸 16px(iPhone 확대 방지), 한글 조합 중 Enter 무시(`isComposing`).
 - 확인: 헤드리스 브라우저에서 가짜 데이터로 찾기 → '그거' 옮기기 → 함께 일정 막힘 → 만들기 → 되돌리기 → 지우기 안내까지 실제로 눌러 봄, 그림 2장(대화·무료 소개).
+
+### 2026-12-15 2.0 앱 시작 속도 — 마지막 방 선행 조회·알림 확인 동시 시작·첫 위젯 기록 늦춤 (uri-calendar-app `d2b6883`)
+- 사용자 "방을 불러오는대 너무 오래걸려 속도개선좀 해봐" → 확인 결과 **스토어 2.0 앱을 켤 때**. 서버 쪽은 원인 아님(서울 리전, 방 일정 조회 평균 약 10ms, 가장 큰 방도 일정 557줄·약 100KB).
+- 원인 = 시작 순서: `loadRooms` 가 내 방들 → 방 정보·멤버 수 → (알림 탭 확인 최대 2.5초) → `enterRoom` 에서 일정·할 일 + 멤버 → 프로필 을 **차례로** 기다렸다(왕복 4번 + 알림 확인). 게다가 일정이 오자마자 위젯 데이터 만들기(모든 방 일정 조회·반복 펼치기·배경 그림 굽기)가 곧바로 돌아 첫 달력 그리기와 겹쳤다(방 목록 뒤 700ms 에도 한 번 더).
+- 고침(2.0 `lib/app/session.dart`): ① **선행 조회** `_startBootPrefetch` — 로그인 직후 한 번, 마지막 방(`lastRoomId`)이 있고 초대·알림 방 대기가 없으면 그 방의 일정·할 일·멤버(+프로필)를 바로 요청 → 첫 입장 때 `_bootTake` 로 한 번만 쓴다(같은 계정·같은 방·20초 안, 실패면 평소대로 다시). 받는 함수는 `_fetchAll(table, roomId, keepGoing)`·`_fetchMembers(roomId)` 로 뺌. ② 알림 탭 확인(`settleBeforeAutoRestore`)을 방 목록 조회와 **동시에** 시작. 로그아웃·계정 전환 때 선행 조회 초기화.
+- 위젯(`widgets_module.dart`): 앱 시작 때만 — 마지막 방으로 곧 들어가면 방 목록 뒤 기록은 건너뛰고, 첫 일정 기록은 `startDelay`(1.5초) 뒤(`WidgetSync.request(delay:)` 추가). 그다음부터는 예전처럼 바로.
+- 시험: 새 `test/boot_prefetch_test.dart` 4개(방 목록보다 먼저 보냄·두 번 안 보냄·실패 시 다시·마지막 방 없으면 안 함·다른 방은 새로), `widgets_module_test` 를 새 동작으로. 가짜 서버(왕복 100ms) 기준 **시작 로고 400ms → 200ms**. 2.0 전체 1693 통과. 실제 휴대폰 반영은 다음 빌드(2.0.8)부터.
+- PWA 는 이미 같은 선행 조회(`_bootStartPrefetch`)가 있어 이번엔 손대지 않음.
