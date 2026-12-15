@@ -1283,4 +1283,13 @@ ChatGPT·Claude Code 가 비공개 저장소 kwon-network 로 비동기 협업(�
 - **알아듣지 못한 문장 저장**: 새 표 `public.echo_misses`(user_id·text ≤200자·reason·app_ver·created_at) — 본인 넣기만, **읽기는 관리자만**(본인도 못 읽음), 1인 하루 50줄 상한(트리거 `app_private.echo_misses_cap`, 넘으면 조용히 버림), **90일 뒤 자동 삭제**(pg_cron `echo-misses-purge` 매일 04:23 UTC), 탈퇴 시 함께 삭제(FK cascade). 이유 값: unknown·unsupported·cancel(확인 카드에서 '아니요')·no_match·no_title·vague_date. 화면 아래 안내 줄에서 **끄기/켜기**(기기 `uricalv2.echoMissLog`='0'). 마이그레이션 파일은 uri-calendar-app `supabase/migrations/20261215_echo_misses.sql`(라이브 적용, 되돌리는 시험 7가지 통과). 보는 법: `select created_at, reason, text from echo_misses order by created_at desc limit 100;`
 - **개인정보처리방침 3곳**(privacy.html·index.html `#privacyCard`·2.0 `legal_text.dart`) — 수집 항목·이용 목적·보관 기간(90일)에 위 문장 추가, **시행일 2026-12-15**.
 - 앱 사용 통계(문장 없이): `echo_open`·`echo_cmd{kind,result}`·`echo_done{kind}`.
-- 시험: `test/echo_parse_test.dart`(32)·`echo_logic_test.dart`·`echo_screen_test.dart`(9), 그림 `tool/visual/echo_shot_test.dart`(build/visual/echo_*.png). 2.0 전체 1689 통과. PWA 엔 넣지 않음(전환 기간 버그 수정만).
+- 시험: `test/echo_parse_test.dart`(32)·`echo_logic_test.dart`·`echo_screen_test.dart`(9), 그림 `tool/visual/echo_shot_test.dart`(build/visual/echo_*.png). 2.0 전체 1689 통과. (같은 날 PWA 에도 넣음 — 아래 항목)
+
+## 2026-12-15 PWA 에도 'ECHO 베타' — 먼저 PWA 로 시험(사용자 "테스트해보게 pwa에 먼저 올려주고")
+- 2.0 과 **같은 동작**을 `index.html` 에 옮김 — 설정 › 프리미엄 '프리미엄 구독' 아래 **'ECHO 말로 일정 관리'**(베타 표시, `data-rci` 없음 → 테마에서도 말풍선 아이콘 그대로) → 전체 화면 `#echoCard`.
+- 해석기 `const ECHO=(function(){…})()` = 2.0 `echo_parse.dart` 를 줄 단위로 옮긴 것(순수 함수). ⚠️ **정규식 뒤보기 `(?<!…)` 를 쓰지 않는다** — 옛 iPhone(16.4 미만) WebView 에선 스크립트 전체가 문법 오류로 죽는다. 대신 앞 글자를 묶음 1로 잡고 그 뒤부터 지우는 `Scan.prototype._eachP`. 2.0 시험 문장 54개(echo_parse_test 32개 시험 속 문장 전부 + 뒤보기 대체 2개)를 node 로 돌려 같은 결과 확인.
+- 화면·저장: `openEcho`·`closeEcho`·`echoSend`·`echoConfirm`(만들기 = `events` insert `.select('id').single()`, 옮기기 = 내 줄만 update, 0줄이면 실패로)·`echoUndo`·`echoChoose`·`echoCancel`·`echoToggleMiss`·`echoOpenPremium`(ECHO 를 닫고 `openPremiumSheet('echo', {key:'echo'})`). 옮길 수 없는 일정 `_echoBlockReason`(다른 멤버·가상 멤버·함께·반복·여러 날(range/is_multi)·여러 방). 기간 보기는 달력과 같은 `getDayEvents`(반복 포함, 62일까지). 새 일정 색 = `effectiveDefaultColor('ev')`. 저장 뒤 `loadEvents()` + 방 멤버 알림(`_echoNotify` — `_notifyEventChange` 와 같은 문구를 값으로), 되돌린 만들기는 `notifyEventDeleted`.
+- 대화는 **같은 방이면 창을 닫았다 열어도 남는다**(`_echo`, 120줄까지, 방이 바뀌면 새로) — 2.0 은 화면을 열 때마다 새로.
+- 알아듣지 못한 문장 = 2.0 과 같은 `echo_misses`(app_ver 'pwa'), 같은 끄기 키 `uricalv2.echoMissLog`. 기록 `audit_log` `echo.open`·`echo.done{kind}`(문장 없이).
+- 무료 사용자 = 소개 + '7일 무료로 써 보기'. 구독 상태가 늦게 와도 `_syncPremEntries` 가 열린 ECHO 를 다시 그린다. 광고 숨김(`_AD_HIDE_SHEET_IDS`)·뒤로가기·`closeMainModals` 목록에 `echoCard` 추가. 글씨는 모두 `calc(Npx*var(--fsk,1))`, 입력 칸 16px(iPhone 확대 방지), 한글 조합 중 Enter 무시(`isComposing`).
+- 확인: 헤드리스 브라우저에서 가짜 데이터로 찾기 → '그거' 옮기기 → 함께 일정 막힘 → 만들기 → 되돌리기 → 지우기 안내까지 실제로 눌러 봄, 그림 2장(대화·무료 소개).
