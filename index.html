@@ -5098,6 +5098,7 @@ try{var _cp=window.Capacitor&&window.Capacitor.getPlatform&&window.Capacitor.get
     <div class="uni-row">
       <div class="uni-row-grow"><div class="lbl">코드</div><div class="val" id="uniRoomCode">—</div></div>
       <button class="uni-mini-btn" onclick="copyRoomCode()">복사</button>
+      <button class="uni-mini-btn" id="uniRoomCodeBtn" onclick="reissueRoomCode()" style="display:none">변경</button>
     </div>
     <!-- '이 방 테마' 섹션은 방 프로필 카드 배경(기본 배경=테마 6종)으로 통합됨(2026-07-23). 색 섞임 방지. -->
     <button class="uni-nav" onclick="openRoomPalette()"><span class="uni-nav-l"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.8 1.8-1.8 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7" r="1.2"/><circle cx="14.5" cy="7" r="1.2"/></svg><span class="uni-pal-txt">이 방 라벨 색<small id="uniPaletteSub">전체</small></span></span><span class="uni-pal-dots" id="uniPaletteDots"></span><span class="chev">›</span></button>
@@ -6338,6 +6339,7 @@ try{var _cp=window.Capacitor&&window.Capacitor.getPlatform&&window.Capacitor.get
         <div class="rs-row-sub" id="roomSetCode">—</div>
       </div>
       <button class="dp-btn" onclick="copyRoomCode()">복사</button>
+      <button class="dp-btn" id="roomSetCodeBtn" onclick="reissueRoomCode()" style="display:none">변경</button>
     </div>
     <button class="btn-share" onclick="shareKakao()">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="#191919"><path d="M12 3C6.48 3 2 6.48 2 10.78c0 2.68 1.59 5.04 4.04 6.46l-.94 3.45c-.08.3.25.54.51.37l4.13-2.73c.74.1 1.5.16 2.26.16 5.52 0 10-3.48 10-7.78S17.52 3 12 3z"/></svg>
@@ -20449,6 +20451,7 @@ function openRoomSettings(){
   document.getElementById('roomSetOwnerSection').style.display=canManage?'block':'none';
   document.getElementById('roomSetLeaveSection').style.display=canManage?'none':'block';
   document.getElementById('roomSetNameEditBtn').style.display=canManage?'inline-block':'none';
+  { const cb=document.getElementById('roomSetCodeBtn'); if(cb) cb.style.display=canManage?'inline-block':'none'; }
   // 관리자 모드 방이고 본인이 admin이면 가상 멤버 추가 버튼 표시
   const addVBtn=document.getElementById('roomSetAddVMemberBtn');
   if(addVBtn){
@@ -28733,6 +28736,31 @@ function copyRoomCode(){
     toast('코드: '+code);
   }
 }
+/* 방 코드 바꾸기(방장만, 2026-12-15) — 서버가 새 코드를 만들고 예전 코드로 받아 둔 입장 허가를 지운다.
+   이미 들어온 멤버는 그대로, 예전 코드·예전 초대 링크로는 더 못 들어온다. */
+let _rcBusy=false;
+async function reissueRoomCode(){
+  if(!_currentRoom||!_currentUser||_rcBusy)return;
+  let canManage=_currentRoom.owner_id===_currentUser.id; try{ canManage=canManage||_adminBypass(); }catch(e){}
+  if(!canManage){toast('방장만 바꿀 수 있어요');return}
+  if(!await vConfirm('방 코드를 새로 바꿀까요?\n예전 코드와 예전 초대 링크로는 더 들어올 수 없어요.\n(이미 들어온 멤버는 그대로예요)'))return;
+  _rcBusy=true;
+  try{
+    const roomId=_currentRoom.id;
+    const {data,error}=await supa.rpc('reissue_room_code',{p_room:roomId});
+    if(error)throw error;
+    const code=String(data||'');
+    if(!code)throw new Error('새 코드를 받지 못했어요');
+    if(_currentRoom&&_currentRoom.id===roomId)_currentRoom.code=code;
+    try{ (_myRooms||[]).forEach(r=>{ if(r&&r.id===roomId) r.code=code; }); }catch(e){}
+    const a=document.getElementById('uniRoomCode'); if(a) a.textContent=code;
+    const b=document.getElementById('roomSetCode'); if(b) b.textContent=code;
+    toast('새 코드: '+code);
+    _audit('room.code_reissue',{targetType:'room',targetId:roomId,roomId});
+  }catch(e){
+    toast('실패: '+(e.message||'').slice(0,40));
+  }finally{ _rcBusy=false; }
+}
 
 /* ═══════════════════════════════════
    3-C-2: 스와이프 (월/주 이동) + swipe-down 닫기
@@ -31834,6 +31862,7 @@ function openUnifiedSettings(){
   showEl('uniOwnerSection',canManage);
   showEl('uniLeaveSection',!canManage);
   const rnb=$('uniRoomNameBtn'); if(rnb) rnb.style.display=canManage?'':'none';
+  const rcb=$('uniRoomCodeBtn'); if(rcb) rcb.style.display=canManage?'':'none';
   let adminOn=false; try{ adminOn=isAdmin(); }catch(e){}
   const vbtn=$('uniAddVMemberBtn'); if(vbtn) vbtn.style.display=(_currentRoom.is_admin_mode&&adminOn)?'inline-block':'none';
   const bi=$('buildInfo'), ub=$('uniBuildInfo'); if(bi&&ub) ub.textContent=(bi.textContent||'')+' · 광고:'+(typeof _admobDebug!=='undefined'?_admobDebug:'?');
