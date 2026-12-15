@@ -17446,7 +17446,14 @@ async function _phHydrate(){
   imgs.forEach(i=>{ const u=i.getAttribute('data-psrc'); if(u && map[u]){ i.src=map[u]; i.removeAttribute('data-psrc'); } });
 }
 try{
-  new MutationObserver(()=>{ if(_phPending) return; if(!document.querySelector('img[data-psrc]')) return; _phPending=true; setTimeout(_phHydrate,0); })
+  new MutationObserver(recs=>{
+    if(_phPending) return;
+    // 새로 붙은 부분만 본다(달력처럼 자주 다시 그리는 화면에서 페이지 전체를 매번 뒤지지 않게)
+    for(const r of recs){ for(const n of r.addedNodes){
+      if(n.nodeType!==1) continue;
+      if((n.tagName==='IMG'&&n.hasAttribute('data-psrc'))||(n.firstElementChild&&n.querySelector('img[data-psrc]'))){ _phPending=true; setTimeout(_phHydrate,0); return; }
+    } }
+  })
     .observe(document.documentElement,{childList:true,subtree:true});
 }catch(_){}
 
