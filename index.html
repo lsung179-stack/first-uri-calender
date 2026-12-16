@@ -4120,27 +4120,35 @@ body.fs-on .dd-card-s,body.fs-on .dd-card-n{white-space:normal;word-break:keep-a
 .cal-tt{flex:1;min-height:0;display:flex;flex-direction:column;transition:opacity .2s ease;--tt-a:.22;--tt-fk:min(var(--fsk,1),1.15)}
 .cal-tt[hidden]{display:none}
 .cal-tt.fading{opacity:.35}
-.tt-head,.tt-allday{display:flex;padding-left:40px;padding-right:6px}
-.tt-hd{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:3px 0;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.tt-head.day .tt-hd{flex-direction:row;justify-content:center;gap:6px}
+.tt-strip{position:relative;display:flex;padding:0 8px 4px;border-bottom:1px solid var(--borderL,rgba(139,58,42,.10))}
+.tt-pill{position:absolute;bottom:4px;height:34px;border-radius:99px;background:rgba(139,58,42,.10);pointer-events:none}
+.tt-sd{position:relative;flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .tt-dow{font-size:calc(10.5px*var(--tt-fk));font-weight:600;color:var(--sub)}
-.tt-num{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--ff-serif);font-size:calc(14px*var(--tt-fk));color:var(--text);font-variant-numeric:tabular-nums;line-height:1}
-.tt-hd.sun .tt-dow,.tt-hd.sun .tt-num{color:var(--sun)}
-.tt-hd.sat .tt-dow,.tt-hd.sat .tt-num{color:var(--sat)}
-.tt-hd.today .tt-num{background:var(--accent);color:var(--card)}
+.tt-num{height:34px;display:flex;align-items:center;justify-content:center}
+.tt-num b{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:calc(16px*var(--tt-fk));font-weight:500;color:var(--text);opacity:.75;font-variant-numeric:tabular-nums;line-height:1}
+.tt-sd.on .tt-num b{font-weight:700;opacity:1}
+.tt-sd.sun .tt-dow,.tt-sd.sun .tt-num b{color:var(--sun)}
+.tt-sd.sat .tt-dow,.tt-sd.sat .tt-num b{color:var(--sat)}
+.tt-sd.pick .tt-num b{background:var(--text);color:var(--card);opacity:1}
+.tt-sd.today .tt-num b{background:var(--accent);color:var(--card);font-weight:700;opacity:1}
+.tt-head,.tt-allday{display:flex;padding-left:52px;padding-right:6px}
+.tt-hd{flex:1;min-width:0;text-align:center;padding:7px 0 4px;font-size:calc(13px*var(--tt-fk));font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tt-hd.sun{color:var(--sun)}
+.tt-hd.sat{color:var(--sat)}
+.tt-hd.today{color:var(--accent)}
 .tt-allday{position:relative;padding-top:2px;padding-bottom:3px;border-bottom:1px solid var(--borderL,rgba(139,58,42,.10))}
 .tt-allday.empty{padding:0}
-.tt-allday-lab{position:absolute;left:0;top:5px;width:34px;text-align:right;font-size:calc(9.5px*var(--tt-fk));color:var(--mute)}
+.tt-allday-lab{position:absolute;left:0;top:5px;width:44px;text-align:right;font-size:calc(9.5px*var(--tt-fk));color:var(--mute)}
 .tt-adc{flex:1;min-width:0;padding:0 1.5px;display:flex;flex-direction:column;cursor:pointer}
 .tt-chip{margin-top:2px;padding:2px 4px;border-radius:4px;font-size:calc(10px*var(--tt-fk));font-weight:600;line-height:1.2;color:#fff;white-space:nowrap;overflow:hidden;border:1.2px solid transparent;cursor:pointer}
 .tt-chip.outline{background:transparent!important}
 .tt-more{font-size:calc(10px*var(--tt-fk));font-weight:700;color:var(--sub);text-align:center;padding-top:1px}
-.tt-scroll{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding:8px 0 calc(96px + env(safe-area-inset-bottom))}
+.tt-scroll{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding:12px 0 calc(96px + env(safe-area-inset-bottom))}
 .tt-body{position:relative}
-.tt-hl{position:absolute;left:40px;right:6px;height:1px;background:var(--borderL,rgba(139,58,42,.10))}
-.tt-hlab{position:absolute;left:0;width:35px;text-align:right;font-size:calc(9.5px*var(--tt-fk));line-height:1.2;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tt-hl{position:absolute;left:52px;right:6px;height:1px;background:var(--borderL,rgba(139,58,42,.10))}
+.tt-hlab{position:absolute;left:0;width:48px;text-align:right;font-size:calc(9.5px*var(--tt-fk));letter-spacing:-.3px;line-height:1.2;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
 .tt-vl{position:absolute;top:0;bottom:0;width:1px;background:var(--borderL,rgba(139,58,42,.10));opacity:.45}
-.tt-cols{position:absolute;top:0;bottom:0;left:40px;right:6px;display:flex}
+.tt-cols{position:absolute;top:0;bottom:0;left:52px;right:6px;display:flex}
 .tt-col{position:relative;flex:1;min-width:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .tt-col.today{background:rgba(139,58,42,.035)}
 .tt-blk{position:absolute;box-sizing:border-box;border-left:3px solid;border-radius:4px;padding:2px 2px 1px 6px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column}
@@ -4150,10 +4158,12 @@ body.fs-on .dd-card-s,body.fs-on .dd-card-n{white-space:normal;word-break:keep-a
 .tt-bm{font-size:calc(10.5px*var(--tt-fk));line-height:1.2;color:var(--sub);white-space:nowrap;overflow:hidden;font-variant-numeric:tabular-nums;flex:none}
 .tt-blk.cp .tt-bm{font-size:calc(9.5px*var(--tt-fk))}
 .tt-blk.done .tt-bt{color:var(--mute);text-decoration:line-through}
-.tt-now{position:absolute;left:-4px;right:0;height:8px;display:flex;align-items:center;pointer-events:none;z-index:2}
-.tt-now i{width:8px;height:8px;border-radius:50%;background:var(--accent);flex:none}
-.tt-now b{flex:1;height:1.5px;background:var(--accent)}
+.tt-nowl{position:absolute;left:52px;right:6px;height:1.5px;display:flex;pointer-events:none;z-index:2}
+.tt-nowl b{flex:1;background:var(--accent);opacity:.35}
+.tt-nowl b.on{opacity:1}
+.tt-nowp{position:absolute;left:3px;width:48px;height:18px;border-radius:9px;background:var(--accent);color:var(--card);font-size:calc(10.5px*var(--tt-fk));font-weight:700;display:flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums;pointer-events:none;z-index:3}
 body[data-theme="camp"] .cal-tt{--tt-a:.34}
+body[data-theme="camp"] .tt-pill{background:rgba(255,255,255,.12)}
 body[data-theme="camp"] .tt-col.today{background:rgba(255,255,255,.06)}
 body[data-theme="camp"] .td-doneby{color:#a9d8a2;background:rgba(169,216,162,.14)}
 body[data-theme="camp"] .todo-card-done .td-doneby-name{color:#a9d8a2}
@@ -5036,7 +5046,7 @@ try{var _cp=window.Capacitor&&window.Capacitor.getPlatform&&window.Capacitor.get
   <!-- 주간 보기 모양 [목록 | 시간표] · 시간표면 [주 | 하루] (2026-12-16) -->
   <div class="wk-style-bar" id="calWeekStyle" hidden>
     <div class="cal-view-seg" id="ttStyleSeg" role="group" aria-label="주간 보기 모양"><button type="button" data-v="list" onclick="setWeekStyle('list')">목록</button><button type="button" data-v="time" onclick="setWeekStyle('time')">시간표</button></div>
-    <div class="cal-view-seg" id="ttRangeSeg" role="group" aria-label="시간표 범위"><button type="button" data-v="week" onclick="setTtRange('week')">주</button><button type="button" data-v="day" onclick="setTtRange('day')">하루</button></div>
+    <div class="cal-view-seg" id="ttRangeSeg" role="group" aria-label="시간표 범위"><button type="button" data-v="week" onclick="setTtRange('week')">2일</button><button type="button" data-v="day" onclick="setTtRange('day')">하루</button></div>
   </div>
   <!-- 주간 보기 — renderWeekList()가 채움(월 보기일 땐 숨김) -->
   <div class="cal-week-list" id="calWeekList" hidden></div>
@@ -34961,12 +34971,13 @@ function _calApplyView(){
   if(rEl) rEl.textContent=T.range;
   // 오늘 칩 — 이번 주가 아닐 때만
   const btn=document.getElementById('todayBtn');
-  if(_ttDay && (_ttDay<_wkStart || _ttDay>=_wkAdd(_wkStart,7))) _ttDay=_wkAdd(_wkStart,(_ttDay.getDay()-_wkStart.getDay()+7)%7);   // 달을 옮겨 주가 바뀜 — 같은 요일로
+  if(!_ttDay) _ttDay=_ttFirstIn(_wkStart);
+  else if(_ttDay<_wkStart || _ttDay>=_wkAdd(_wkStart,7)) _ttDay=_wkAdd(_wkStart,(_ttDay.getDay()-_wkStart.getDay()+7)%7);   // 달을 옮겨 주가 바뀜 — 같은 요일로
   if(btn){ const t=new Date();
-    btn.classList.toggle('show', (timeOn&&_ttDay) ? _wkKey(_ttDay)!==_wkKey(t) : !(t>=_wkStart && t<_wkAdd(_wkStart,7))); }
+    btn.classList.toggle('show', timeOn ? !_ttShows(t) : !(t>=_wkStart && t<_wkAdd(_wkStart,7))); }
   const ss=document.getElementById('ttStyleSeg'), rs=document.getElementById('ttRangeSeg');
   if(ss) ss.querySelectorAll('button').forEach(function(b){ b.classList.toggle('on',b.dataset.v===_wkStyle); });
-  if(rs){ rs.style.visibility=timeOn?'':'hidden'; rs.querySelectorAll('button').forEach(function(b){ b.classList.toggle('on',b.dataset.v===(_ttDay?'day':'week')); }); }
+  if(rs){ rs.style.visibility=timeOn?'':'hidden'; rs.querySelectorAll('button').forEach(function(b){ b.classList.toggle('on',b.dataset.v===(_ttDays===1?'day':'week')); }); }
   if(timeOn) renderTimetable(); else renderWeekList();
 }
 function renderWeekList(){
@@ -35046,7 +35057,11 @@ function renderWeekList(){
    · 기억 uricalv2.calWeekStyle('list'|'time') — 2.0 과 같은 키
    ════════════════════════════════════════════════════════════ */
 let _wkStyle=(function(){ try{ return localStorage.getItem('uricalv2.calWeekStyle')==='time'?'time':'list'; }catch(_){ return 'list'; } })();
-let _ttDay=null;            // 하루만 볼 때 그 날(Date), null = 그 주 전체
+let _ttDay=null;            // 시간표 맨 앞에 보이는 날(Date) — 보일 때 항상 정해 둠
+let _ttDays=(function(){ try{ return localStorage.getItem('uricalv2.calTtDays')==='1'?1:2; }catch(_){ return 2; } })();   // 이틀(기본)·하루 — 아이폰 캘린더처럼, 2.0 과 같은 키
+function _ttDay0(d){ return new Date(d.getFullYear(),d.getMonth(),d.getDate()); }
+function _ttFirstIn(st){ const t=_ttDay0(new Date()); return (st&&t>=st&&t<_wkAdd(st,7))?t:st; }   // 그 주에 오늘이 있으면 오늘부터
+function _ttShows(d){ if(!_ttDay) return false; const x=_ttDay0(d); return x>=_ttDay && x<_wkAdd(_ttDay,_ttDays); }
 let _ttScrolledFor='';      // 처음 보일 시각으로 맞춘 주·날
 let _ttItems={};            // 날짜 → 그 칸 항목(누를 때 찾기)
 function _ttMin(t){ const m=/^(\d{1,2}):(\d{2})/.exec(String(t||'').trim()); if(!m) return null; const h=+m[1], mi=+m[2]; if(h>24||mi>59) return null; return Math.max(0,Math.min(1440,h*60+mi)); }
@@ -35070,27 +35085,34 @@ function _ttLayout(blocks){
   if(cluster.length) close();
   return list;
 }
-function _ttHourLabel(h){ if(h===0||h===24) return '오전 12'; if(h<12) return '오전 '+h; if(h===12) return '오후 12'; return '오후 '+(h-12); }
+function _ttHourLabel(h){ if(h===0||h===24) return '오전 12시'; if(h<12) return '오전 '+h+'시'; if(h===12) return '정오'; return '오후 '+(h-12)+'시'; }
+function _ttNowLabel(m){ const h=Math.floor(m/60)%12; return (h===0?12:h)+':'+String(m%60).padStart(2,'0'); }
 function _ttHm(m){ return Math.floor(m/60)+':'+String(m%60).padStart(2,'0'); }
 function _ttRgb(hex){ let h=String(hex||'').replace('#',''); if(h.length===3) h=h.split('').map(function(c){ return c+c; }).join(''); const n=parseInt(h,16); if(isNaN(n)||h.length!==6) return '139,58,42'; return ((n>>16)&255)+','+((n>>8)&255)+','+(n&255); }
 function setWeekStyle(v){
   _wkStyle=(v==='time')?'time':'list';
   try{ localStorage.setItem('uricalv2.calWeekStyle',_wkStyle); }catch(_){}
-  if(_wkStyle==='list') _ttDay=null;
   _ttScrolledFor='';
   if(_calView!=='week') setCalView('week'); else _calApplyView();
 }
 function setTtRange(v){
-  if(v==='day'){ const t=new Date(); _ttDay=(_wkStart&&t>=_wkStart&&t<_wkAdd(_wkStart,7))?new Date(t.getFullYear(),t.getMonth(),t.getDate()):_wkStart; }
-  else _ttDay=null;
+  _ttDays=(v==='day')?1:2;
+  try{ localStorage.setItem('uricalv2.calTtDays',String(_ttDays)); }catch(_){}
+  if(!_ttDay) _ttDay=_ttFirstIn(_wkStart);
+  _ttScrolledFor='';
   _calApplyView();
 }
-/* ECHO '내일 시간표 보여줘' — 그 날이 든 주(dayMode 면 그 하루) */
+/* 맨 위 일주일 띠에서 날 누름 — 그날부터 보기 */
+function _ttPick(key){ _ttDay=parseDateKey(key); _wkStart=_wkStartOf(_ttDay); _wkSyncMonth(); try{ renderMonthly(); }catch(_){ _calApplyView(); } }
+/* ECHO '내일 시간표 보여줘' — 그 하루(dayMode) / '이번 주 시간표' — 그 주 이틀(오늘이 있으면 오늘부터) */
 function openTimetable(d,dayMode){
   d=new Date(d.getFullYear(),d.getMonth(),d.getDate());
   _wkStyle='time'; try{ localStorage.setItem('uricalv2.calWeekStyle','time'); }catch(_){}
   if(_calView!=='week'){ _calView='week'; try{ localStorage.setItem('uricalv2.calView','week'); }catch(_){} }
-  _wkStart=_wkStartOf(d); _ttDay=dayMode?d:null; _ttScrolledFor=''; _wkSyncMonth();
+  _wkStart=_wkStartOf(d);
+  _ttDays=dayMode?1:(_ttDays===1?2:_ttDays);   // 하루/주를 말한 대로(기기 설정은 그대로)
+  _ttDay=(!dayMode&&_wkKey(d)===_wkKey(_wkStart))?_ttFirstIn(_wkStart):d;
+  _ttScrolledFor=''; _wkSyncMonth();
   try{ renderMonthly(); }catch(_){ _calApplyView(); }
 }
 function _ttSplit(items){
@@ -35114,10 +35136,11 @@ function _ttHex(it){ return it.kind==='todo'?todoHex(it.t.color):colorHex(it.ev.
 function _ttTitle(it){ return (it.kind==='todo'?it.t.title:it.ev.title)||''; }
 function renderTimetable(){
   const box=document.getElementById('calTimeTable'); if(!box||!_wkStart) return;
-  const dayMode=!!_ttDay;
-  const dates=dayMode?[_ttDay]:[0,1,2,3,4,5,6].map(function(i){ return _wkAdd(_wkStart,i); });
+  if(!_ttDay) _ttDay=_ttFirstIn(_wkStart);
+  const dayMode=_ttDays===1;
+  const dates=[]; for(let i=0;i<_ttDays;i++) dates.push(_wkAdd(_ttDay,i));
   const now=new Date(), todayKey=_wkKey(now), nowMin=now.getHours()*60+now.getMinutes();
-  const hourH=dayMode?58:46;
+  const hourH=58;
   _ttItems={};
   const days=dates.map(function(d){
     const key=_wkKey(d);
@@ -35127,14 +35150,28 @@ function renderTimetable(){
     const sp=_ttSplit(items);
     return {d:d,key:key,allDay:sp.allDay,blocks:sp.blocks};
   });
+  const showsToday=days.some(function(dd){ return dd.key===todayKey; });
   const idx=function(dd,it){ return _ttItems[dd.key].indexOf(it); };
-  // 날짜 머리
+  // 맨 위 일주일 띠 — 이틀은 알약으로 묶고, 하루는 그 날 동그라미, 오늘은 강조색 원(아이폰 캘린더처럼)
+  const ws=_wkStartOf(_ttDay), firstIdx=Math.round((_ttDay-ws)/86400000);
+  let strip='<div class="tt-strip">';
+  const span=dayMode?0:Math.max(0,Math.min(_ttDays,7-firstIdx));
+  if(span>0) strip+='<div class="tt-pill" style="left:calc(8px + (100% - 16px) * '+(firstIdx/7)+' + 2px);width:calc((100% - 16px) * '+(span/7)+' - 4px)"></div>';
+  for(let i=0;i<7;i++){
+    const d=_wkAdd(ws,i), key=_wkKey(d), dow=d.getDay(), hol=!!HOLIDAYS[key], on=_ttShows(d);
+    const cls=['tt-sd']; if(dow===0||hol) cls.push('sun'); else if(dow===6) cls.push('sat');
+    if(on) cls.push('on'); if(on&&dayMode) cls.push('pick'); if(key===todayKey) cls.push('today');
+    strip+='<div class="'+cls.join(' ')+'" role="button" aria-pressed="'+on+'" aria-label="'+(d.getMonth()+1)+'월 '+d.getDate()+'일 '+WEEKDAY_NAMES_FULL[dow]+'요일부터 보기" onclick="_ttPick(\''+key+'\')">'
+      +'<span class="tt-dow">'+WEEKDAY_NAMES_FULL[dow]+'</span><span class="tt-num"><b>'+d.getDate()+'</b></span></div>';
+  }
+  strip+='</div>';
+  // 날짜 머리 — 이틀: 'M월 D일 X' / 하루: 'YYYY년 M월 D일 X요일', 누르면 그 날 날짜 시트
   let head='<div class="tt-head'+(dayMode?' day':'')+'">';
   days.forEach(function(dd){
-    const dow=dd.d.getDay(), hol=!!HOLIDAYS[dd.key];
-    const cls=['tt-hd']; if(dow===0||hol) cls.push('sun'); else if(dow===6) cls.push('sat'); if(dd.key===todayKey) cls.push('today');
-    head+='<div class="'+cls.join(' ')+'" onclick="_ttHead(\''+dd.key+'\')" role="button" aria-label="'+(dd.d.getMonth()+1)+'월 '+dd.d.getDate()+'일 '+WEEKDAY_NAMES_FULL[dow]+'요일'+(dayMode?'':' 하루 보기')+'">'
-      +'<span class="tt-dow">'+WEEKDAY_NAMES_FULL[dow]+'</span><span class="tt-num">'+dd.d.getDate()+'</span></div>';
+    const d=dd.d, dow=d.getDay(), hol=!!HOLIDAYS[dd.key];
+    const cls=['tt-hd']; if(dd.key===todayKey) cls.push('today'); else if(dow===0||hol) cls.push('sun'); else if(dow===6) cls.push('sat');
+    const txt=dayMode?(d.getFullYear()+'년 '+(d.getMonth()+1)+'월 '+d.getDate()+'일 '+WEEKDAY_NAMES_FULL[dow]+'요일'):((d.getMonth()+1)+'월 '+d.getDate()+'일 '+WEEKDAY_NAMES_FULL[dow]);
+    head+='<div class="'+cls.join(' ')+'" role="button" onclick="_ttHead(\''+dd.key+'\')">'+txt+'</div>';
   });
   head+='</div>';
   // 종일 줄 — 칸마다 2개(딱 3개면 3개) + '+N'
@@ -35151,13 +35188,13 @@ function renderTimetable(){
     all+='</div>';
   });
   all+='</div>';
-  // 시간 칸
+  // 시간 칸 — 라벨 오전 12시…정오…오후 N시(지금 시각 알약 근처는 숨김)
   let body='<div class="tt-body" style="height:'+(hourH*24)+'px">';
   for(let h=0;h<=24;h++){
     body+='<div class="tt-hl" style="top:'+(h*hourH)+'px"></div>';
-    if(h>0&&h<24) body+='<div class="tt-hlab" style="top:'+(h*hourH-7)+'px">'+_ttHourLabel(h)+'</div>';
+    if(!(showsToday&&Math.abs(h*60-nowMin)<14)) body+='<div class="tt-hlab" style="top:'+(h*hourH-7)+'px">'+_ttHourLabel(h)+'</div>';
   }
-  for(let i=1;i<days.length;i++) body+='<div class="tt-vl" style="left:calc(40px + (100% - 46px) * '+(i/days.length)+')"></div>';
+  for(let i=1;i<days.length;i++) body+='<div class="tt-vl" style="left:calc(52px + (100% - 58px) * '+(i/days.length)+')"></div>';
   body+='<div class="tt-cols">';
   days.forEach(function(dd){
     const today=dd.key===todayKey;
@@ -35165,7 +35202,7 @@ function renderTimetable(){
     dd.blocks.forEach(function(b){
       const it=b.it, hex=_ttHex(it), rgb=_ttRgb(hex), done=it.kind==='todo'&&!!it.t.is_done;
       const ol=it.kind!=='todo'&&it.ev.bar_style==='outline';
-      const h=(b.e-b.s)/60*hourH-2, cp=!dayMode||b.cols>1, showT=h>=(cp?34:30);
+      const h=(b.e-b.s)/60*hourH-2, cp=b.cols>1, showT=h>=(cp?34:30);
       const title=(it.kind==='todo'?(done?'☑ ':'☐ '):'')+_ttTitle(it);
       const bg=ol?'var(--card)':'linear-gradient(rgba('+rgb+',var(--tt-a)),rgba('+rgb+',var(--tt-a))),var(--card)';
       body+='<div class="tt-blk'+(cp?' cp':'')+(done?' done':'')+'" role="button" aria-label="'+_ttHm(b.s)+'부터 '+_ttHm(b.e)+'까지 '+escapeHtml(title)+'"'
@@ -35174,27 +35211,28 @@ function renderTimetable(){
         +'<div class="tt-bt" style="-webkit-line-clamp:'+(cp?3:4)+'">'+escapeHtml(title)+'</div>'
         +(showT?'<div class="tt-bm">'+(cp?_ttHm(b.s):_ttHm(b.s)+' – '+_ttHm(b.e))+'</div>':'')+'</div>';
     });
-    if(today) body+='<div class="tt-now" style="top:'+(nowMin/60*hourH-4)+'px"><i></i><b></b></div>';
     body+='</div>';
   });
-  body+='</div></div>';
+  body+='</div>';
+  // 지금 시각 — 왼쪽 알약(h:mm) + 칸을 가로지르는 선(오늘 칸은 진하게)
+  if(showsToday){
+    body+='<div class="tt-nowl" style="top:'+(nowMin/60*hourH-.75)+'px">'+days.map(function(dd){ return '<b'+(dd.key===todayKey?' class="on"':'')+'></b>'; }).join('')+'</div>'
+      +'<div class="tt-nowp" style="top:'+(nowMin/60*hourH-9)+'px">'+_ttNowLabel(nowMin)+'</div>';
+  }
+  body+='</div>';
   const old=box.querySelector('.tt-scroll'), keep=old?old.scrollTop:0;
-  box.innerHTML=head+all+'<div class="tt-scroll">'+body+'</div>';
+  box.innerHTML=strip+head+all+'<div class="tt-scroll">'+body+'</div>';
   const sc=box.querySelector('.tt-scroll');
-  const sig=_wkKey(_wkStart)+'|'+(dayMode?_wkKey(_ttDay):'');
+  const sig=_wkKey(_ttDay)+'|'+_ttDays;
   if(_ttScrolledFor!==sig){
     _ttScrolledFor=sig;
     // 처음 보일 시각 — 오늘이 있으면 지금 1시간 전, 아니면 첫 일정 30분 전, 없으면 오전 8시
     const starts=[]; days.forEach(function(dd){ dd.blocks.forEach(function(b){ starts.push(b.s); }); });
-    const showsToday=days.some(function(dd){ return dd.key===todayKey; });
     const m=showsToday?Math.max(0,nowMin-60):(starts.length?Math.max(0,Math.min.apply(null,starts)-30):480);
     sc.scrollTop=m/60*hourH;
   }else sc.scrollTop=keep;
 }
-function _ttHead(key){
-  if(_ttDay){ openDateSheet(key); return; }   // 하루 보기에선 그 날 날짜 시트
-  _ttDay=parseDateKey(key); _calApplyView();  // 주 보기에선 그 날 하루 시간표
-}
+function _ttHead(key){ openDateSheet(key); }   // 날짜 머리 = 그 날 날짜 시트
 function _ttOpen(key,i){
   const it=(_ttItems[key]||[])[i]; if(!it) return;
   if(it.kind==='todo'){ try{ openTodoEditSheet(it.t.id,{fromDay:key,noReturn:true}); }catch(e){ console.warn(e); } return; }
@@ -35205,7 +35243,7 @@ function _ttOpen(key,i){
 }
 function _ttTapCol(e,col){
   if(!_currentRoom) return;
-  const key=col.dataset.key, hourH=_ttDay?58:46;
+  const key=col.dataset.key, hourH=58;
   const y=e.clientY-col.getBoundingClientRect().top;
   const s=Math.floor(Math.max(0,Math.min(1440-30,y/hourH*60))/30)*30;
   let en=Math.min(s+60,1439);
@@ -35219,13 +35257,13 @@ setInterval(function(){
   try{ const tt=document.getElementById('calTimeTable'); if(tt&&!tt.hidden&&tt.offsetParent) renderTimetable(); }catch(_){}
 },60000);
 window.setWeekStyle=setWeekStyle; window.setTtRange=setTtRange; window.openTimetable=openTimetable;
-window._ttHead=_ttHead; window._ttOpen=_ttOpen; window._ttTapCol=_ttTapCol;
+window._ttHead=_ttHead; window._ttOpen=_ttOpen; window._ttTapCol=_ttTapCol; window._ttPick=_ttPick;
 function _wkStep(n){
   const timeOn=_wkStyle==='time';
   const list=document.getElementById(timeOn?'calTimeTable':'calWeekList');
   if(list) list.classList.add('fading');
   setTimeout(function(){
-    if(timeOn&&_ttDay){ _ttDay=_wkAdd(_ttDay,n); _wkStart=_wkStartOf(_ttDay); }   // 하루 시간표 = 하루씩
+    if(timeOn&&_ttDay){ _ttDay=_wkAdd(_ttDay,n*_ttDays); _wkStart=_wkStartOf(_ttDay); }   // 시간표 = 보이는 날 수만큼(이틀/하루)
     else _wkStart=_wkAdd(_wkStart||_wkStartOf(new Date()),7*n);
     _wkSyncMonth();
     try{ renderMonthly(); }catch(_){}
@@ -35246,7 +35284,7 @@ _wrapMore('prevMonth', function(orig){ return function(){ if(_calView==='week') 
 _wrapMore('nextMonth', function(orig){ return function(){ if(_calView==='week') return _wkStep(1); return orig.apply(this,arguments); }; });
 _wrapMore('goToday', function(orig){
   return function(){
-    if(_calView==='week'){ const t=new Date(); _wkStart=_wkStartOf(t); if(_ttDay) _ttDay=new Date(t.getFullYear(),t.getMonth(),t.getDate()); _wkSyncMonth(); try{ renderMonthly(); }catch(_){} return; }
+    if(_calView==='week'){ const t=new Date(); _wkStart=_wkStartOf(t); _ttDay=_ttDay0(t); _wkSyncMonth(); try{ renderMonthly(); }catch(_){} return; }
     return orig.apply(this,arguments);
   };
 });

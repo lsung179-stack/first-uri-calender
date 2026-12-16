@@ -1436,3 +1436,16 @@ ChatGPT·Claude Code 가 비공개 저장소 kwon-network 로 비동기 협업(�
 - PWA(index.html): `renderTimetable`·`_ttSplit`·`_ttLayout`·`_ttSpan`·`setWeekStyle`·`setTtRange`·`openTimetable`·`_ttHead`·`_ttOpen`·`_ttTapCol`, HTML `#calWeekStyle`·`#calTimeTable`, CSS `.cal-tt`·`.tt-*`(글씨는 좁은 칸이라 `min(--fsk,1.15)`), `_calApplyView`·`_wkStep`·`goToday` 훅·좌우 밀기에 시간표 대응, 별밤 캠핑 보정.
 - ECHO: '시간표'·'시간표 열어'·'이번 주/다음 주 시간표'·'주간 시간표' = 그 주, '오늘/내일/모레/금요일/12월 24일 시간표'·'하루 시간표' = 그 하루, '시간표로 바꿔줘'도. '내일 시간표에 회의 추가'처럼 다른 말이 남고 넣기·지우기·옮기기 말이면 일정 말로 둠. 2.0 `_parseTimetable`(→ `EchoCmd(open, screen:'timetable', what:'day'|'week')`) + `echo_screen` `case 'timetable'`(화면 닫기 전에 `AppNav.calTimetable`), PWA `parseTimetable` + `_echoOpen` `timetable`. 공통 시험 문장 16줄(`echo_cases.txt` 맨 아래) — PWA 도 16/16 같음. 도움말에 "내일 시간표 보여줘". 사용 통계 `echo.done` kind `timetable`, admin `ECHO_DONE` '시간표 열기'.
 - 확인: 2.0 전체 시험 1773 통과(시간표 전) + ECHO 시험 72 통과 + analyze(새 경고 없음), 2.0 그림(주 390·하루 320), PWA 헤드리스 그림(주·하루 × 390·320, 가로 넘침 없음, 빈 곳 누르면 14:00–15:00 새 일정 창, ECHO '내일 시간표 보여줘' → 내일 하루 시간표). 부팅 때 'reading update' 오류는 시험 틀의 가짜 서버 탓(바꾸기 전 파일도 같음).
+
+## 2026-12-16 시간표를 아이폰 기본 캘린더처럼 — 이틀/하루, 주 띠, 지금 시각 알약 (2.0 + PWA)
+- 요청: "주로 했을때 일주일 다 표시하면 너무 난잡하니까 아이폰 기본 캘린더처럼 이틀만 표시해줘" / "하루일땐 지금 시간을 표시해주는것도 좋겠다 사진처럼" / "그냥 아이폰 기본 캘린더를 벤치마킹해서 만들어봐".
+- 오른쪽 칸 '[주 | 하루]' → **'[2일 | 하루]'**(기본 이틀, 기기 `uricalv2.calTtDays`, 두 앱 같은 키). 시간표는 항상 '맨 앞 날'(2.0 `ttDay`, PWA `_ttDay`)부터 `ttDays` 날을 보여 준다 — 처음엔 그 주에 오늘이 있으면 오늘부터, 아니면 주 첫날부터.
+- 맨 위 **일주일 띠**: 요일 + 날짜, 이틀은 보이는 두 날 뒤에 알약, 하루는 그 날 검은 원, 오늘은 강조색 원, 누르면 그날부터 보기(2.0 `setTtDay`, PWA `_ttPick`).
+- 날짜 머리 'M월 D일 X'(하루 보기는 'YYYY년 M월 D일 X요일'), 누르면 그 날 날짜 시트(예전 '주 → 하루' 전환은 띠·'하루' 칸이 맡음).
+- 시간 라벨 '오전 12시 … 오전 11시 · 정오 · 오후 1시 …'(왼쪽 칸 52px), 칸 높이는 이틀·하루 모두 58px.
+- **지금 시각**: 왼쪽 칸에 강조색 알약 'h:mm'(12시간제) + 보이는 칸 전체를 가로지르는 선(오늘 칸 진하게, 다른 날은 흐리게), 알약 근처 시간 라벨은 숨김 — 보이는 날에 오늘이 있을 때만.
+- ‹ › 와 좌우 밀기는 보이는 날 수만큼(이틀씩/하루씩), '오늘' 칩은 보이는 날에 오늘이 없을 때, '오늘'을 누르면 오늘부터.
+- ECHO '이번 주 시간표'는 그 주를 이틀로(오늘이 있으면 오늘부터), '내일 시간표'는 하루 — 기기 설정(이틀/하루)은 바꾸지 않음. 해석 규칙·공통 시험 문장은 그대로.
+- 2.0 머리줄: 320 휴대폰에서 시간표 '오늘' 칩이 떠도 넘치지 않게 칩을 조금 좁게(`month_header.dart` `narrow`).
+- 파일: 2.0 uri-calendar-app `4c0c53a`(`prefs.dart`·`week_state.dart`·`time_table.dart`·`month_header.dart`·`calendar_screen.dart`·`tool/visual/timetable_shot_test.dart`), PWA `index.html`(`renderTimetable`·`setTtRange`·`_ttPick`·`openTimetable`·`_wkStep`·`goToday`·`_calApplyView`·`.tt-strip`/`.tt-pill`/`.tt-nowl`/`.tt-nowp` CSS).
+- 확인: 2.0 전체 시험 1773 통과 + analyze(calendar 문제 없음) + 그림(이틀 390·토요일부터 320·하루 390), PWA 헤드리스 그림(이틀·하루 × 390·320, 가로 넘침 없음, 빈 곳 누르면 14:00–15:00 새 일정 창, ECHO '내일 시간표 보여줘' → '2026년 12월 17일 목요일' 하루 시간표).
