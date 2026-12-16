@@ -3171,9 +3171,15 @@ body.align-right .cal-evbar{text-align:right}
 .cal-member-tabs.eco-wrap{overflow:visible;padding:0;gap:0;align-items:flex-start}
 .cal-mt-scroll{display:flex;gap:13px;padding:4px 10px 2px 20px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;flex:1;min-width:0;-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 18px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 18px),transparent)}
 .cal-mt-scroll::-webkit-scrollbar{display:none}
-.cal-member-tabs.eco-solo{justify-content:flex-end}
 .cal-echo-fix{flex-shrink:0;background:none;border:none;cursor:pointer;padding:13px 18px 4px 6px;display:flex;-webkit-tap-highlight-color:transparent}
+.cal-echo-solo{background:none;border:none;cursor:pointer;padding:6px;display:flex;align-items:center;-webkit-tap-highlight-color:transparent}
+.cal-echo-solo[hidden]{display:none}
+.cal-member-tabs.eco-solo{justify-content:flex-end}
 .cal-member-tabs.eco-solo .cal-echo-fix{padding:4px 18px 0 6px}
+@media (min-width:350px){ .cal-member-tabs.eco-solo{display:none!important} }
+@media (max-width:349.98px){ .cal-echo-solo{display:none!important} }
+.cal-echo-solo img{width:20px;height:20px;display:block;filter:none!important;opacity:1!important}
+.cal-echo-solo:active{opacity:.6;transform:scale(.92)}
 .cal-echo-fix img{width:30px;height:30px;display:block;filter:none!important;opacity:1!important}
 .cal-echo-fix:active{opacity:.6;transform:scale(.92)}
 .eco-beta{margin-left:auto;margin-right:6px;padding:2px 8px;border-radius:99px;border:1px solid var(--accent);color:var(--accent);font-size:calc(10.5px*var(--fsk,1));font-weight:800;white-space:nowrap}
@@ -4945,6 +4951,8 @@ try{var _cp=window.Capacitor&&window.Capacitor.getPlatform&&window.Capacitor.get
       <!-- 방 씰(현재 방) — 누르면 방 목록이 뜨고, 눌러서 드래그(놓는 방으로 이동) 또는 항목 탭으로 방 전환 -->
       <button class="cal-room-seal-btn" id="calRoomSealBtn" onpointerdown="_sealPointerDown(event)" aria-label="방 전환" style="display:none;touch-action:none"></button>
       <button class="cal-search-btn" data-rci="search" onclick="openSearch()" aria-label="검색"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.5" y2="16.5"/></svg></button>
+      <!-- ECHO — 혼자인 방에서만 검색 옆(프로필 줄이 있으면 그 줄 맨 오른쪽) [2026-12-16] -->
+      <button class="cal-echo-solo" id="calEchoSolo" onclick="openEchoFromTop()" aria-label="ECHO 열기" hidden><img src="brand/echo-mark.png" alt="" width="20" height="20"></button>
       <!-- 방 선택 팝업(씰 롱프레스/탭) -->
       <div class="room-seal-picker" id="roomSealPicker" aria-hidden="true"><div class="rsp-list" id="rspList"></div></div>
     </div>
@@ -12217,12 +12225,16 @@ function renderMemberTabs(){
   // 2인+ 공유방 진입 = 알림 가치가 생기는 순간 → 소프트 프리퍼미션 (내부에서 자격/세션 가드)
   if(_vis.length>=2 && !_pushAskShown){ setTimeout(function(){ try{ maybeAskPush('room'); }catch(_){} },1200); }
   // 멤버 2명 미만(혼자)이면 멤버 탭 줄 자체를 숨김 → 달력 공간 안 줄어듦(씰은 월줄에 이미 있음).
-  // 혼자인 방: 프로필 줄 대신 오른쪽 끝에 ECHO 로고만 있는 얇은 줄(월 줄은 좁은 휴대폰에서 자리가 없다)
+  // 혼자인 방: 프로필 줄 없이 ECHO 는 월 표시줄 검색 옆에 작게(#calEchoSolo — 혼자 따로 한 줄이면 너무 튄다, 2026-12-16)
+  const _eSolo=document.getElementById('calEchoSolo');
+  //   아주 좁은 화면(350px 미만)만 월 표시줄에 자리가 없어 예전처럼 오른쪽 끝 얇은 줄(.eco-solo) — 어느 쪽을 보일지는 CSS 가 화면 너비로 고른다
   if(_vis.length<2){
     wrap.classList.add('show','eco-wrap','eco-solo');
     wrap.innerHTML=_ecoFixBtn();
+    if(_eSolo) _eSolo.hidden=false;
     return;
   }
+  if(_eSolo) _eSolo.hidden=true;
   wrap.classList.remove('eco-solo');
   wrap.classList.add('show','eco-wrap');
   // _viewingMember 유효성 검증 — 가상 멤버('v-'+member_id)와 일반 멤버(user_id) 둘 다 체크
@@ -21118,7 +21130,7 @@ function _captureCalendarImage(){
 function _prepMonthCapture(doc){
   const S='#calendarScreen ';
   ['calInviteNudge','calFab','roomSealPicker','calShareBtn','calImportBtn','todayBtn'].forEach(id=>{ const e=doc.getElementById(id); if(e) e.style.display='none'; });
-  doc.querySelectorAll(S+'.cal-search-btn, '+S+'.cal-month-arrow, '+S+'.cal-echo-fix').forEach(e=>{ e.style.display='none'; });
+  doc.querySelectorAll(S+'.cal-search-btn, '+S+'.cal-month-arrow, '+S+'.cal-echo-fix, '+S+'.cal-echo-solo').forEach(e=>{ e.style.display='none'; });
   // 년, 월을 한 줄로 (양쪽 화살표 없이)
   const title=doc.querySelector(S+'.cal-month-title');
   if(title){

@@ -1413,3 +1413,10 @@ ChatGPT·Claude Code 가 비공개 저장소 kwon-network 로 비동기 협업(�
 - 코드: 2.0 `lib/core/ui/reminder_sheet.dart`(`reminderHistory`·`saveReminderHistory`·`removeReminderHistory`, `_result`), `lib/core/reminders.dart` 요약. PWA `openRemSheet`·`_remRender`·`_remAddCustom`·`_remDone`·`_remHist*`·`_remClear`, CSS `.rem-hchip`·`.rem-x`.
 - 확인: 2.0 새 시험 `test/reminder_sheet_test.dart` 4개 + 전체 시험, 2.0 창 그림 확인. PWA 실제 화면(390px)에서 창 그림 + 동작(그대로 확인 → null, 1시간 전 끄기 → [], 직접 넣기 → 목록 저장, × → 목록에서 빠짐) 확인, 오류 없음.
 - **같은 날 다시(사용자 "내가 정한 시간은 없애주고 내가 한번 등록한 시간을 알림 받을 시간에 넣어줘 그리고 오른쪽에 x버튼을 만들어서 삭제")**: 따로 된 '내가 정한 시간' 칸을 없애고, 직접 넣었던 시간을 '알림 받을 시간' 목록에 짧은 순으로 섞어 넣음(예: 30분 전 · 45분 전 · 1시간 전). 그 칩에만 오른쪽 ×(누르면 목록에서만 빠지고 고른 것은 그대로). 2.0 `reminder_sheet.dart`(`all` = 기본+직접+고른 것, `onRemove`), PWA `_remRender`(`#remHistWrap` 삭제). 시험 `test/reminder_sheet_test.dart` 순서·× 확인으로 고침, PWA 390px 그림·동작 확인.
+
+## 2026-12-16 혼자인 방 ECHO 마크 자리 — 월 표시줄 검색 옆 (2.0 + PWA)
+- 사용자: "방을 혼자사용할땐 에코 로고가 혼자 위에 있어서 너무 돋보이는대 적당한 자리가 없을까".
+- 혼자인 방(프로필 줄 없음)은 오른쪽 위 얇은 줄의 30px 마크 대신 **월 표시줄 왼쪽, 검색 아이콘 바로 옆에 20px 마크**(검색 아이콘과 같은 크기·여백). PWA `#calEchoSolo`(`.cal-echo-solo`, `renderMemberTabs` 가 혼자일 때만 보임, 공유 그림에선 숨김), 2.0 `MonthRow` left 줄 `_EchoMarkBtn(size: 20)`.
+- 화면 너비 350 미만(320 휴대폰)은 월 표시줄에 자리가 없어(2.0 30px 넘침, PWA ‹ 와 겹침 확인) 예전처럼 오른쪽 끝 얇은 줄 — PWA 는 두 개를 다 그리고 CSS 미디어 쿼리(349.98px)가 고름, 2.0 `echoSoloNarrow(context)`.
+- 여러 명 방은 그대로(프로필 줄 오른쪽 고정).
+- 확인: PWA 390·320(이번 달 / 다른 달 '오늘' 칩 있음) 그림, 2.0 360·320 그림(320 의 2.6px 넘침은 예전부터 있던 것), 2.0 전체 시험.
