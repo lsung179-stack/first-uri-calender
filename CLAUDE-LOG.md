@@ -1449,3 +1449,6 @@ ChatGPT·Claude Code 가 비공개 저장소 kwon-network 로 비동기 협업(�
 - 2.0 머리줄: 320 휴대폰에서 시간표 '오늘' 칩이 떠도 넘치지 않게 칩을 조금 좁게(`month_header.dart` `narrow`).
 - 파일: 2.0 uri-calendar-app `4c0c53a`(`prefs.dart`·`week_state.dart`·`time_table.dart`·`month_header.dart`·`calendar_screen.dart`·`tool/visual/timetable_shot_test.dart`), PWA `index.html`(`renderTimetable`·`setTtRange`·`_ttPick`·`openTimetable`·`_wkStep`·`goToday`·`_calApplyView`·`.tt-strip`/`.tt-pill`/`.tt-nowl`/`.tt-nowp` CSS).
 - 확인: 2.0 전체 시험 1773 통과 + analyze(calendar 문제 없음) + 그림(이틀 390·토요일부터 320·하루 390), PWA 헤드리스 그림(이틀·하루 × 390·320, 가로 넘침 없음, 빈 곳 누르면 14:00–15:00 새 일정 창, ECHO '내일 시간표 보여줘' → '2026년 12월 17일 목요일' 하루 시간표).
+
+## 2026-12-16 시간표 '2일' → '여러 날' (2.0 + PWA)
+- 요청: "2일을 여러날로 변경해줘". 시간표 오른쪽 칸 글자만 '[여러 날 | 하루]'(아이폰 캘린더와 같은 이름) — 보이는 날 수는 그대로 이틀, 저장 키(`uricalv2.calTtDays`)·동작 변화 없음. 2.0 `time_table.dart` `WeekStyleBar`, PWA `#ttRangeSeg`. 2.0 그림 320 에서 칸 안에 들어감 확인.
