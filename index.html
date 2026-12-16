@@ -4162,6 +4162,18 @@ body.fs-on .dd-card-s,body.fs-on .dd-card-n{white-space:normal;word-break:keep-a
 .tt-nowl b{flex:1;background:var(--accent);opacity:.35}
 .tt-nowl b.on{opacity:1}
 .tt-nowp{position:absolute;left:3px;width:48px;height:18px;border-radius:9px;background:var(--accent);color:var(--card);font-size:calc(10.5px*var(--tt-fk));font-weight:700;display:flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums;pointer-events:none;z-index:3}
+.eib-card{max-height:86vh;display:flex;flex-direction:column}
+.eib-list{overflow-y:auto;max-height:34vh;display:flex;flex-direction:column;gap:6px;margin:12px 0 4px;text-align:left}
+.eib-it{padding:9px 12px;border-radius:10px;background:rgba(139,58,42,.06)}
+.eib-it b{display:block;font-size:calc(14px*var(--fsk,1));font-weight:600;color:var(--text);overflow-wrap:anywhere}
+.eib-it span{display:block;margin-top:2px;font-size:calc(12px*var(--fsk,1));color:var(--sub)}
+.eib-rooms{overflow-y:auto;max-height:30vh;display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.eib-rooms:empty{display:none}
+.eib-room{display:flex;align-items:center;gap:8px;width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--border);background:var(--card);color:var(--text);font:inherit;cursor:pointer;text-align:left}
+.eib-room b{flex:1;min-width:0;font-size:calc(15px*var(--fsk,1));font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.eib-room span{flex:none;font-size:calc(12px*var(--fsk,1));font-weight:600;color:var(--sub)}
+.eib-room.solo span{color:var(--accent)}
+body[data-theme="camp"] .eib-it{background:rgba(255,255,255,.07)}
 body[data-theme="camp"] .cal-tt{--tt-a:.34}
 body[data-theme="camp"] .tt-pill{background:rgba(255,255,255,.12)}
 body[data-theme="camp"] .tt-col.today{background:rgba(255,255,255,.06)}
@@ -4711,6 +4723,17 @@ try{var _cp=window.Capacitor&&window.Capacitor.getPlatform&&window.Capacitor.get
       <button class="btn btn-primary" id="vcOk">확인</button>
       <button class="mo-cancel" id="vcCancel">취소</button>
     </div>
+  </div>
+</div>
+
+<!-- ECHO 에서 보낸 일정 — 방 고르기 / 넣은 결과(되돌리기) [2026-12-16] -->
+<div class="vc-overlay" id="eibOverlay">
+  <div class="vc-card eib-card">
+    <div class="mo-title" id="eibTitle"></div>
+    <div class="mo-sub" id="eibSub"></div>
+    <div class="eib-list" id="eibList"></div>
+    <div class="eib-rooms" id="eibRooms"></div>
+    <div class="mo-actions" id="eibActions"></div>
   </div>
 </div>
 
@@ -9214,6 +9237,7 @@ async function loadRooms(){
       setTimeout(maybeShowOnboarding, 400);
       // 새 사용자도 카톡 초대 코드가 있으면 처리
       tryHandlePendingJoin();
+      setTimeout(function(){ try{ _echoInboxTry(); }catch(_){} }, 700);
       return;
     }
 
@@ -9281,6 +9305,8 @@ async function loadRooms(){
     if(!_currentRoom && !(document.getElementById('calendarScreen')||{}).classList?.contains('show')) _bootDone();
     // 안 읽은 알림 배지 갱신 (fire-and-forget)
     refreshNotifBadge();
+    // ECHO 에서 보낸 일정이 기다리고 있으면(로그인 전에 받았거나 방금 링크로 들어옴)
+    setTimeout(function(){ try{ _echoInboxTry(); }catch(_){} }, 700);
   }catch(e){
     _bootDone();
     content.innerHTML='<div style="padding:60px 24px;text-align:center;color:var(--sub);font-size:calc(13px*var(--fsk,1))">방 목록을 불러오지 못했어요<br>잠시 후 다시 시도해주세요</div>';
@@ -35049,6 +35075,156 @@ function renderWeekList(){
   }
   box.innerHTML=html;
 }
+/* ════════════════════════════════════════════════════════════
+   ECHO(단독 앱)에서 보낸 일정 받기 [2026-12-16] — 2.0 lib/features/echo/{logic/echo_inbox.dart, ui/echo_inbox_flow.dart} 와 같은 규칙
+   · ECHO 가 '우리캘린더에 등록할까요?'에서 확인받은 뒤 https://first-uri-calender.vercel.app/r.html?echo=<내용> 을 연다
+     → 앱이 없거나 컴퓨터면 r.html 이 이 웹 앱(/?echo=)으로 넘긴다
+   · 내용 = UTF-8 JSON 을 base64url: {v:1,id,items:[{t,d:'YYYY-MM-DD',s:'HH:MM'|null,e,m}]} — 20개·제목 40자·메모 200자
+   · 마지막 방이 나만 보는 방이면 바로 넣고, 다른 사람이 함께 보는 방이면 어느 방에 넣을지 한 번 묻는다(ECHO 기록이 공유방에 저절로 보이지 않게)
+   · 같은 묶음(id)은 한 번만, 그 방에 이미 같은 일정(제목·날짜·시작 시각)이 있으면 뺀다 · 넣은 뒤 시간표를 열고 결과 창에서 되돌리기
+   ════════════════════════════════════════════════════════════ */
+const EIB_PENDING='uricalv2.pendingEcho', EIB_DONE='uricalv2.echoInboxDone';
+(function(){   // 링크로 들어왔으면 보관하고 주소에서 지운다(새로고침해도 두 번 안 넣게)
+  try{
+    const p=new URLSearchParams(location.search), e=p.get('echo'); if(!e) return;
+    localStorage.setItem(EIB_PENDING,JSON.stringify({d:e,at:Date.now()}));
+    p.delete('echo'); const q=p.toString();
+    history.replaceState(null,'',location.pathname+(q?'?'+q:'')+location.hash);
+  }catch(_){}
+})();
+function _eibClean(x){ return String(x).replace(/[\u0000-\u001f\u007f]/g,' ').replace(/\s+/g,' ').trim(); }
+function _eibTime(v){ if(typeof v!=='string') return null; let t=v.trim(); const m=/^(\d):([0-5]\d)$/.exec(t); if(m) t='0'+m[1]+':'+m[2]; return /^([01]\d|2[0-3]):[0-5]\d$/.test(t)?t:null; }
+function _eibDate(s){ const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||''); if(!m) return false; const y=+m[1],mo=+m[2],d=+m[3]; if(y<2000||y>2100) return false; const dt=new Date(y,mo-1,d); return dt.getFullYear()===y&&dt.getMonth()===mo-1&&dt.getDate()===d; }
+function _echoInboxParse(raw){
+  if(!raw||raw.length>12000) return null;
+  try{
+    let b=String(raw).trim().replace(/ /g,'+').replace(/-/g,'+').replace(/_/g,'/'); while(b.length%4) b+='=';
+    const bin=atob(b), bytes=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
+    const j=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
+    if(!j||j.v!==1||typeof j.id!=='string'||!/^[A-Za-z0-9_-]{6,64}$/.test(j.id)||!Array.isArray(j.items)) return null;
+    const out=[];
+    for(const x of j.items){
+      if(out.length>=20) break;
+      if(!x||typeof x!=='object') continue;
+      const t=typeof x.t==='string'?_eibClean(x.t):'', d=typeof x.d==='string'?x.d.trim():'';
+      if(!t||!_eibDate(d)) continue;
+      const st=_eibTime(x.s); let en=st?_eibTime(x.e):null; if(en&&en<=st) en=null;
+      const m=typeof x.m==='string'?_eibClean(x.m):'';
+      out.push({title:_echoCut(t,ECHO_TITLE_MAX),date:d,time:st,end:en,memo:m?_echoCut(m,200):null});
+    }
+    return out.length?{id:j.id,items:out}:null;
+  }catch(_){ return null; }
+}
+function _eibDoneList(){ try{ const v=JSON.parse(localStorage.getItem(EIB_DONE)||'[]'); return Array.isArray(v)?v.map(String):[]; }catch(_){ return []; } }
+function _eibSetDone(v){ try{ localStorage.setItem(EIB_DONE,JSON.stringify(v.slice(0,30))); }catch(_){} }
+function _eibView(items){ const ds=items.map(function(i){ return i.date; }).sort(); return {d:parseDateKey(ds[0]),day:ds[0]===ds[ds.length-1]}; }
+function _eibWhen(it){ const d=parseDateKey(it.date); const day=(d.getMonth()+1)+'월 '+d.getDate()+'일 ('+WEEKDAY_NAMES_FULL[d.getDay()]+')'; return it.time?day+' '+it.time+(it.end?'–'+it.end:''):day+' 종일'; }
+function _eibListHtml(items){ return items.map(function(it){ return '<div class="eib-it"><b>'+escapeHtml(it.title)+'</b><span>'+escapeHtml(_eibWhen(it))+'</span></div>'; }).join(''); }
+let _eibBusy=false;
+async function _echoInboxTry(){
+  if(_eibBusy||!_currentUser) return;
+  let pend=null; try{ pend=JSON.parse(localStorage.getItem(EIB_PENDING)||'null'); }catch(_){}
+  if(!pend||!pend.d) return;
+  try{ localStorage.removeItem(EIB_PENDING); }catch(_){}
+  if(Date.now()-(+pend.at||0)>3600000) return;
+  const ib=_echoInboxParse(pend.d);
+  if(!ib){ toast('ECHO에서 보낸 일정을 읽지 못했어요'); return; }
+  _eibBusy=true;
+  try{ await _echoInboxRun(ib); }
+  catch(e){ console.warn('echo inbox',e); toast('ECHO 일정을 넣지 못했어요. 잠시 뒤 다시 보내 주세요'); }
+  finally{ _eibBusy=false; }
+}
+function _eibOpenTt(v){ try{ openTimetable(v.d,v.day); }catch(_){} }
+async function _echoInboxRun(ib){
+  if(_eibDoneList().indexOf(ib.id)>=0){ toast('이미 넣은 ECHO 일정이에요'); if(_currentRoom) _eibOpenTt(_eibView(ib.items)); return; }
+  const rooms=_myRooms||[];
+  if(!rooms.length){ toast('방을 먼저 만든 뒤 ECHO에서 다시 보내 주세요'); return; }
+  const ids=rooms.map(function(r){ return r.id; });
+  let last=_currentRoom?_currentRoom.id:null;
+  if(!last){ try{ const l=localStorage.getItem('lastRoomId'); if(ids.indexOf(l)>=0) last=l; }catch(_){} }
+  if(!last&&ids.length===1) last=ids[0];
+  const counts={};
+  try{ const {data,error}=await supa.from('members').select('room_id').in('room_id',ids).eq('is_virtual',false); if(error) throw error; (data||[]).forEach(function(m){ counts[m.room_id]=(counts[m.room_id]||0)+1; }); }catch(_){}
+  const auto=!!(last&&counts[last]!=null&&counts[last]<=1);
+  const target=auto?last:await _eibPickRoom(ib,counts,last);
+  if(!target){ toast('ECHO 일정을 넣지 않았어요'); return; }
+  if(!_currentRoom||_currentRoom.id!==target){ enterRoom(target); await new Promise(function(r){ setTimeout(r,500); }); }
+  // 이미 있는 똑같은 일정은 빼고
+  const key=function(t,d,tm){ return d+'|'+(tm?String(tm).slice(0,5):'')+'|'+String(t||'').trim(); };
+  const have={};
+  try{ const {data}=await supa.from('events').select('title,date,time').eq('room_id',target).in('date',ib.items.map(function(i){ return i.date; })); (data||[]).forEach(function(x){ have[key(x.title,x.date,x.time)]=1; }); }catch(_){}
+  const fresh=ib.items.filter(function(it){ return !have[key(it.title,it.date,it.time)]; });
+  const done=_eibDoneList().filter(function(x){ return x!==ib.id; }); done.unshift(ib.id); _eibSetDone(done);
+  if(!fresh.length){ toast('이미 모두 들어 있는 일정이에요'); _eibOpenTt(_eibView(ib.items)); return; }
+  const color=effectiveDefaultColor('ev');
+  const rows=fresh.map(function(it){
+    const o={room_id:target,user_id:_currentUser.id,date:it.date,title:it.title,time:it.time,end_time:it.end,color:color,bar_style:'solid',recurring_yearly:false,repeat_type:'none'};
+    if(it.memo) o.memo=it.memo;
+    return o;
+  });
+  const {data,error}=await supa.from('events').insert(rows).select('id');
+  if(error) throw error;
+  const newIds=(data||[]).map(function(d){ return d.id; });
+  await loadEvents();
+  try{ _audit('echo.done',{meta:{kind:'inbox',n:newIds.length,auto:auto}}); }catch(_){}
+  _eibOpenTt(_eibView(fresh));
+  const room=rooms.find(function(r){ return r.id===target; });
+  const skipped=ib.items.length-fresh.length;
+  const undo=await _eibResult(fresh,room?room.name||'':'',skipped);
+  if(!undo) return;
+  try{
+    const {error:e2}=await supa.from('events').delete().in('id',newIds).eq('user_id',_currentUser.id);
+    if(e2) throw e2;
+    _eibSetDone(_eibDoneList().filter(function(x){ return x!==ib.id; }));
+    await loadEvents();
+    toast('되돌렸어요');
+  }catch(_){ toast('되돌리지 못했어요'); }
+}
+function _eibOpen(title,sub,items){
+  const ov=document.getElementById('eibOverlay');
+  document.getElementById('eibTitle').textContent=title;
+  document.getElementById('eibSub').textContent=sub;
+  document.getElementById('eibList').innerHTML=_eibListHtml(items);
+  document.getElementById('eibRooms').innerHTML='';
+  document.getElementById('eibActions').innerHTML='';
+  document.body.appendChild(ov); ov.classList.add('on');
+  try{ if(typeof hideAdBanner==='function') hideAdBanner(); }catch(_){}
+  return ov;
+}
+function _eibClose(ov){ ov.classList.remove('on'); ov.onclick=null; try{ if(typeof _subScreenExit==='function') _subScreenExit(); }catch(_){} }
+function _eibPickRoom(ib,counts,last){
+  return new Promise(function(resolve){
+    const ov=_eibOpen('ECHO 일정을 어느 방에 넣을까요?','함께 보는 방에 넣으면 그 방 멤버도 이 일정을 봐요.',ib.items);
+    const n=function(id){ return counts[id]==null?2:counts[id]; };
+    const rooms=(_myRooms||[]).slice().sort(function(a,b){ const sa=n(a.id)<=1?0:1, sb2=n(b.id)<=1?0:1; if(sa!==sb2) return sa-sb2; if(a.id===last) return -1; if(b.id===last) return 1; return 0; });
+    const box=document.getElementById('eibRooms');
+    rooms.forEach(function(r){
+      const b=document.createElement('button'); b.type='button'; b.className='eib-room'+(n(r.id)<=1?' solo':'');
+      const nm=document.createElement('b'); nm.textContent=r.name||''; const tag=document.createElement('span');
+      tag.textContent=n(r.id)<=1?'나만 보는 방':(counts[r.id]!=null?'멤버 '+counts[r.id]+'명이 함께 봐요':'함께 보는 방');
+      b.appendChild(nm); b.appendChild(tag);
+      b.onclick=function(){ _eibClose(ov); resolve(r.id); };
+      box.appendChild(b);
+    });
+    const cancel=document.createElement('button'); cancel.type='button'; cancel.className='mo-cancel'; cancel.textContent='넣지 않기';
+    cancel.onclick=function(){ _eibClose(ov); resolve(null); };
+    document.getElementById('eibActions').appendChild(cancel);
+    ov.onclick=function(e){ if(e.target===ov){ _eibClose(ov); resolve(null); } };
+  });
+}
+function _eibResult(items,roomName,skipped){
+  return new Promise(function(resolve){
+    const ov=_eibOpen('ECHO 일정 '+items.length+'건을 넣었어요',(roomName?"'"+roomName+"' 방 · ":'')+'시간표에서 확인하세요'+(skipped>0?' · 이미 있는 '+skipped+'건은 뺐어요':''),items);
+    const a=document.getElementById('eibActions');
+    const ok=document.createElement('button'); ok.type='button'; ok.className='btn btn-primary'; ok.textContent='확인';
+    const un=document.createElement('button'); un.type='button'; un.className='mo-cancel'; un.textContent='되돌리기';
+    ok.onclick=function(){ _eibClose(ov); resolve(false); };
+    un.onclick=function(){ _eibClose(ov); resolve(true); };
+    a.appendChild(ok); a.appendChild(un);
+    ov.onclick=function(e){ if(e.target===ov){ _eibClose(ov); resolve(false); } };
+  });
+}
+window._echoInboxTry=_echoInboxTry;
 /* ════════════════════════════════════════════════════════════
    시간표 — 주간 보기의 두 번째 모양(2026-12-16). 2.0 lib/features/calendar/ui/time_table.dart 와 같은 규칙(바꾸면 두 곳 함께):
    · 0~24시 위→아래, 일정·할 일을 시간 칸에 덩어리로 · 같은 시간에 겹치면 나란히(_ttLayout)

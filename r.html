@@ -86,7 +86,27 @@ body{background:var(--cream);color:var(--ink);font-family:'Noto Sans KR',sans-se
 </div>
 <div class="foot">우리 캘린더 · 함께 쓰는 우리들의 캘린더<br>문의 : <a href="mailto:lsung179@naver.com">lsung179@naver.com</a></div>
 <script>
+/* ECHO 에서 보낸 일정(?echo=) — 앱이 있으면 앱으로(앱 링크가 안 먹은 경우), 없거나 컴퓨터면 웹 앱으로 넘긴다 [2026-12-16] */
 (function(){
+  var p = new URLSearchParams(location.search), e = p.get('echo');
+  if(!e || !/^[A-Za-z0-9_\-+\/=]{8,12000}$/.test(e)) return;
+  window._echoOnly = true;
+  try{ document.getElementById('title').textContent = 'ECHO 일정을 우리 캘린더로 보내는 중…'; }catch(_){}
+  var ua = navigator.userAgent || '', web = 'https://first-uri-calender.vercel.app/?echo=' + encodeURIComponent(e);
+  if(/android/i.test(ua)){
+    location.href = 'intent://login-callback?echo=' + encodeURIComponent(e)
+      + '#Intent;scheme=com.lsung.uricalendar;package=app.vercel.first_uri_calender.twa'
+      + ';action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE'
+      + ';S.browser_fallback_url=' + encodeURIComponent(web) + ';end';
+  } else if(/iphone|ipad|ipod/i.test(ua)){
+    location.href = 'com.lsung.uricalendar://echo-add?echo=' + encodeURIComponent(e);
+    setTimeout(function(){ if(!document.hidden) location.replace(web); }, 1600);
+  } else {
+    location.replace(web);
+  }
+})();
+(function(){
+  if(window._echoOnly) return;
   var params = new URLSearchParams(location.search);
   var code = (params.get('join') || params.get('code') || '').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);
   if(code){

@@ -1452,3 +1452,22 @@ ChatGPT·Claude Code 가 비공개 저장소 kwon-network 로 비동기 협업(�
 
 ## 2026-12-16 시간표 '2일' → '여러 날' (2.0 + PWA)
 - 요청: "2일을 여러날로 변경해줘". 시간표 오른쪽 칸 글자만 '[여러 날 | 하루]'(아이폰 캘린더와 같은 이름) — 보이는 날 수는 그대로 이틀, 저장 키(`uricalv2.calTtDays`)·동작 변화 없음. 2.0 `time_table.dart` `WeekStyleBar`, PWA `#ttRangeSeg`. 2.0 그림 320 에서 칸 안에 들어감 확인.
+
+
+## 2026-12-16 · ECHO 일정 받기 — ECHO '우리캘린더에 등록할까요?' → 우리캘린더 자동 등록 (2.0 + PWA)
+
+**요청.** "에코에서 녹음 내용에 일정 관련 대화가 있으면 에코가 일정 등록할 건지 물어보고 확인 누르면 자동으로 일정 등록이 되도록."
+
+**점검 결과(바꾸기 전).** 일정 후보를 뽑는 건 ECHO PC 로컬 음성판(echo `claude/brave-ride-hk9qxy`)뿐이었고, ECHO → 우리캘린더로 넘기는 길은 없었다(0.9.0 의 한 건 보내기는 0.10.0 에서 빠짐). 우리캘린더는 이미 `r.html` 링크(초대)를 앱으로 받으므로 같은 길을 쓴다.
+
+**보내는 쪽(echo 저장소 `claude/echo-uri-register` `ccf620e`).** 회의 정리 일정 후보 아래 '우리캘린더에 등록' → 확인 창(확정 일정만 미리 골라 둠, 제목·날짜·시간 고치기, '선택한 N건 등록', 취소) → `r.html?echo=` 를 연다. 원음·전사 전체는 보내지 않고 제목·날짜·시간과 근거 문장 한 줄(메모)만.
+
+**받는 쪽.**
+- `r.html` — `?echo=` 가 있으면 초대 처리 대신 앱 열기: Android `intent://login-callback?echo=…#Intent;scheme=com.lsung.uricalendar;package=app.vercel.first_uri_calender.twa;S.browser_fallback_url=<웹 /?echo=>`, iOS `com.lsung.uricalendar://echo-add?echo=…` 후 1.6초 뒤에도 화면에 있으면 웹, PC 는 바로 웹.
+- PWA `index.html` — 주소의 `echo` 를 `uricalv2.pendingEcho` 에 담고 주소에서 지움 → `loadRooms` 뒤 `_echoInboxTry` → `_echoInboxRun`: 방 정하기(마지막 방이 혼자 방이면 그대로, 아니면 `#eibOverlay` 에서 방 고르기 — 혼자 방 먼저, '멤버 N명이 함께 봐요'), 같은 날·시간·제목 빼기, `effectiveDefaultColor('ev')` 로 넣기, `openTimetable`, 결과 창(확인/되돌리기). 되돌리기 = 넣은 id 만 `user_id=나` 조건으로 지움.
+- 2.0(uri-calendar-app) — `EchoInboxLink`(웹 링크·`echo-add`·`login-callback?echo=` 모두) → `AppNav.echoInbox` = `echoInboxReceive`, 로그인 전이면 pref 에 두었다가 `SessionHooks.afterRoomsLoaded` 에서. 같은 흐름·같은 문구.
+- 관리자 페이지 `ECHO_DONE` 에 `inbox:'ECHO 일정 받기'`.
+
+**검증.** 2.0 `test/echo_inbox_test.dart` 11개 + 전체 시험. PWA 헤드리스(가짜 서버): 혼자 방 자동 3건(메모·종일 유지, 주소 정리, 시간표 12월 17·18일), 공유 방이면 방 고르기, 중복 1건 빼기('이미 있는 1건은 뺐어요'), 되돌리기. ECHO 가 만든 실제 링크를 PWA 해석기에 넣어 같은 내용이 나오는 것 확인. ECHO `node test.mjs` 116 · `node e2e.mjs` 78/78.
+
+**남은 것.** 2.0 은 다음 빌드부터(지금 휴대폰 앱에선 웹으로 열림). 공유 방에 넣어도 멤버에게 따로 알림은 안 감. Android ECHO 0.10.0 엔 일정 후보가 없어 PC 로컬판만.
