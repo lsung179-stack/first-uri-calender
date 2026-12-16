@@ -3191,6 +3191,15 @@ body.align-right .cal-evbar{text-align:right}
 .eco-bub{max-width:84%;padding:11px 14px;border-radius:16px 16px 16px 4px;background:var(--card);border:0;color:var(--text)}
 .eco-row.mine .eco-bub{background:var(--accent);border-color:transparent;color:#fff;border-radius:16px 16px 4px 16px}
 .eco-text{font-size:calc(14.5px*var(--fsk,1));line-height:1.55;word-break:keep-all;overflow-wrap:anywhere}
+/* ECHO 대답 — 생각 중(점 셋) → 글자가 차례로 → 목록·버튼이 스르르(2026-12-16) */
+.eco-dots{display:inline-flex;gap:5px;align-items:center;height:22px;vertical-align:middle}
+.eco-dots i{width:7px;height:7px;border-radius:50%;background:var(--sub);opacity:.3;animation:ecoDot 1s infinite ease-in-out}
+.eco-dots i:nth-child(2){animation-delay:.15s}.eco-dots i:nth-child(3){animation-delay:.3s}
+@keyframes ecoDot{0%,100%{opacity:.3;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
+.eco-row.eco-think .eco-bub>:not(.eco-text){display:none}
+.eco-row.eco-typing .eco-bub>:not(.eco-text){opacity:0;pointer-events:none;transition:opacity .22s}
+.eco-row.eco-typing.eco-shown .eco-bub>:not(.eco-text){opacity:1}
+.eco-ghost{color:transparent}
 .eco-lines{display:flex;flex-direction:column;gap:6px;margin-top:8px}
 .eco-lines.used{opacity:.45}
 .eco-line{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:10px;background:var(--bg);border:0;text-align:left}
@@ -24234,7 +24243,7 @@ function _echoCut(s,n){ const a=Array.from(String(s||'')); let out='', len=0; fo
 function openEcho(){
   closeMainModals();
   if(!_echo||_echo.roomId!==(_currentRoom&&_currentRoom.id)){
-    _echo={roomId:_currentRoom&&_currentRoom.id,msgs:[{mine:false,text:'안녕하세요, ECHO예요. 말로 일정과 할 일을 찾고, 만들고, 고치고, 지워 드려요. 화면도 열어 드려요.\n아래처럼 말해 보세요.',examples:true}],undo:[],lastId:null,lastTodoId:null,busy:false};
+    _echo={roomId:_currentRoom&&_currentRoom.id,msgs:[{mine:false,text:_echoWelcomeText(),examples:true,eid:++_echoSeqId,fresh:_echoAnimOn()}],undo:[],lastId:null,lastTodoId:null,busy:false};
     _echoTrackRefs(_echo);
   }
   document.getElementById('echoCard').classList.add('on');
@@ -24275,6 +24284,116 @@ function echoOpenPremium(){
 window.openEcho=openEcho; window.closeEcho=closeEcho; window.echoOpenPremium=echoOpenPremium;
 
 function _echoTxt(s){ return escapeHtml(s).replace(/\n/g,'<br>'); }
+/* ── ECHO 말투 — AI 없이도 'AI 와 이야기하는 것처럼'(2026-12-16). 2.0 echo_persona.dart 와 같은 규칙 — 바꾸면 두 곳 함께 ── */
+let _echoSeqId=0;
+function _echoAnimOn(){ try{ return !matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(_){ return true; } }
+function _echoTypeTimes(t){ const n=[...String(t||'')].length; return {think:Math.min(620,Math.max(320,260+n*3)), type:Math.min(1100,Math.max(160,n*18))}; }
+/* 막 도착한 대답: 점 셋(생각 중) → 글자가 차례로(나머지는 투명 — 말풍선 크기 그대로) → 목록·버튼이 스르르. 다시 그려도 이어서 */
+function _echoRunAnim(){
+  if(!_echo||_echo._raf) return;
+  const step=()=>{
+    _echo._raf=0;
+    const live=_echo.msgs.filter(m=>m.fresh); if(!live.length) return;
+    const body=document.getElementById('echoBody'); if(!body) return;
+    const now=performance.now(); let more=false;
+    for(const m of live){
+      if(!m.t0) m.t0=now;
+      const T=_echoTypeTimes(m.text), ms=now-m.t0;
+      const el=body.querySelector('.eco-row[data-eid="'+m.eid+'"]'), txt=el&&el.querySelector('.eco-text');
+      if(ms>=T.think+T.type+220){
+        m.fresh=false;
+        if(el){ el.classList.remove('eco-think','eco-typing','eco-shown'); if(txt) txt.innerHTML=_echoTxt(m.text); }
+        body.scrollTop=body.scrollHeight; continue;
+      }
+      more=true;
+      if(!el||!txt||ms<T.think) continue;
+      if(el.classList.contains('eco-think')){ el.classList.remove('eco-think'); el.classList.add('eco-typing'); el._k=-1; requestAnimationFrame(()=>{ body.scrollTop=body.scrollHeight; }); }
+      else if(!el.classList.contains('eco-typing')){ el.classList.add('eco-typing'); el._k=-1; }
+      const ch=[...String(m.text||'')], k=Math.round(Math.min(1,(ms-T.think)/T.type)*ch.length);
+      if(k!==el._k){ el._k=k; txt.innerHTML=_echoTxt(ch.slice(0,k).join(''))+(k<ch.length?'<span class="eco-ghost">'+_echoTxt(ch.slice(k).join(''))+'</span>':''); }
+      if(ms>=T.think+T.type) el.classList.add('eco-shown');
+    }
+    if(more) _echo._raf=requestAnimationFrame(step);
+  };
+  _echo._raf=requestAnimationFrame(step);
+}
+function _echoMinOf(hm){ const p=String(hm).split(':'); return (parseInt(p[0],10)||0)*60+(parseInt((p[1]||'0').slice(0,2),10)||0); }
+function _echoCallName(name){ const n=String(name||'').trim(); if(!n||n==='나') return ''; const r=[...n]; return (r.length>8?r.slice(0,8).join(''):n)+'님'; }
+function _echoGreeting(now,name){
+  const who=_echoCallName(name), w=who?', '+who:'', h=now.getHours();
+  if(h>=5&&h<11) return '좋은 아침이에요'+w+'!';
+  if(h>=11&&h<17) return '좋은 오후예요'+w+'!';
+  if(h>=17&&h<22) return '좋은 저녁이에요'+w+'!';
+  return '늦은 시간까지 고생 많아요'+w+'.';
+}
+function _echoUntil(m){ if(m<60) return m+'분'; const h=Math.floor(m/60), r=m%60; return r?h+'시간 '+r+'분':h+'시간'; }
+function _echoNextLine(n,nowM){ const d=_echoMinOf(n.time)-nowM; return '다음 일정은 '+ECHO.fmtTime(n.time)+' "'+n.title+'" — '+(d<=5?'곧 시작해요.':_echoUntil(d)+' 뒤예요.'); }
+function _echoUpcomingToday(lines,now){ const nowM=now.getHours()*60+now.getMinutes(); return lines.filter(l=>l.time&&_echoMinOf(l.time)>=nowM); }
+function _echoTodayBrief(lines,now){
+  if(!lines.length) return '오늘은 일정이 없어요. 여유로운 하루예요.';
+  const nowM=now.getHours()*60+now.getMinutes(), timed=lines.filter(l=>l.time), up=_echoUpcomingToday(lines,now);
+  if(up.length) return '오늘 남은 일정은 '+up.length+'개예요. '+_echoNextLine(up[0],nowM);
+  const on=timed.filter(l=>l.end&&_echoMinOf(l.end)>nowM);
+  if(on.length) return '지금은 "'+on[0].title+'" 시간이에요. 그 뒤로는 오늘 일정이 없어요.';
+  if(!timed.length) return '오늘은 종일 일정 '+lines.length+'개가 있어요.';
+  return '오늘 일정은 다 끝났어요. 수고 많았어요!';
+}
+function _echoListComment(lines,from,to,now){
+  if(!lines.length) return null;
+  const today=ECHO.dayOnly(now);
+  if(ECHO.ymd(from)===ECHO.ymd(to)){
+    const busy=lines.length>=5;
+    if(ECHO.ymd(from)===ECHO.ymd(today)){
+      const up=_echoUpcomingToday(lines,now), next=up.length?_echoNextLine(up[0],now.getHours()*60+now.getMinutes()):null;
+      if(busy) return '꽤 바쁜 하루네요. '+(next||'그래도 거의 다 지나갔어요!');
+      if(next) return next;
+      if(lines.some(l=>l.time)) return '오늘 일정은 다 지나갔어요. 수고 많았어요!';
+      return null;
+    }
+    return busy?'일정이 '+lines.length+'개나 있어요. 바쁜 하루가 되겠어요!':null;
+  }
+  const by=new Map(); lines.forEach(l=>by.set(l.date,(by.get(l.date)||0)+1));
+  if(by.size<2) return '모두 '+lines.length+'개예요.';
+  let top=null, tie=false;
+  for(const [k,v] of by){ if(!top||v>top[1]){ top=[k,v]; tie=false; } else if(v===top[1]) tie=true; }
+  if(top[1]<2||tie) return '모두 '+lines.length+'개예요.';
+  return '모두 '+lines.length+'개, 가장 바쁜 날은 '+ECHO.fmtDate(ECHO.parseYmd(top[0]),today)+' — '+top[1]+'개예요.';
+}
+function _echoEmptyTail(isToday,seed){
+  const l=isToday?['여유로운 하루 보내세요.','오늘은 푹 쉬어도 되겠어요.','넣을 일정이 있으면 말해 주세요.']:['한가한 편이네요.','넣을 일정이 있으면 "3시 회의 추가"처럼 말해 주세요.','여유가 있네요.'];
+  return l[Math.abs(seed)%l.length];
+}
+function _echoMoodTail(what,lines,now){
+  const up=_echoUpcomingToday(lines,now).length;
+  if(what==='tired') return up===0?'오늘 남은 일정은 없어요. 푹 쉬세요.':'오늘 남은 일정이 '+up+'개 있어요. 조금만 더 힘내요!';
+  if(what==='bored') return up===0?'오늘은 남은 일정이 없네요.':null;
+  return null;
+}
+const _ECHO_PARTICLES=['에서','으로','이랑','하고','은','는','이','가','을','를','에','도','로','랑','요'];
+function _echoStem(w){ for(const p of _ECHO_PARTICLES){ if(w.length>p.length+1&&w.endsWith(p)) return w.slice(0,w.length-p.length); } return w; }
+/* 못 알아들었을 때 바로 누를 말 — 말에 든 낱말이 일정 이름이면 '○○ 언제야?' 를 먼저 */
+function _echoMissSuggest(raw,rows,today){
+  const words=[...new Set(String(raw).split(/[\s,.?!~"“”]+/).map(_echoStem).filter(w=>w.length>=2))];
+  const t0=ECHO.ymd(today), titles=[];
+  const sorted=rows.filter(r=>r&&r.date).slice().sort((a,b)=>{ const fa=a.date>=t0, fb=b.date>=t0; if(fa!==fb) return fa?-1:1; return fa?(a.date<b.date?-1:a.date>b.date?1:0):(a.date>b.date?-1:a.date<b.date?1:0); });
+  for(const r of sorted){
+    const t=String(r.title||'').trim();
+    if(!t||[...t].length>12||titles.includes(t)) continue;
+    if(words.some(w=>t.includes(w)||(t.length>=2&&w.includes(t)))) titles.push(t);
+    if(titles.length>=2) break;
+  }
+  const out=titles.map(t=>t+' 언제야?');
+  for(const d of ['오늘 뭐 있어?','이번 주 일정 보여줘','도움말']){ if(out.length>=3) break; out.push(d); }
+  return out;
+}
+/* 같은 말을 돌려 쓴다 — 처음엔 늘 첫 번째 */
+function _echoV(key,opts){ const v=_echo.vary||(_echo.vary={}); v[key]=(v[key]===undefined?-1:v[key])+1; return opts[v[key]%opts.length]; }
+function _echoMyName(){ return (_currentProfile&&_currentProfile.name)||''; }
+function _echoTodayLines(){ return _currentRoom?_echoLinesInRange(_echoToday(),_echoToday()):[]; }
+function _echoWelcomeText(){
+  const now=new Date(), brief=_currentRoom?'\n'+_echoTodayBrief(_echoTodayLines(),now):'';
+  return _echoGreeting(now,_echoMyName())+' ECHO예요.'+brief+'\n\n말로 일정과 할 일을 찾고, 만들고, 고치고, 지워 드려요. 화면도 열어 드려요. 아래처럼 말해 보세요.';
+}
 function _echoLineHTML(l,tail){
   const T=_echoToday(), d=ECHO.parseYmd(l.date);
   const sub=[d?ECHO.fmtDate(d,T):'', _echoTimeRange(l.time,l.end), (l.row&&_echoIsRepeat(l.row))?'반복':''].filter(Boolean).join(' · ');
@@ -24347,7 +24466,9 @@ function _echoMsgHTML(m,i){
   if(m.undoable) x+='<button type="button" class="eco-mini" onclick="echoUndo()">되돌리기</button>';
   if(m.quick&&m.quick.length&&!(m.ask&&m.askUsed)) x+='<div class="eco-chips">'+m.quick.map((e,k)=>`<button type="button" onclick="echoQuick(${i},${k})">${escapeHtml(e)}</button>`).join('')+'</div>';
   if(m.examples) x+='<div class="eco-chips">'+ECHO_EXAMPLES.map((e,k)=>`<button type="button" onclick="echoUseExample(${k})">${escapeHtml(e)}</button>`).join('')+'</div>';
-  return `<div class="eco-row${m.mine?' mine':''}"><div class="eco-bub"><div class="eco-text">${_echoTxt(m.text)}</div>${x}</div></div>`;
+  // 막 도착한 말은 '생각 중' 점 셋부터(_echoRunAnim 이 이어서 글자를 채운다)
+  if(m.fresh) return `<div class="eco-row eco-think" data-eid="${m.eid||0}"><div class="eco-bub"><div class="eco-text"><span class="eco-dots"><i></i><i></i><i></i></span></div>${x}</div></div>`;
+  return `<div class="eco-row${m.mine?' mine':''}" data-eid="${m.eid||0}"><div class="eco-bub"><div class="eco-text">${_echoTxt(m.text)}</div>${x}</div></div>`;
 }
 function _echoRender(scroll){
   const body=document.getElementById('echoBody'), foot=document.getElementById('echoFoot');
@@ -24364,6 +24485,7 @@ function _echoRender(scroll){
   const on=_echoMissOn();
   document.getElementById('echoMiss').innerHTML=on?'ECHO 대화는 더 잘 알아듣게 고치는 데 쓰여요(90일 뒤 삭제) · <u>끄기</u>':'ECHO 대화를 저장하지 않아요 · <u>켜기</u>';
   if(scroll) requestAnimationFrame(()=>{ body.scrollTop=body.scrollHeight; });
+  if(_echo.msgs.some(m=>m.fresh)) _echoRunAnim();
 }
 function echoToggleMiss(){
   const on=_echoMissOn();
@@ -24374,7 +24496,7 @@ function echoToggleMiss(){
 function echoUseExample(k){ const inp=document.getElementById('echoInput'); if(!inp) return; inp.value=ECHO_EXAMPLES[k]||''; inp.focus(); }
 window.echoToggleMiss=echoToggleMiss; window.echoUseExample=echoUseExample;
 
-function _echoSay(m){ _echo.msgs.push(m); if(_echo.msgs.length>120) _echo.msgs.splice(0,_echo.msgs.length-120); _echoRender(true); }
+function _echoSay(m){ m.eid=++_echoSeqId; if(!m.mine&&_echoAnimOn()) m.fresh=true; _echo.msgs.push(m); if(_echo.msgs.length>120) _echo.msgs.splice(0,_echo.msgs.length-120); _echoRender(true); }
 function _echoReply(text,o){ _echoSay(Object.assign({mine:false,text},o||{})); }
 /* 대화 한 줄 기록(echo_log — 넣기만, 관리자만 읽음). result: ok | miss | cancel */
 function _echoLog(turn,result,reason){
@@ -24435,10 +24557,10 @@ function _echoHandle(raw){
       const pi=_echoPendingCardIdx();
       if(pi>=0) echoConfirm(pi);
       else if(_echoPendingChoices()) _echoReply('위 목록에서 눌러 고르거나 "첫 번째"처럼 말해 주세요.',{nudge:true});
-      else _echoReply('네! 무엇을 도와 드릴까요? 예: "내일 오후 3시 치과 추가"');
+      else _echoReply(_echoV('yes',['네! 무엇을 도와 드릴까요? 예: "내일 오후 3시 치과 추가"','네, 말씀하세요! 일정 넣기·찾기·옮기기 다 돼요.']));
       return;
     }
-    case 'no': _echoOk(); if(!_echoDropPending()) _echoReply('알겠어요. 필요한 게 있으면 말해 주세요.'); return;
+    case 'no': _echoOk(); if(!_echoDropPending()) _echoReply(_echoV('no',['알겠어요. 필요한 게 있으면 말해 주세요.','네, 알겠어요. 또 불러 주세요.','좋아요. 언제든 말 걸어 주세요.'])); return;
     case 'chat': return _echoChat(c);
     case 'unsupported':
       _echoMiss('unsupported');
@@ -24448,7 +24570,8 @@ function _echoHandle(raw){
         :'그건 아직 ECHO가 못 해요. "도움말"이라고 하면 할 수 있는 말을 알려 드려요.');
       return;
     case 'delete': return _echoDelete(c,raw);
-    case 'unknown': _echoMiss('unknown'); _echoReply('무슨 말인지 잘 모르겠어요. "도움말"이라고 하면 할 수 있는 말을 알려 드려요.'); return;
+    case 'unknown': _echoMiss('unknown');
+      _echoReply(_echoV('unknown',['무슨 말인지 잘 모르겠어요. 혹시 이런 말이었나요? "도움말"이라고 하면 할 수 있는 말을 알려 드려요.','음… 아직 그 말은 못 알아들어요. 이렇게 말해 보시겠어요?','제가 아직 배우는 중이라 그 말은 어려워요. 이런 건 바로 할 수 있어요.']),{quick:_echoMissSuggest(raw,_echoRows(),_echoToday())}); return;
     case 'list': return _echoList(c);
     case 'find': return _echoFind(c,raw);
     case 'create': return _echoCreate(c,raw);
@@ -24551,15 +24674,15 @@ function _echoBanter(what,seed){
 function _echoChat(c){
   const T=_echoToday(), now=new Date();
   switch(c.what){
-    case 'hi': _echoOk(); _echoReply('안녕하세요! 말로 일정을 넣고, 찾고, 옮겨 드려요. 예: "내일 오후 3시 치과 추가"'); return;
-    case 'thanks': _echoOk(); _echoReply('천만에요. 또 필요한 게 있으면 말해 주세요.'); return;
+    case 'hi': _echoOk(); _echoReply(_echoGreeting(now,_echoMyName())+' '+_echoTodayBrief(_echoTodayLines(),now)+'\n무엇을 도와 드릴까요?'); return;
+    case 'thanks': _echoOk(); _echoReply(_echoV('thanks',['천만에요. 또 필요한 게 있으면 말해 주세요.','별말씀을요! 언제든 불러 주세요.','도움이 됐다니 기뻐요. 😊'])); return;
     case 'who': _echoOk(); _echoReply('저는 ECHO예요. 말로 일정을 넣고, 찾고, 옮기고, 지워 드려요. "도움말"이라고 하면 할 수 있는 말을 알려 드려요.'); return;
     case 'time': _echoOk(); _echoReply('지금은 '+ECHO.fmtTime(ECHO.pad2(now.getHours())+':'+ECHO.pad2(now.getMinutes()))+'이에요.'); return;
     case 'date': _echoOk(); _echoReply(ECHO.fmtDate(c.date||T,T)+'이에요.'); return;
     case 'holiday': _echoOk(); _echoReply((c.title||'')+' — '+ECHO.fmtDate(c.date||T,T)+'이에요.'); return;
     case 'joke': case 'bored': case 'love': case 'tired': case 'hungry': case 'laugh':
     case 'doing': case 'howru': case 'real': case 'age': case 'sorry': case 'sing': case 'bye':
-      _echoOk(); _echoReply(_echoBanter(c.what,(c.what==='joke'||c.what==='doing')?_echoJokeSeed++:0)); return;
+      { _echoOk(); const tail=_echoMoodTail(c.what,_echoTodayLines(),now); _echoReply(_echoBanter(c.what,(c.what==='joke'||c.what==='doing')?_echoJokeSeed++:0)+(tail?'\n'+tail:'')); return; }
     case 'weather': _echoMiss('unsupported'); _echoReply('날씨는 아직 알려 드리지 못해요. 일정이라면 "내일 뭐 있어?"처럼 물어봐 주세요.'); return;
     default: _echoOk(); _echoReply('무엇을 도와 드릴까요? "도움말"이라고 하면 할 수 있는 말을 알려 드려요.');
   }
@@ -24578,10 +24701,15 @@ function _echoList(c){
     if(mine.length===1) _echo.lastId=mine[0].row.id;
     _echoReply(label+' 일정이에요.',{lines:lines.slice(0,30)}); return;
   }
-  if(!lines.length){ _echoReply(_echoRangeLabel(from,to)+'에는 일정이 없어요.'); return; }
+  if(!lines.length){
+    const T=ECHO.ymd(_echoToday()), isToday=ECHO.ymd(from)===T&&ECHO.ymd(to)===T, v=_echo.vary||(_echo.vary={});
+    v.empty=(v.empty===undefined?-1:v.empty)+1;
+    _echoReply(_echoRangeLabel(from,to)+'에는 일정이 없어요. '+_echoEmptyTail(isToday,v.empty)); return;
+  }
   const mine=lines.filter(l=>l.row);
   if(mine.length===1) _echo.lastId=mine[0].row.id;
-  _echoReply(_echoRangeLabel(from,to)+' 일정이에요.',{lines:lines.slice(0,30)});
+  const note=_echoListComment(lines,from,to,new Date());
+  _echoReply(_echoRangeLabel(from,to)+' 일정이에요.'+(note?'\n'+note:''),{lines:lines.slice(0,30)});
 }
 function _echoFind(c,raw){
   if(!c.keywords.length&&c.refersLast){
