@@ -1815,6 +1815,9 @@ body.rc-dino .cal-import-btn[data-rci="cimport"]{background-image:url("https://b
 .rem-chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}
 .rem-chip{padding:7px 11px;border:1px solid var(--border);background:var(--card);border-radius:16px;font-family:inherit;font-size:calc(12.5px*var(--fsk,1));color:var(--sub);cursor:pointer;white-space:nowrap}
 .rem-chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.rem-hchip{display:inline-flex;align-items:center;padding-right:4px}
+.rem-x{display:inline-flex;align-items:center;justify-content:center;width:22px;height:20px;margin-left:2px;font-size:calc(15px*var(--fsk,1));line-height:1;color:var(--mute)}
+.rem-hchip.on .rem-x{color:#fff}
 .rem-cap{font-size:calc(11.5px*var(--fsk,1));font-weight:700;color:var(--sub);margin-top:10px}
 .rem-custom{display:flex;gap:6px;align-items:center;margin-top:6px}
 .rem-custom #remNum{width:76px;flex:none;margin:0}
@@ -4673,15 +4676,15 @@ try{var _cp=window.Capacitor&&window.Capacitor.getPlatform&&window.Capacitor.get
   <div class="vc-card rem-card">
     <div class="mo-title" id="remTitle">일정 알림</div>
     <div class="mo-sub" id="remSub"></div>
-    <div class="rem-chips" id="remModeChips"></div>
-    <div class="rem-cap">알림 받을 시간 (여러 개 고를 수 있어요)</div>
-    <div class="rem-chips" id="remChips"></div>
-    <div class="rem-cap">직접 정하기</div>
+    <div class="rem-cap" style="margin-top:4px">직접 정하기</div>
     <div class="rem-custom">
-      <input class="fi" type="text" id="remNum" inputmode="numeric" maxlength="4" placeholder="숫자" autocomplete="off">
+      <input class="fi" type="text" id="remNum" inputmode="numeric" maxlength="4" placeholder="숫자" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();_remAddCustom();}">
       <select class="fi" id="remUnit"><option value="1">분 전</option><option value="60">시간 전</option><option value="1440">일 전</option></select>
       <button type="button" class="btn rem-add" onclick="_remAddCustom()">추가</button>
     </div>
+    <div id="remHistWrap" hidden><div class="rem-cap">내가 정한 시간</div><div class="rem-chips" id="remHist"></div></div>
+    <div class="rem-cap">알림 받을 시간 (여러 개 고를 수 있어요)</div>
+    <div class="rem-chips" id="remChips"></div>
     <div class="mo-actions">
       <button class="btn btn-primary" onclick="_remDone(true)">확인</button>
       <button class="mo-cancel" onclick="_remDone(false)">취소</button>
@@ -15983,7 +15986,7 @@ function _remSpan(m){
   return r%60===0 ? d+'일 '+(r/60)+'시간' : d+'일 '+Math.floor(r/60)+'시간 '+(r%60)+'분';
 }
 function _remLabel(m){ return m===0?'시작할 때':_remSpan(m)+' 전'; }
-function _remSummary(r,todo){ if(r==null) return todo?'알림 없음':'1시간 전 (기본)'; if(!r.length) return '알림 없음'; return r.map(_remLabel).join(' · '); }
+function _remSummary(r,todo){ if(r==null) return todo?'알림 없음':'1시간 전'; if(!r.length) return '알림 없음'; return r.map(_remLabel).join(' · '); }
 /* 저장 행에 넣을 칸 — 정했거나 원래 있던 것만 보낸다(손대지 않은 일정의 저장 내용은 예전 그대로) */
 function _evRemF(time){ const v=time?_evRem:null; return (v!==null||_evRemOrig!==null)?{reminders:v}:{}; }
 function _tdRemF(){ const v=(_tdRemStart&&_tdRem&&_tdRem.length)?_tdRem:null; return (v!==null||_tdRemOrig!==null)?{reminders:v}:{}; }
@@ -15999,7 +16002,17 @@ function _syncRemRow(k){
   row.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg>'
     +'<span class="rem-txt">'+escapeHtml(txt)+'</span>'+(locked?'<span class="rem-badge">프리미엄</span>':'')+'<span class="rem-chev">›</span>';
 }
-let _remK=null,_remMode='default',_remPicked=[];
+let _remK=null,_remInitNull=false,_remPicked=[];
+/* '내가 정한 시간' — 직접 넣었던 시간(기본 목록에 없는 것)을 이 기기에 최근 순으로 8개까지. 2.0 reminder_sheet.dart 와 같은 키·모양 */
+const REM_HIST_KEY='uricalv2.remHist', REM_HIST_MAX=8;
+function _remHist(){
+  try{ const v=JSON.parse(localStorage.getItem(REM_HIST_KEY)||'[]'); if(!Array.isArray(v)) return [];
+    const out=[]; v.forEach(x=>{ const m=Math.trunc(Number(x)); if(m>0&&m<=REM_MAX_MIN&&!REM_PRESETS.includes(m)&&!out.includes(m)) out.push(m); });
+    return out.slice(0,REM_HIST_MAX);
+  }catch(_){ return []; }
+}
+function _remHistPut(v){ try{ localStorage.setItem(REM_HIST_KEY,JSON.stringify(v)); }catch(_){} }
+function _remHistForget(m){ _remHistPut(_remHist().filter(x=>x!==m)); _remRender(); }
 function openRemSheet(k){
   if(!_remHasTime(k)){ toast('시간을 먼저 정하면 알림을 고를 수 있어요'); return; }
   let prem=false; try{ prem=isEffectivePremium(); }catch(_){}
@@ -16009,10 +16022,11 @@ function openRemSheet(k){
   }
   _remK=k;
   const todo=k!=='ev', cur=todo?_tdRem:_evRem;
-  _remPicked=(cur||[]).slice();
-  _remMode=cur==null?(todo?'none':'default'):(cur.length?'custom':'none');
+  // 정하지 않은 일정(null = 1시간 전)은 '1시간 전'이 골라진 모습으로 — 그대로 확인하면 null 그대로
+  _remInitNull=cur==null;
+  _remPicked=cur==null?(todo?[]:[60]):cur.slice();
   document.getElementById('remTitle').textContent=todo?'할 일 알림':'일정 알림';
-  document.getElementById('remSub').textContent=todo?'시작 시간보다 얼마 전에 알려 드릴까요?':'정한 시간에만 알려 드려요. 1시간 전 기본 알림은 가지 않아요.';
+  document.getElementById('remSub').textContent=todo?'시작 시간보다 얼마 전에 알려 드릴까요?':'고른 시간에만 알려 드려요.';
   document.getElementById('remNum').value='';
   _remRender();
   const ov=document.getElementById('remOverlay');
@@ -16022,20 +16036,20 @@ function openRemSheet(k){
 }
 function _remRender(){
   const todo=_remK!=='ev';
-  let h='';
-  if(!todo) h+='<button type="button" class="rem-chip'+(_remMode==='default'?' on':'')+'" onclick="_remSetMode(\'default\')">기본 (1시간 전)</button>';
-  h+='<button type="button" class="rem-chip'+(_remMode==='none'?' on':'')+'" onclick="_remSetMode(\'none\')">알림 없음</button>';
-  document.getElementById('remModeChips').innerHTML=h;
-  const all=REM_PRESETS.slice(); _remPicked.forEach(m=>{ if(!all.includes(m)) all.push(m); }); all.sort((a,b)=>a-b);
-  document.getElementById('remChips').innerHTML=all.map(m=>'<button type="button" class="rem-chip'+(_remPicked.includes(m)?' on':'')+'" onclick="_remToggle('+m+')">'+_remLabel(m)+'</button>').join('');
+  const hist=_remHist();
+  const hw=document.getElementById('remHistWrap'); hw.hidden=!hist.length;
+  document.getElementById('remHist').innerHTML=hist.map(m=>'<button type="button" class="rem-chip rem-hchip'+(_remPicked.includes(m)?' on':'')+'" onclick="_remToggle('+m+')">'+_remLabel(m)
+    +'<span class="rem-x" role="button" aria-label="'+_remLabel(m)+' 목록에서 지우기" onclick="event.stopPropagation();_remHistForget('+m+')">×</span></button>').join('');
+  const all=REM_PRESETS.slice(); _remPicked.forEach(m=>{ if(!all.includes(m)&&!hist.includes(m)) all.push(m); }); all.sort((a,b)=>a-b);
+  document.getElementById('remChips').innerHTML='<button type="button" class="rem-chip'+(_remPicked.length?'':' on')+'" onclick="_remClear()">알림 없음</button>'
+    +all.map(m=>'<button type="button" class="rem-chip'+(_remPicked.includes(m)?' on':'')+'" onclick="_remToggle('+m+')">'+_remLabel(m)+'</button>').join('');
 }
-function _remSetMode(m){ _remMode=m; _remPicked=[]; _remRender(); }
+function _remClear(){ _remPicked=[]; _remRender(); }
 function _remToggle(m){
   const i=_remPicked.indexOf(m);
   if(i>=0) _remPicked.splice(i,1);
   else{ if(_remPicked.length>=REM_MAX){ toast('알림은 '+REM_MAX+'개까지 정할 수 있어요'); return; } _remPicked.push(m); }
   _remPicked.sort((a,b)=>a-b);
-  _remMode=_remPicked.length?'custom':(_remK!=='ev'?'none':'default');
   _remRender();
 }
 function _remAddCustom(){
@@ -16043,15 +16057,19 @@ function _remAddCustom(){
   if(!Number.isFinite(n)){ toast('숫자를 넣어 주세요'); return; }
   const m=n*parseInt(document.getElementById('remUnit').value,10);
   if(m>REM_MAX_MIN){ toast('7일 전까지만 정할 수 있어요'); return; }
-  if(_remPicked.includes(m)){ toast('이미 있는 시간이에요'); return; }
+  if(!(m>0)){ toast('숫자를 넣어 주세요'); return; }
   document.getElementById('remNum').value='';
+  if(!REM_PRESETS.includes(m)){ const h=[m].concat(_remHist().filter(x=>x!==m)).slice(0,REM_HIST_MAX); _remHistPut(h); }
+  if(_remPicked.includes(m)){ _remRender(); toast('이미 고른 시간이에요'); return; }
   _remToggle(m);
 }
 function _remDone(ok){
   const ov=document.getElementById('remOverlay'); ov.classList.remove('on'); ov.onclick=null;
   if(!ok) return;
   const todo=_remK!=='ev';
-  const v=_remMode==='custom'?_remList(_remPicked):(_remMode==='none'?(todo?null:[]):null);
+  let v=_remPicked.length?_remList(_remPicked):(todo?null:[]);
+  // 정하지 않았던 일정을 그대로(1시간 전만) 두면 예전처럼 null — 저장 내용이 바뀌지 않게
+  if(!todo&&_remInitNull&&v&&v.length===1&&v[0]===60) v=null;
   if(todo) _tdRem=v; else _evRem=v;
   _syncRemRow(_remK);
 }

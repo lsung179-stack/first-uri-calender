@@ -1404,3 +1404,11 @@ ChatGPT·Claude Code 가 비공개 저장소 kwon-network 로 비동기 협업(�
 - **관리자 페이지**: 탭 이름 'ECHO 학습' → 'ECHO', 첫 칸 '사용 현황'(기본) — 기간 7·30·90일, 관리자 계정 빼기, 카드 5개(열어 본 사람·다시 찾아온 사람·말한 문장과 알아들은 비율·ECHO 로 한 일·무료 사용자 관심과 구독 화면 이동), 날마다 막대(열기·말한 문장), 들어온 길·앱·한 사람이 연 횟수·말한 결과·말한 종류·한 일 종류. RPC `admin_echo_stats(p_days int, p_excl_admin bool)` — SECURITY DEFINER, `auth.uid() is distinct from` 관리자, anon 실행 회수, 숫자만. 시험: 관리자 실행 결과 확인(롤백), 무료 계정 'forbidden', anon 권한 없음.
 - 개인정보처리방침: '앱 이용 기록'이 이미 들어 있어 바꾸지 않음.
 - 확인: 2.0 ECHO 시험 36개 + 전체 시험, 관리자 화면 1200·390px 그림(가짜 숫자) 확인.
+
+## 2026-12-16 알림 고르기 창 개편 — '기본' 없애기·직접 정하기 맨 위·내가 정한 시간 (2.0 + PWA)
+- 사용자: "알림 마이그레이션 수동설정에 기본을 삭제시키고 모달 가장 상단에 직접 정하기를 위치시켜줘 그리고 자기가 입력했던 시간을 그밑에 목록으로 저장시켜줘".
+- 창 순서: 제목 → '직접 정하기'(숫자·단위·추가, 엔터로도 추가) → '내가 정한 시간'(있을 때만) → '알림 받을 시간'(맨 앞 '알림 없음' + 기본 목록 + 목록에 없는 고른 시간).
+- '기본 (1시간 전)' 버튼 삭제. 정하지 않은 일정(reminders null = 서버가 1시간 전 보냄)은 '1시간 전' 칩이 켜진 채 열리고, 그대로 확인하면 null 그대로 둔다(저장 내용 안 바뀜). 1시간 전을 끄고 아무것도 안 고르면 '알림 없음'([]), 할 일은 null. 입력 창 요약도 '1시간 전 (기본)' → '1시간 전', 일정 창 설명 '고른 시간에만 알려 드려요.'
+- 내가 정한 시간: 직접 넣은 시간 중 기본 목록에 없는 것만 이 기기에 최근 순 8개(`uricalv2.remHist`, JSON 숫자 배열 — PWA localStorage·2.0 Prefs 같은 키). 칩을 누르면 고르기/풀기, ×는 목록에서만 지움(고른 것은 그대로). 서버에는 저장하지 않음.
+- 코드: 2.0 `lib/core/ui/reminder_sheet.dart`(`reminderHistory`·`saveReminderHistory`·`removeReminderHistory`, `_result`), `lib/core/reminders.dart` 요약. PWA `openRemSheet`·`_remRender`·`_remAddCustom`·`_remDone`·`_remHist*`·`_remClear`, CSS `.rem-hchip`·`.rem-x`.
+- 확인: 2.0 새 시험 `test/reminder_sheet_test.dart` 4개 + 전체 시험, 2.0 창 그림 확인. PWA 실제 화면(390px)에서 창 그림 + 동작(그대로 확인 → null, 1시간 전 끄기 → [], 직접 넣기 → 목록 저장, × → 목록에서 빠짐) 확인, 오류 없음.
