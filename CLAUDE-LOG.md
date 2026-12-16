@@ -1392,3 +1392,5 @@ ChatGPT·Claude Code 가 비공개 저장소 kwon-network 로 비동기 협업(�
 - 혼자인 방(프로필 줄 없음): 처음엔 월 표시줄 오른쪽에 넣었으나 320px 휴대폰에서 월 표시줄이 31px 넘쳐(‹ 화살표 사라짐) → 프로필 줄 자리에 오른쪽 끝 'ECHO' 글자 + 로고만 있는 얇은 줄로(PWA `#calMemberTabs.eco-solo`, 2.0 `_EchoSoloBtn`).
 - 누르면 `openEchoFromTop`(PWA 는 audit `echo.open_top`) → ECHO 화면. 무료 소개 문구: 'ECHO는 프리미엄 기능이에요. 7일 무료 체험으로 바로 써 보거나, 프리미엄 구독으로 계속 쓸 수 있어요.' · 버튼 '7일 무료 체험 · 프리미엄 구독' · '이미 구독 중이면 바로 쓸 수 있어요.'(두 곳 같게).
 - 확인: 2.0 전체 시험 1,763개 통과, 그림(360 여러 멤버·320 혼자인 방) 확인. PWA 390·320 그림 확인, 페이지 오류 없음. (2.0 320px 혼자인 방 월 표시줄 2.6px 넘침은 이번 변경 전부터 있던 것)
+
+- **같은 날 다시(사용자 "메타뮤즈처럼 테두리는 없애고 오른쪽 고정위치로 … 멤버가 많으면 특정위치에서 더 안늘어나고 옆으로 드래그")**: 프로필 줄 'ECHO' 탭(로고 네모 + 글자) → 테두리·바탕·글자 없는 파란 e 마크(원본 echo-mark.png 를 잘라 144px, PWA `brand/echo-mark.png`·2.0 `assets/brand/echo-mark.png`, `EchoMark`)를 줄 오른쪽에 고정. 멤버 줄은 마크 왼쪽 칸에서만 옆으로 넘기고 끝 18px 흐리게(PWA `#calMemberTabs.eco-wrap > .cal-mt-scroll` + mask-image, 2.0 `Expanded`+`ShaderMask`). 혼자인 방도 마크만. 달력 공유 그림에선 마크를 숨김(`_prepMonthCapture`). 설정 행 아이콘은 그대로(크림 네모 로고). 확인: 2.0 전체 시험 통과, 그림(2.0 360 여러 멤버·320 혼자 방, PWA 390 일곱 멤버·320 혼자 방).

@@ -3165,15 +3165,14 @@ body.align-right .cal-evbar{text-align:right}
 /* ECHO 로고 — 모든 테마에서 같은 그림·같은 색(테마 아이콘 규칙을 받지 않는다) [2026-12-16] */
 .eco-logo{width:24px;height:24px;border-radius:6px;flex-shrink:0;display:block;box-shadow:0 0 0 1px rgba(20,30,60,.10);filter:none!important;opacity:1!important}
 .ann-title .eco-logo-h{display:inline-block;vertical-align:-6px;margin-right:7px;width:26px;height:26px}
-.cal-member-tabs.eco-solo{justify-content:flex-end;padding:4px 18px 0}
-.cal-echo-btn{background:none;border:none;cursor:pointer;padding:2px;display:flex;align-items:center;gap:6px;flex-shrink:0;-webkit-tap-highlight-color:transparent}
-.cal-echo-btn .eco-logo{width:26px;height:26px;border-radius:7px}
-.cal-echo-lbl{font-size:calc(11px*var(--fsk,1));font-weight:800;color:#1B4BDF;letter-spacing:.3px}
-.cal-echo-btn:active,.cal-member-tab.eco-tab:active{opacity:.7;transform:scale(.94)}
-.cal-member-tab.eco-tab{margin-left:auto;position:sticky;right:0;background:var(--bg);padding-left:8px;box-shadow:-10px 0 10px -6px var(--bg)}
-.cal-member-tab.eco-tab .cal-member-tab-icon{background:none;border-radius:11px;overflow:hidden}
-.cal-member-tab.eco-tab .eco-logo{width:40px;height:40px;border-radius:11px}
-.cal-member-tab.eco-tab .cal-member-tab-name{color:#1B4BDF;font-weight:800;letter-spacing:.02em}
+.cal-member-tabs.eco-wrap{overflow:visible;padding:0;gap:0;align-items:flex-start}
+.cal-mt-scroll{display:flex;gap:13px;padding:4px 10px 2px 20px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;flex:1;min-width:0;-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 18px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 18px),transparent)}
+.cal-mt-scroll::-webkit-scrollbar{display:none}
+.cal-member-tabs.eco-solo{justify-content:flex-end}
+.cal-echo-fix{flex-shrink:0;background:none;border:none;cursor:pointer;padding:13px 18px 4px 6px;display:flex;-webkit-tap-highlight-color:transparent}
+.cal-member-tabs.eco-solo .cal-echo-fix{padding:4px 18px 0 6px}
+.cal-echo-fix img{width:30px;height:30px;display:block;filter:none!important;opacity:1!important}
+.cal-echo-fix:active{opacity:.6;transform:scale(.92)}
 .eco-beta{margin-left:auto;margin-right:6px;padding:2px 8px;border-radius:99px;border:1px solid var(--accent);color:var(--accent);font-size:calc(10.5px*var(--fsk,1));font-weight:800;white-space:nowrap}
 .eco-sub{display:block;margin-top:2px;font-family:var(--ff-sans);font-size:calc(11.5px*var(--fsk,1));font-weight:600;color:var(--sub);letter-spacing:0}
 #echoBody{padding:16px 14px 18px}
@@ -12218,12 +12217,12 @@ function renderMemberTabs(){
   // 멤버 2명 미만(혼자)이면 멤버 탭 줄 자체를 숨김 → 달력 공간 안 줄어듦(씰은 월줄에 이미 있음).
   // 혼자인 방: 프로필 줄 대신 오른쪽 끝에 ECHO 로고만 있는 얇은 줄(월 줄은 좁은 휴대폰에서 자리가 없다)
   if(_vis.length<2){
-    wrap.classList.add('show','eco-solo');
-    wrap.innerHTML='<button class="cal-echo-btn" onclick="openEchoFromTop()" aria-label="ECHO 말로 일정 관리"><span class="cal-echo-lbl">ECHO</span><img class="eco-logo" src="brand/echo-icon.png" alt="" width="26" height="26"></button>';
+    wrap.classList.add('show','eco-wrap','eco-solo');
+    wrap.innerHTML=_ecoFixBtn();
     return;
   }
   wrap.classList.remove('eco-solo');
-  wrap.classList.add('show');
+  wrap.classList.add('show','eco-wrap');
   // _viewingMember 유효성 검증 — 가상 멤버('v-'+member_id)와 일반 멤버(user_id) 둘 다 체크
   if(_viewingMember!=='all'){
     const found=_vis.find(m=>{
@@ -12270,13 +12269,10 @@ function renderMemberTabs(){
       <div class="cal-member-tab-name">${escapeHtml(m.name||'')}</div>
     </button>`;
   });
-  // 맨 오른쪽 ECHO — 가로로 넘겨도 오른쪽 끝에 붙어 있다 [2026-12-16]
-  html+=`<button class="cal-member-tab eco-tab" onclick="openEchoFromTop()" aria-label="ECHO 말로 일정 관리">
-    <div class="cal-member-tab-icon"><img class="eco-logo" src="brand/echo-icon.png" alt="" width="40" height="40"></div>
-    <div class="cal-member-tab-name">ECHO</div>
-  </button>`;
-  wrap.innerHTML=html;
+  // 멤버는 왼쪽 칸 안에서만 옆으로 넘기고, ECHO 마크는 그 오른쪽에 고정(메타 뮤즈처럼 테두리 없이) [2026-12-16]
+  wrap.innerHTML='<div class="cal-mt-scroll">'+html+'</div>'+_ecoFixBtn();
 }
+function _ecoFixBtn(){ return '<button class="cal-echo-fix" onclick="openEchoFromTop()" aria-label="ECHO 말로 일정 관리"><img src="brand/echo-mark.png" alt="" width="30" height="30"></button>'; }
 
 /* 멤버 뷰 전환 */
 function setViewingMember(uid){
@@ -21105,7 +21101,7 @@ function _captureCalendarImage(){
 function _prepMonthCapture(doc){
   const S='#calendarScreen ';
   ['calInviteNudge','calFab','roomSealPicker','calShareBtn','calImportBtn','todayBtn'].forEach(id=>{ const e=doc.getElementById(id); if(e) e.style.display='none'; });
-  doc.querySelectorAll(S+'.cal-search-btn, '+S+'.cal-month-arrow').forEach(e=>{ e.style.display='none'; });
+  doc.querySelectorAll(S+'.cal-search-btn, '+S+'.cal-month-arrow, '+S+'.cal-echo-fix').forEach(e=>{ e.style.display='none'; });
   // 년, 월을 한 줄로 (양쪽 화살표 없이)
   const title=doc.querySelector(S+'.cal-month-title');
   if(title){
