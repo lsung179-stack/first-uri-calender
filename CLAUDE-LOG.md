@@ -1518,3 +1518,17 @@ ChatGPT·Claude Code 가 비공개 저장소 kwon-network 로 비동기 협업(�
 - **PWA 버그 수정**: 12-15 방 코드 미리 확인을 빼면서 `createRoom` 의 audit 가 사라진 `code` 변수를 참조 → 방은 만들어지는데 '실패: code is not defined' 토스트 + 방 목록 갱신 안 됨. `room.code` 로.
 
 **검증.** 2.0 `test/rooms_start_guide_test.dart` 5개(날짜 칩·조건·끝까지 흐름의 rooms/members/events/audit 요청·건너뛰기·혼자+일정 없이), 작은 화면(360×600)에서도 확인, `tool/visual/start_guide_shot_test.dart` 그림(390·360 × 기본·별밤). PWA 헤드리스: 같은 흐름 요청·기록·플래그·안내, 건너뛰기, 초대 대기면 슬라이드, 방 만들기 창 버그 수정 확인, 390·320 그림.
+
+
+## 2026-12-16 — 홈 화면 위젯에 ECHO 마크(누르면 ECHO 바로 열기) (2.0)
+
+**요청.** "에코를 위젯으로 활용한다면?" → 제안 ①(지금 위젯에 마이크 버튼) → "적용해줘".
+
+**바뀐 것 (uri-calendar-app, 다음 빌드 2.0.8 부터).**
+- '다가오는 일정'(iOS `UriCombo`/Android `widget_combo`)·'이번 주'(iOS `UriWeek`/Android `widget_week`) 위젯 머리, 새로고침 왼쪽에 ECHO 마크(파란 e, 20pt/22dp). 위젯 안에선 마이크·말 알아듣기가 막혀 있어 누르면 앱이 듣는 상태로 열리는 방식.
+- 앱 링크 `com.lsung.uricalendar://echo-open?room=<id>` — `auth_logic.dart` `EchoOpenLink`(echo-add 와 안 섞임), `deep_links.dart`: 로그인돼 있으면 방 목록을 기다려 그 방으로 → 캘린더 탭(열린 화면 닫음) → `AppNav.echoFrom='widget'` 로 ECHO. 방이 없으면 열지 않음.
+- ECHO 화면: `from=='widget'` 이고 프리미엄이면 380ms 뒤 입력 칸에 커서(키보드 마이크로 바로 말하기). 무료는 그대로 소개 + '7일 무료 체험 · 프리미엄 구독'.
+- iOS `EchoMarkLink`(66px PNG 를 base64 로 넣고 전역 `kEchoMarkImage` 로 한 번만 풂, `WGHeader(echo:)`), Android `drawable-nodpi/echo_mark.png`(96px) + `WidgetCommon.openEcho`(RC_ECHO=22).
+- 관리자 'ECHO › 사용 현황 › 어디서 열었나'에 '홈 화면 위젯' 줄 — RPC `admin_echo_stats` 에 `from_widget`(라이브 적용, 마이그레이션 파일 갱신).
+
+**검증.** `auth_logic_test`(링크 해석), `auth_deeplink_test`(위젯 링크 → 캘린더 탭 → ECHO, from=widget), `echo_screen_test` 2개(위젯=커서·통계 from, 설정=커서 없음, 무료=소개), 2.0 전체 시험. Android 위젯은 `tool/widgets/render/run.sh`(aapt2 는 `apt-get install aapt`)로 4개 테마 그려 확인 — '이번 주' 머리의 방 이름이 안 보이는 건 원래부터 이 도구의 한계(변경 전 그림도 같음). iOS 는 이 환경에서 컴파일 불가 — 괄호 균형만 확인, Codemagic iOS 빌드로 확인할 것.

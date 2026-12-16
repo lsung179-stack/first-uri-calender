@@ -1,5 +1,5 @@
 -- ECHO 사용 현황(관리자 페이지 'ECHO 학습' › 사용 현황, 2026-12-16)
--- 출처: audit_log 'echo.open'(meta.from = settings|top, app = pwa|2.0, prem) · 'echo.done'(meta.kind) ·
+-- 출처: audit_log 'echo.open'(meta.from = settings|top|widget(2.0 홈 화면 위젯 ECHO 마크, 2026-12-16), app = pwa|2.0, prem) · 'echo.done'(meta.kind) ·
 --       'funnel.premium_view'(meta.from='echo' = ECHO 소개에서 구독 화면) · echo_log(대화 한 줄 = ok|miss|cancel, 끈 사람은 안 남음).
 -- 사람별 내용·문장은 돌려주지 않는다(숫자만). 관리자 id 만.
 create or replace function public.admin_echo_stats(p_days int default 30, p_excl_admin boolean default true)
@@ -45,6 +45,7 @@ begin
     'open_free', (select count(*) from o where (m->>'prem')::boolean is false),
     'free_users', (select count(distinct uid) from o where (m->>'prem')::boolean is false),
     'from_top', (select count(*) from o where m->>'from' = 'top'),
+    'from_widget', (select count(*) from o where m->>'from' = 'widget'),
     'from_settings', (select count(*) from o where coalesce(m->>'from', 'settings') = 'settings'),
     'app_pwa', (select count(*) from o where coalesce(m->>'app', 'pwa') = 'pwa'),
     'app_20', (select count(*) from o where m->>'app' = '2.0'),
