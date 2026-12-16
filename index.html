@@ -23837,7 +23837,7 @@ function _echoOccOf(r,prefer){
   if(_echoComplexReason(r)){ const T=_echoToday(); for(let i=0;i<400;i++){ const d=ECHO.ymd(ECHO.addDays(T,i)); if(on(d)) return d; } }
   return r.date;
 }
-function _echoSig(){ return _echoRows().map(r=>r.id+'|'+r.date+'|'+(r.repeat_except||'')+'|'+(r.repeat_until||'')).sort().join('\n'); }
+function _echoSig(){ return _echoRows().map(r=>[r.id,r.date,r.time,r.end_time,r.title,r.color,r.memo,r.bar_style,r.repeat_type,r.repeat_interval,r.repeat_count,r.repeat_except,r.repeat_until,JSON.stringify(r.reminders==null?null:r.reminders)].map(v=>v==null?'':String(v)).join('|')).sort().join('\n'); }   // 수정 창·지우기 흐름 뒤 바뀌었는지(제목·색·메모·시간까지)
 const _echoN=s=>String(s||'').replace(/\s+/g,'').toLowerCase();
 function _echoTitleHas(title,kws,fuzzy){
   if(!kws.length) return false;
@@ -23967,6 +23967,7 @@ function openEcho(){
   document.getElementById('echoCard').classList.add('on');
   try{ hideTabbar(); }catch(_){}
   _subScreenEnter();
+  _echoEditorResult();
   _echoRender(true);
   _echoLoadLex();
   // 사용 통계(관리자 페이지 'ECHO 학습' › 사용 현황) — 어디서 열었는지·프리미엄 여부, 2.0 과 같은 모양
@@ -23974,6 +23975,15 @@ function openEcho(){
   try{ _audit('echo.open',{meta:{from:from,app:'pwa',prem:!!isEffectivePremium()}}); }catch(_){}
 }
 let _echoFrom='settings';
+/* 수정 창에서 돌아왔을 때 — 저장했으면 '저장했어요', 그냥 닫았으면 '저장하지 않았어요'(카드가 '처리했어요'로 남지 않게) */
+function _echoEditorResult(){
+  const w=_echo&&_echo.editorWait; if(!w) return;
+  _echo.editorWait=null;
+  const changed=_echoSig()!==w.sig;
+  w.card.doneText=changed?'저장했어요':'저장하지 않았어요';
+  if(changed){ try{ _audit('echo.done',{meta:{kind:'editor'}}); }catch(_){} _echo.msgs.push({mine:false,text:'저장했어요. "'+w.card.title+'"'}); }
+  else _echo.msgs.push({mine:false,text:'창을 닫아서 그대로 뒀어요.'});
+}
 /* 달력 위 ECHO 로고에서 — 무료면 ECHO 소개(체험·구독 안내)가 열린다 */
 function openEchoFromTop(){
   _echoFrom='top';
@@ -24045,13 +24055,13 @@ function _echoMsgHTML(m,i){
     let body=row(K==='todo'||K==='todoEdit'?'할 일':'제목',c.title);
     if(K==='move') body+=row('지금',when(c.row.date)+(c.row.time?' '+_echoTimeRange(c.row.time,c.row.end_time):''))+row('바꿀 날',when(c.date))+row('시간',c.time?_echoTimeRange(c.time,c.end):'시간 없음');
     else if(K==='edit'||K==='editor') body+=row('날짜',when(c.date)+(c.time?' '+_echoTimeRange(c.time,c.end):''))+(c.changes||[]).map(x=>row(x[0],x[1])).join('');
-    else body+=row('날짜',when(c.date))+row('시간',c.time?_echoTimeRange(c.time,c.end):'시간 없음')+(c.changes||[]).map(x=>row(x[0],x[1])).join('');
+    else body+=row(c.rep?'시작':'날짜',when(c.date))+row('시간',c.time?_echoTimeRange(c.time,c.end):'시간 없음')+(c.changes||[]).map(x=>row(x[0],x[1])).join('');
     const del=K==='delete'||K==='deleteFlow';
     const label={create:'넣기',todo:'넣기',delete:'지우기',deleteFlow:'지우기',edit:'바꾸기',todoEdit:'바꾸기',editor:c.row?'수정 창 열기':'일정 창 열기'}[K]||'옮기기';
     x+='<div class="eco-card">'+body
       +(c.groupId?row('방','여러 방 모두'):'')
       +(K==='create'?_echoPickersHTML(c,i):'')
-      +(c.used?`<div class="eco-done">${_echo.busy&&c.saving?'저장 중…':'처리했어요'}</div>`
+      +(c.used?`<div class="eco-done">${_echo.busy&&c.saving?'저장 중…':escapeHtml(c.doneText||'처리했어요')}</div>`
         :`<div class="eco-btns"><button class="eco-ok${del?' eco-del':''}" onclick="echoConfirm(${i})">${label}</button><button class="eco-no" onclick="echoCancel(${i})">아니요</button></div>`)
       +'</div>';
   }
@@ -24062,6 +24072,7 @@ function _echoMsgHTML(m,i){
     x+='<div class="eco-lines'+(m.choicesUsed?' used':'')+'">'+m.todoChoices.map((t,j)=>`<button type="button" class="eco-choice" onclick="echoTodoChoose(${i},${j})"${m.choicesUsed?' disabled':''}>${_echoLineHTML({date:t.start_date||'',time:t.start_time||null,end:t.end_time||null,title:(t.title||'')+(t.is_done?' (완료)':''),color:t.color,row:null},'<em>›</em>')}</button>`).join('')+'</div>';
   }
   if(m.undoable) x+='<button type="button" class="eco-mini" onclick="echoUndo()">되돌리기</button>';
+  if(m.quick&&m.quick.length&&!(m.ask&&m.askUsed)) x+='<div class="eco-chips">'+m.quick.map((e,k)=>`<button type="button" onclick="echoQuick(${i},${k})">${escapeHtml(e)}</button>`).join('')+'</div>';
   if(m.examples) x+='<div class="eco-chips">'+ECHO_EXAMPLES.map((e,k)=>`<button type="button" onclick="echoUseExample(${k})">${escapeHtml(e)}</button>`).join('')+'</div>';
   return `<div class="eco-row${m.mine?' mine':''}"><div class="eco-bub"><div class="eco-text">${_echoTxt(m.text)}</div>${x}</div></div>`;
 }
@@ -24121,6 +24132,21 @@ function _echoHandle(raw){
     const items=ev?pc.choices.map(r=>({date:r.date,time:r.time||null,title:r.title||''})):pc.todoChoices.map(t=>({date:t.start_date||null,time:t.start_time||null,title:t.title||''}));
     const idx=_echoPickIndex(raw,items,c.kind==='unknown'||(c.kind==='find'&&c.soft));
     if(idx!=null){ _echoOk(); const mi=_echo.msgs.indexOf(pc); if(ev) echoChoose(mi,idx,true); else echoTodoChoose(mi,idx,true); return; }
+  }
+  // 반복 일정 시간·끝을 묻는 중이면 대답으로 본다(새 명령을 말했으면 물음은 접는다)
+  const am=_echoPendingAsk();
+  if(am){
+    const d=am.ask, st=_echoRepStage(d)||'end';
+    if(!_echoRepIsNew(c,raw)){
+      const a=_echoRepeatAnswer(raw,new Date(),d.date,st);
+      if(!a.empty){ _echoOk(); am.askUsed=true; _echoRepApply(d,a); _echoAskRepeat(d); return; }
+      if(c.kind==='no'||(c.kind==='undo'&&c.soft)){ _echoOk(); am.askUsed=true; _echoReply('알겠어요, 넣지 않을게요.'); return; }
+      if(c.kind==='unknown'||c.kind==='yes'||c.kind==='chat'||(c.kind==='find'&&c.soft)){
+        _echoMiss('repeat_ask'); am.askUsed=true;
+        _echoSay({mine:false,text:_echoRepHint(st),quick:_echoRepQuestion(d,_echoToday())[1],ask:d}); return;
+      }
+    }
+    am.askUsed=true;
   }
   switch(c.kind){
     case 'help':
@@ -24204,6 +24230,8 @@ function _echoPickIndex(raw,items,byTitle){
 function _echoPendingCardIdx(){ const i=_echoLastIdx(); const m=i>=0?_echo.msgs[i]:null; return m&&m.card&&!m.card.used?i:-1; }
 function _echoPendingChoices(){ const i=_echoLastIdx(); const m=i>=0?_echo.msgs[i]:null; return m&&!m.choicesUsed&&((m.choices&&m.choices.length)||(m.todoChoices&&m.todoChoices.length))?m:null; }
 function _echoDropPending(){
+  const am=_echoPendingAsk();
+  if(am){ am.askUsed=true; _echoReply('알겠어요, 넣지 않을게요.'); return true; }
   const i=_echoPendingCardIdx();
   if(i>=0){ echoCancel(i); return true; }
   const ch=_echoPendingChoices();
@@ -24299,6 +24327,130 @@ function _echoFind(c,raw){
   const h=lines[0], when=ECHO.fmtDate(ECHO.parseYmd(h.date),_echoToday())+(h.time?' '+ECHO.fmtTime(h.time):'');
   _echoReply(lines.length===1?'"'+h.title+'" — '+when+'이에요.':lines.length+'개 찾았어요. 가장 가까운 건 '+when+'이에요.',{lines:lines.slice(0,10)});
 }
+/* ECHO 반복 일정 — 창 대신 모자란 것(시간·언제까지)을 대화로 묻는다(2026-12-16, 사용자 "따로 일정등록을 열지말고 대화형식인 만큼 그냥 정보가 필요한걸 물어봐").
+   2.0 lib/features/echo/logic/echo_repeat_ask.dart 와 같은 규칙 — 공통 시험 문장 uri-calendar-app test/fixtures/echo_repeat_cases.txt, 바꾸면 두 곳 함께 */
+const _ERA_KR={'한':1,'두':2,'세':3,'네':4,'다섯':5,'여섯':6,'일곱':7,'여덟':8,'아홉':9,'열':10,'열한':11,'열두':12,'스무':20,'서른':30};
+const _ERA_NUM='(\\d{1,3}|열\\s?한|열\\s?두|한|두|세|네|다섯|여섯|일곱|여덟|아홉|열|스무|서른)';
+const _eraN=s=>/^\d+$/.test(s)?parseInt(s,10):(_ERA_KR[s.replace(/ /g,'')]||null);
+const _ERA_RE={
+  allDay:/종일|시간\s*(?:없이|없어|없음|은\s*없|안\s*정|상관\s*없|미정|필요\s*없)|아무\s*때나|언제든/,
+  allDayBare:/^(?:없어|없어요|없음|없이|안\s*정해|안\s*정했어|몰라|미정|상관\s*없어|괜찮아|그냥)(?:\s*요)?$/,
+  forever:/계속|끝없이|끝\s*없이|종료\s*없이|무기한|무한|평생|영원히|끝나는\s*날\s*(?:없|안)|기한\s*없|끝\s*안\s*정|^쭉/,
+  foreverBare:/^(?:없어|없어요|없음|없이|안\s*정해|몰라|미정|상관\s*없어|괜찮아|그냥)(?:\s*요)?$/,
+  count:new RegExp(_ERA_NUM+'\\s*(?:번|회)(?!\\s*씩)'),
+  countInit:new RegExp(_ERA_NUM+'\\s*(?:번|회)\\s*(?:만\\s*)?반복'),
+  week:/일\s*주일/,
+  dur:new RegExp(_ERA_NUM+'\\s*(일|주|주일|달|개월|년)\\s*(동안|간)?'),
+  timeHint:/\d\s*시|\d:\d|정오|자정|오전|오후|아침|점심|저녁|밤|새벽|낮/,
+  freq:new RegExp('에\\s*'+_ERA_NUM+'\\s*(?:번|회)'),
+  newCreate:/추가|만들어|만들자|넣어|넣자|등록|잡아|잡자|생성|적어/
+};
+function _echoRepeatAnswer(raw,now,startDate,stage){
+  const E=ECHO, text=String(raw||'').trim(), today=E.dayOnly(now), start=E.parseYmd(startDate)||today;
+  let allDay=false, time=null, endTime=null, endMode=null, until=null, count=null;
+  if(_ERA_RE.forever.test(text)||(stage==='end'&&_ERA_RE.foreverBare.test(text))) endMode='none';
+  if(!endMode){
+    const m=(stage==='init'?_ERA_RE.countInit:_ERA_RE.count).exec(text);
+    const before=m?text.slice(0,m.index):'';
+    if(m&&!/(?:하루|이틀|사흘|나흘|일주일|주|달|개월|년|일|매일|매주|매달|매년)\s*에\s*$/.test(before)){   // '이틀에 한 번' = 얼마나 자주
+      const n=_eraN(m[1]); if(n&&n>=1&&n<=999){ endMode='count'; count=n; }
+    }
+  }
+  if(!endMode&&text.indexOf('까지')>=0){
+    let d=null;
+    if(/올해|연말|이번\s*해|금년/.test(text)) d=new Date(today.getFullYear(),11,31);
+    else if(/내년\s*말/.test(text)) d=new Date(today.getFullYear()+1,11,31);
+    else if(/이번\s*달|이달|월말/.test(text)) d=new Date(today.getFullYear(),today.getMonth()+1,0);
+    else if(/다음\s*달/.test(text)) d=new Date(today.getFullYear(),today.getMonth()+2,0);
+    else{
+      let words=text.slice(0,text.indexOf('까지')).trim().split(/\s+/);
+      let from=-1; words.forEach((w,k)=>{ if(w.indexOf('부터')>=0) from=k; });
+      if(from>=0) words=words.slice(from+1);
+      const seg=words.slice(words.length>3?words.length-3:0).join(' ');
+      const c=E.parse('일정 '+seg+' 추가',now);
+      d=c.dateTo||c.date||null;
+      if(d&&/\d{1,2}\s*월\s*(?:말\s*)?$/.test(seg)&&!/\d\s*일/.test(seg)) d=new Date(d.getFullYear(),d.getMonth()+1,0);
+    }
+    if(d&&E.dayOnly(d)>=start){ endMode='date'; until=E.ymd(d); }
+  }
+  if(!endMode&&stage!=='init'&&!_ERA_RE.freq.test(text)){
+    const wk=_ERA_RE.week.exec(text), m=_ERA_RE.dur.exec(text);
+    let end=null;
+    if(wk&&(stage==='end'||/동안|간/.test(text))) end=E.addDays(start,6);
+    else if(m){
+      const n=_eraN(m[1]), unit=m[2], hasDur=!!m[3];
+      if(n&&n>=1&&(hasDur||(stage==='end'&&unit!=='일'))){
+        end=unit==='일'?E.addDays(start,n-1):(unit==='주'||unit==='주일')?E.addDays(start,n*7-1):unit==='년'?E.addDays(E.addMonths(start,n*12),-1):E.addDays(E.addMonths(start,n),-1);
+      }
+    }
+    if(end){ endMode='date'; until=E.ymd(end); }
+  }
+  if(stage!=='init'){
+    if(_ERA_RE.allDay.test(text)||(stage==='time'&&_ERA_RE.allDayBare.test(text))) allDay=true;
+    else if(_ERA_RE.timeHint.test(text)){
+      const c=E.parse('일정 '+text+' 추가',now);
+      if(c.time){ time=c.time; endTime=c.endTime||null; }
+    }
+  }
+  return {allDay,time,endTime,endMode,count,until,empty:!allDay&&!time&&!endMode};
+}
+function _echoRepIsNew(c,raw){
+  switch(c.kind){
+    case 'create': return _ERA_RE.newCreate.test(raw);
+    case 'move': case 'delete': case 'edit': case 'todoAdd': case 'todoDone': case 'todoUndone': case 'todoDelete': case 'open': case 'help': case 'todoList': return true;
+    case 'undo': return !c.soft;
+    default: return false;
+  }
+}
+const _echoRepStage=d=>(!d.time&&!d.allDay)?'time':(!d.endMode?'end':null);
+function _echoRepApply(d,a){
+  if(a.time&&!d.time){ d.time=a.time; d.endTime=a.endTime; d.allDay=false; }
+  else if(a.allDay&&!d.time) d.allDay=true;
+  if(a.endMode&&!d.endMode){ d.endMode=a.endMode; d.count=a.count; d.until=a.until; }
+}
+function _echoRepEndLabel(d,T){ return d.endMode==='count'?d.count+'번':d.endMode==='date'?ECHO.fmtDate(ECHO.parseYmd(d.until),T)+'까지':'계속'; }
+function _echoRepQuestion(d,T){
+  const head='"'+d.title+'" · '+ECHO.fmtDate(ECHO.parseYmd(d.date),T)+'부터 '+ECHO.repeatLabel(d.repeat);
+  if(_echoRepStage(d)==='time') return [head+'\n몇 시에 할까요? 시간 없이 넣으려면 "종일"이라고 해 주세요.',['종일','오전 9시','오후 7시']];
+  return [head+'\n언제까지 반복할까요?',['계속','10번','한 달 동안','올해까지']];
+}
+const _echoRepHint=st=>st==='time'?'몇 시인지 알려 주세요. 예: "오후 3시" "아침 9시 반" "종일"':'언제까지인지 알려 주세요. 예: "계속" "10번" "12월 31일까지" "한 달 동안"';
+/* 저장할 반복 값 — 일정 창 getEvRepeatPayload 와 같은 규칙(값으로) */
+function _echoRepPayload(d){
+  const rp=d.repeat||{}, rt=rp.type||'none';
+  let wd=null, mmode=null;
+  const baseDow=()=>{ const x=ECHO.parseYmd(d.date); return x?[x.getDay()]:null; };
+  if(rt==='weekly') wd=(rp.weekdays&&rp.weekdays.length)?rp.weekdays.slice():baseDow();
+  else if(rt==='monthly') mmode='dom';
+  const finalType=(rt==='weekly'&&(!wd||!wd.length))?'none':rt;
+  const snapped=(finalType==='weekly'||finalType==='monthly')?_repeatFirstDate(d.date,finalType,wd,mmode,null):d.date;
+  return {
+    start:snapped||d.date,
+    fields:{
+      repeat_type:finalType, repeat_weekdays:wd, repeat_monthly_mode:finalType==='monthly'?'dom':null, repeat_nth_week:null,
+      repeat_lunar_month:null, repeat_lunar_day:null, recurring_yearly:finalType==='yearly',
+      repeat_until:(finalType!=='none'&&d.endMode==='date'&&d.until&&d.until>=(snapped||d.date))?d.until:null,
+      repeat_interval:(finalType!=='none'&&rp.interval>1)?rp.interval:null,
+      repeat_count:(finalType!=='none'&&d.endMode==='count'&&d.count)?d.count:null
+    }
+  };
+}
+function _echoAskRepeat(d){
+  const T=_echoToday();
+  if(_echoRepStage(d)){ const q=_echoRepQuestion(d,T); _echoSay({mine:false,text:q[0],quick:q[1],ask:d}); return; }
+  const pages=_colorPagesForRoom(null);
+  const color=d.color||effectiveDefaultColor('ev');
+  let use=pages, page=pages.findIndex(p=>p.colors.some(x=>x.key===color));
+  if(page<0){ use=_colorPagesForRoom(color); page=Math.max(0,use.findIndex(p=>p.colors.some(x=>x.key===color))); }
+  const pay=_echoRepPayload(d);
+  const rem=d.time?d.remind:null;
+  _echoSay({mine:false,text:'이렇게 넣을까요?\n방과 색은 눌러서 바꿀 수 있어요.'+(d.remind&&!d.time?'\n시간이 없는 일정이라 알림은 빼고 넣어요.':''),
+    card:{kind:'create',turn:_echoTurn,date:pay.start,title:d.title,time:d.time||null,end:d.endTime||null,rooms:(d.roomIds||[_currentRoom.id]).slice(),color,pages:use,page,reminders:rem,
+      rep:pay.fields,changes:[['반복',ECHO.repeatLabel(d.repeat)],['반복 끝',_echoRepEndLabel(d,T)]].concat(rem?[['알림',_remSummary(rem,false)]]:[])}});
+}
+function echoQuick(i,k){ const m=_echo&&_echo.msgs[i]; if(!m||!m.quick||_echo.busy) return; const t=m.quick[k]; if(!t) return; _echoSay({mine:true,text:t}); _echoHandle(t); }
+window.echoQuick=echoQuick;
+function _echoPendingAsk(){ const i=_echoLastIdx(); const m=i>=0?_echo.msgs[i]:null; return m&&m.ask&&!m.askUsed?m:null; }
 /* 이 방에서 쓸 수 있는 색 칸 — 일정 만들기 창과 같다(무료: 기본 + 코인으로 산 팩, 프리미엄: + '사용하기' 켠 팩) */
 function _echoCreate(c,raw){
   const pages=_colorPagesForRoom(null);
@@ -24308,12 +24460,11 @@ function _echoCreate(c,raw){
   if(c.vagueDate){ _echoMiss('vague_date'); _echoReply('정확히 며칠인지 알려 주세요. 예: "다음 주 화요일 '+t.title+' 추가"'); return; }
   _echoOk();
   if(c.repeat){
-    // 반복 일정 — 바로 만들지 않고 일정 창에 채워 연다(끝나는 날·횟수는 창에서)
-    const title=_echoCut(t.title,ECHO_TITLE_MAX);
-    _echoSay({mine:false,text:'반복 일정은 일정 창에서 확인하고 저장해요.\n말한 대로 채워서 열어 드릴게요.',
-      card:{kind:'editor',turn:_echoTurn,date:ECHO.ymd(c.date||_echoToday()),title,time:c.time,end:c.endTime,row:null,
-        prefill:{title,time:c.time,endTime:c.endTime,color:t.color||null,repeat:c.repeat,reminders:c.time?c.remind:null},
-        changes:[['반복',ECHO.repeatLabel(c.repeat)]].concat(c.time&&c.remind?[['알림',_remSummary(c.remind,false)]]:[])}});
+    // 반복 일정 — 창을 열지 않고 모자란 것(시간·언제까지)을 대화로 묻는다(2026-12-16)
+    const d={title:_echoCut(t.title,ECHO_TITLE_MAX),date:ECHO.ymd(c.date||_echoToday()),repeat:c.repeat,time:c.time||null,endTime:c.endTime||null,allDay:false,
+      endMode:'',count:null,until:null,color:t.color||null,roomIds:t.roomIds||null,remind:c.remind||null};
+    _echoRepApply(d,_echoRepeatAnswer(raw,new Date(),d.date,'init'));   // 처음 말에 끝이 있었으면('10번 반복' '12월 31일까지')
+    _echoAskRepeat(d);
     return;
   }
   const color=t.color||effectiveDefaultColor('ev');
@@ -24573,6 +24724,7 @@ async function _echoRunDeleteFlow(c){
   const changed=_echoSig()!==before;
   if(changed&&!_echoRowById(c.row.id)&&_echo.lastId===c.row.id) _echo.lastId=null;
   if(changed) try{ _audit('echo.done',{meta:{kind:'delete_flow'}}); }catch(_){}
+  c.doneText=changed?'지웠어요':'지우지 않았어요';
   _echoReply(changed?'지웠어요. "'+c.title+'"':'그대로 뒀어요.');
 }
 
@@ -24746,7 +24898,7 @@ function _echoOpen(c){
 }
 function echoCancel(i){
   const m=_echo&&_echo.msgs[i]; if(!m||!m.card||m.card.used) return;
-  m.card.used=true;
+  m.card.used=true; m.card.doneText='취소했어요';
   _echoLog(m.card.turn,'cancel','cancel');   // 잘못 알아들어서 취소했을 수 있다 — 다음 문장과 짝지어 학습 후보가 된다
   _echoReply('알겠어요, 그대로 둘게요. 다르게 말해 보시겠어요?');
 }
@@ -24767,7 +24919,12 @@ function _echoNotify(action,title,date,time,end){
 async function echoConfirm(i){
   const m=_echo&&_echo.msgs[i]; if(!m||!m.card||m.card.used||_echo.busy) return;
   const c=m.card;
-  if(c.kind==='editor'){ c.used=true; _echoReply(c.row?'수정 창을 열었어요. 저장하면 바뀌어요.':'일정 창을 열었어요. 확인하고 저장하면 들어가요.'); _echoRunEditor(c); return; }
+  if(c.kind==='editor'){
+    // 창은 ECHO 밖에서 열린다 — 저장했는지는 ECHO 를 다시 열 때 일정이 바뀌었는지로 알려 준다(_echoEditorResult)
+    c.used=true; c.doneText=c.row?'수정 창을 열었어요':'일정 창을 열었어요';
+    _echo.editorWait={card:c,sig:_echoSig()};
+    _echoRender(false); _echoRunEditor(c); return;
+  }
   if(c.kind==='deleteFlow'){ c.used=true; _echoRunDeleteFlow(c); return; }
   c.used=true; c.saving=true; _echo.busy=true; _echoRender(false);
   try{
@@ -24831,6 +24988,7 @@ async function echoConfirm(i){
           color:c.color||effectiveDefaultColor('ev'),bar_style:'solid',recurring_yearly:false,repeat_type:'none'};
         if(mgid) o.multi_group_id=mgid;
         if(c.reminders) o.reminders=c.reminders;
+        if(c.rep) Object.assign(o,c.rep);   // 대화로 정한 반복
         return o;
       });
       const {data,error}=await supa.from('events').insert(rows).select('id');
@@ -24841,11 +24999,12 @@ async function echoConfirm(i){
       _echo.lastId=rooms[0]===cur&&ids.length?ids[0]:null;
       await loadEvents();
       if(rooms[0]===cur) _echoNotify('create',row.title,row.date,row.time,row.end_time);
-      try{ _audit('echo.done',{meta:{kind:'create',rooms:rooms.length}}); }catch(_){}
-      c.saving=false; _echo.busy=false;
+      try{ _audit('echo.done',{meta:Object.assign({kind:'create',rooms:rooms.length},c.rep?{repeat:true}:{})}); }catch(_){}
+      c.saving=false; _echo.busy=false; c.doneText='넣었어요';
       const nm=id=>{ const r=(_myRooms||[]).find(x=>x.id===id); return r?r.name||'':''; };
       const where=rooms.length>1?' ('+rooms.length+'개 방)':(rooms[0]!==cur?' ('+nm(rooms[0])+')':'');
-      _echoReply('넣었어요. '+ECHO.fmtDate(ECHO.parseYmd(c.date),T)+'에 "'+row.title+'"'+where,{undoable:true});
+      const when=ECHO.fmtDate(ECHO.parseYmd(c.date),T);
+      _echoReply(c.rep?'넣었어요. '+when+'부터 "'+row.title+'" 반복'+where:'넣었어요. '+when+'에 "'+row.title+'"'+where,{undoable:true});
     }else if(c.kind==='delete'){
       const r=c.row;
       let q=supa.from('events').select('*').is('shared_id',null);
