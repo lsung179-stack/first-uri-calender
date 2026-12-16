@@ -3178,6 +3178,7 @@ body.align-right .cal-evbar{text-align:right}
 .cal-member-tabs.eco-solo .cal-echo-fix{padding:4px 18px 0 6px}
 @media (min-width:350px){ .cal-member-tabs.eco-solo{display:none!important} }
 @media (max-width:349.98px){ .cal-echo-solo{display:none!important} }
+@media (min-width:350px){ .cal-member-tabs.eco-wrap .cal-echo-fix{display:none!important} .cal-mt-scroll{padding-right:20px} }
 .cal-echo-solo img{width:20px;height:20px;display:block;filter:none!important;opacity:1!important}
 .cal-echo-solo:active{opacity:.6;transform:scale(.92)}
 .cal-echo-fix img{width:30px;height:30px;display:block;filter:none!important;opacity:1!important}
@@ -12234,7 +12235,8 @@ function renderMemberTabs(){
     if(_eSolo) _eSolo.hidden=false;
     return;
   }
-  if(_eSolo) _eSolo.hidden=true;
+  // 멤버가 있는 방도 ECHO 는 월 표시줄 검색 옆(2026-12-16) — 350px 미만만 프로필 줄 오른쪽 고정(.cal-echo-fix, CSS 로 고름)
+  if(_eSolo) _eSolo.hidden=false;
   wrap.classList.remove('eco-solo');
   wrap.classList.add('show','eco-wrap');
   // _viewingMember 유효성 검증 — 가상 멤버('v-'+member_id)와 일반 멤버(user_id) 둘 다 체크

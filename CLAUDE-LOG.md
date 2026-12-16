@@ -1420,3 +1420,9 @@ ChatGPT·Claude Code 가 비공개 저장소 kwon-network 로 비동기 협업(�
 - 화면 너비 350 미만(320 휴대폰)은 월 표시줄에 자리가 없어(2.0 30px 넘침, PWA ‹ 와 겹침 확인) 예전처럼 오른쪽 끝 얇은 줄 — PWA 는 두 개를 다 그리고 CSS 미디어 쿼리(349.98px)가 고름, 2.0 `echoSoloNarrow(context)`.
 - 여러 명 방은 그대로(프로필 줄 오른쪽 고정).
 - 확인: PWA 390·320(이번 달 / 다른 달 '오늘' 칩 있음) 그림, 2.0 360·320 그림(320 의 2.6px 넘침은 예전부터 있던 것), 2.0 전체 시험.
+
+## 2026-12-16 멤버 있는 방도 ECHO 마크를 월 표시줄 검색 옆으로 (2.0 + PWA)
+- 사용자: "오케이 멤버가 있는방에도 그럼 그쪽으로 옮겨줘" (바로 앞 혼자인 방 변경에 이어서).
+- PWA: `renderMemberTabs` 멤버 2명↑ 분기도 `#calEchoSolo.hidden=false`. CSS `@media (min-width:350px){ .cal-member-tabs.eco-wrap .cal-echo-fix{display:none} .cal-mt-scroll{padding-right:20px} }` — 넓은 화면에선 프로필 줄 오른쪽 고정 마크를 숨기고 멤버 줄이 끝까지. 350 미만은 그대로(월 표시줄 마크 숨김·프로필 줄 오른쪽 고정).
+- 2.0 `month_header.dart`: `MonthRow` 의 마크 조건에서 `solo` 제거, `MemberTabs` 는 `!echoSoloNarrow` 면 오른쪽 고정 없는 보통 넘김 줄.
+- 확인: PWA 390(마크 오른쪽 113 < 화살표 143, 고정 마크 숨김)·320(고정 마크 보임, 월 마크 숨김) 그림 + 오류 없음, 2.0 그림 360·320(320 의 2.6px 넘침은 원래 있던 것).
