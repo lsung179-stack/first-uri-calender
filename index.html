@@ -3162,6 +3162,18 @@ body.align-right .cal-evbar{text-align:right}
 .gd-premcta[hidden]{display:none}
 #guideCard.gd-under{z-index:1299}
 /* ECHO 베타(2026-12-15) */
+/* ECHO 로고 — 모든 테마에서 같은 그림·같은 색(테마 아이콘 규칙을 받지 않는다) [2026-12-16] */
+.eco-logo{width:24px;height:24px;border-radius:6px;flex-shrink:0;display:block;box-shadow:0 0 0 1px rgba(20,30,60,.10);filter:none!important;opacity:1!important}
+.ann-title .eco-logo-h{display:inline-block;vertical-align:-6px;margin-right:7px;width:26px;height:26px}
+.cal-member-tabs.eco-solo{justify-content:flex-end;padding:4px 18px 0}
+.cal-echo-btn{background:none;border:none;cursor:pointer;padding:2px;display:flex;align-items:center;gap:6px;flex-shrink:0;-webkit-tap-highlight-color:transparent}
+.cal-echo-btn .eco-logo{width:26px;height:26px;border-radius:7px}
+.cal-echo-lbl{font-size:calc(11px*var(--fsk,1));font-weight:800;color:#1B4BDF;letter-spacing:.3px}
+.cal-echo-btn:active,.cal-member-tab.eco-tab:active{opacity:.7;transform:scale(.94)}
+.cal-member-tab.eco-tab{margin-left:auto;position:sticky;right:0;background:var(--bg);padding-left:8px;box-shadow:-10px 0 10px -6px var(--bg)}
+.cal-member-tab.eco-tab .cal-member-tab-icon{background:none;border-radius:11px;overflow:hidden}
+.cal-member-tab.eco-tab .eco-logo{width:40px;height:40px;border-radius:11px}
+.cal-member-tab.eco-tab .cal-member-tab-name{color:#1B4BDF;font-weight:800;letter-spacing:.02em}
 .eco-beta{margin-left:auto;margin-right:6px;padding:2px 8px;border-radius:99px;border:1px solid var(--accent);color:var(--accent);font-size:calc(10.5px*var(--fsk,1));font-weight:800;white-space:nowrap}
 .eco-sub{display:block;margin-top:2px;font-family:var(--ff-sans);font-size:calc(11.5px*var(--fsk,1));font-weight:600;color:var(--sub);letter-spacing:0}
 #echoBody{padding:16px 14px 18px}
@@ -4945,6 +4957,7 @@ try{var _cp=window.Capacitor&&window.Capacitor.getPlatform&&window.Capacitor.get
       <button class="cal-month-arrow" onclick="nextMonth()">›</button>
     </div>
     <div class="cal-month-right">
+      <!-- ECHO 바로가기 — 혼자 방이라 프로필 줄이 없을 때만(있으면 프로필 줄 맨 오른쪽에) [2026-12-16] -->
       <!-- 다른 방 일정 가져오기 -->
       <button class="cal-import-btn" id="calImportBtn" data-rci="cimport" onclick="openImportEvents()" aria-label="다른 방 일정 가져오기" title="다른 방 일정 가져오기"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
       <!-- 월 / 주 보기 전환 (주간 보기 2026-09-26) — 마지막 선택을 기억 -->
@@ -5209,7 +5222,7 @@ try{var _cp=window.Capacitor&&window.Capacitor.getPlatform&&window.Capacitor.get
     <div class="uni-sec-label">프리미엄</div>
     <button class="uni-nav uni-nav-prem" data-rci="premium" onclick="openPremiumSheet('settings')"><span class="uni-nav-l"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>프리미엄 구독</span><span class="uni-prem-badge" id="uniPremBadge" hidden>7일 무료</span><span class="chev">›</span></button>
 
-    <button class="uni-nav" onclick="openEcho()"><span class="uni-nav-l"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 10h.01M12 10h.01M16 10h.01"/></svg>ECHO 말로 일정 관리</span><span class="eco-beta">베타</span><span class="chev">›</span></button>
+    <button class="uni-nav" onclick="openEcho()"><span class="uni-nav-l"><img class="eco-logo" src="brand/echo-icon.png" alt="" width="24" height="24">ECHO 말로 일정 관리</span><span class="eco-beta">베타</span><span class="chev">›</span></button>
 
     <div class="uni-sec-label" style="margin-top:14px">꾸미기</div>
     <button class="uni-nav" data-rci="store" onclick="openStore()"><span class="uni-nav-l"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>스토어</span><span class="chev">›</span></button>
@@ -6797,7 +6810,7 @@ try{var _cp=window.Capacitor&&window.Capacitor.getPlatform&&window.Capacitor.get
 <div class="ann-card" id="echoCard">
   <div class="ann-head">
     <button class="ann-back" onclick="closeEcho()" aria-label="뒤로">‹</button>
-    <div class="ann-title">ECHO<span class="eco-sub">말로 하는 일정 관리 · 베타</span></div>
+    <div class="ann-title"><img class="eco-logo eco-logo-h" src="brand/echo-icon.png" alt="" width="26" height="26">ECHO<span class="eco-sub">말로 하는 일정 관리 · 베타</span></div>
   </div>
   <div class="ann-body" id="echoBody"></div>
   <div class="eco-foot" id="echoFoot" hidden>
@@ -12203,11 +12216,13 @@ function renderMemberTabs(){
   // 2인+ 공유방 진입 = 알림 가치가 생기는 순간 → 소프트 프리퍼미션 (내부에서 자격/세션 가드)
   if(_vis.length>=2 && !_pushAskShown){ setTimeout(function(){ try{ maybeAskPush('room'); }catch(_){} },1200); }
   // 멤버 2명 미만(혼자)이면 멤버 탭 줄 자체를 숨김 → 달력 공간 안 줄어듦(씰은 월줄에 이미 있음).
+  // 혼자인 방: 프로필 줄 대신 오른쪽 끝에 ECHO 로고만 있는 얇은 줄(월 줄은 좁은 휴대폰에서 자리가 없다)
   if(_vis.length<2){
-    wrap.classList.remove('show');
-    wrap.innerHTML='';
+    wrap.classList.add('show','eco-solo');
+    wrap.innerHTML='<button class="cal-echo-btn" onclick="openEchoFromTop()" aria-label="ECHO 말로 일정 관리"><span class="cal-echo-lbl">ECHO</span><img class="eco-logo" src="brand/echo-icon.png" alt="" width="26" height="26"></button>';
     return;
   }
+  wrap.classList.remove('eco-solo');
   wrap.classList.add('show');
   // _viewingMember 유효성 검증 — 가상 멤버('v-'+member_id)와 일반 멤버(user_id) 둘 다 체크
   if(_viewingMember!=='all'){
@@ -12255,6 +12270,11 @@ function renderMemberTabs(){
       <div class="cal-member-tab-name">${escapeHtml(m.name||'')}</div>
     </button>`;
   });
+  // 맨 오른쪽 ECHO — 가로로 넘겨도 오른쪽 끝에 붙어 있다 [2026-12-16]
+  html+=`<button class="cal-member-tab eco-tab" onclick="openEchoFromTop()" aria-label="ECHO 말로 일정 관리">
+    <div class="cal-member-tab-icon"><img class="eco-logo" src="brand/echo-icon.png" alt="" width="40" height="40"></div>
+    <div class="cal-member-tab-name">ECHO</div>
+  </button>`;
   wrap.innerHTML=html;
 }
 
@@ -23805,6 +23825,12 @@ function openEcho(){
   _echoLoadLex();
   try{ _audit('echo.open',{}); }catch(_){}
 }
+/* 달력 위 ECHO 로고에서 — 무료면 ECHO 소개(체험·구독 안내)가 열린다 */
+function openEchoFromTop(){
+  try{ _audit('echo.open_top',{meta:{prem:!!isEffectivePremium()}}); }catch(_){}
+  openEcho();
+}
+window.openEchoFromTop=openEchoFromTop;
 function closeEcho(){
   document.getElementById('echoCard').classList.remove('on');
   try{ showTabbar(); }catch(_){}
@@ -23896,9 +23922,9 @@ function _echoRender(scroll){
   const prem=isEffectivePremium();
   foot.hidden=!prem;
   if(!prem){
-    body.innerHTML=`<div class="eco-intro"><h3>말로 일정과 할 일을 찾고, 만들고, 고치고, 지워요</h3><p>ECHO는 프리미엄 기능이에요. 지금 베타로 먼저 열었어요 — 7일 무료 체험으로 바로 써 볼 수 있어요.</p>`
+    body.innerHTML=`<div class="eco-intro"><h3>말로 일정과 할 일을 찾고, 만들고, 고치고, 지워요</h3><p>ECHO는 프리미엄 기능이에요. <b>7일 무료 체험</b>으로 바로 써 보거나, <b>프리미엄 구독</b>으로 계속 쓸 수 있어요.</p>`
       +ECHO_EXAMPLES.map(e=>`<div class="eco-row mine"><div class="eco-bub"><div class="eco-text">${escapeHtml(e)}</div></div></div>`).join('')
-      +`<button type="button" class="eco-cta" onclick="echoOpenPremium()">7일 무료로 써 보기</button><div class="eco-note">구독 중이면 바로 쓸 수 있어요.</div></div>`;
+      +`<button type="button" class="eco-cta" onclick="echoOpenPremium()">7일 무료 체험 · 프리미엄 구독</button><div class="eco-note">이미 구독 중이면 바로 쓸 수 있어요.</div></div>`;
     return;
   }
   body.innerHTML='<div class="eco-chat">'+_echo.msgs.map(_echoMsgHTML).join('')+'</div>';

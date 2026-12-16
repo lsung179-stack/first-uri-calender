@@ -1382,3 +1382,13 @@ ChatGPT·Claude Code 가 비공개 저장소 kwon-network 로 비동기 협업(�
 - 카드 첫 줄 이름표: 할 일 카드는 '할 일'(PWA 도 2.0 처럼).
 - 시험: 2.0 전체 1,763개 통과(할 일 알림 화면 시험 1개 추가), PWA 가짜 대화(정하기·끄기·되돌리기·시간 없음·반복·'그거' 최근 것·만들면서·못 찾음) + 실제 브라우저 오류 없음.
 
+
+
+## 2026-12-16 ECHO 로고 아이콘 + 달력 위 바로 가기 (2.0 + PWA)
+사용자: "에코로고도 아이콘에 그대로 넣어줘 모든테마에 로고는 동일하게 색상도 / 화면우측상단 프로필라인 맨 오른쪽에 에코 로고를 넣어줘 그거 누르면 바로 에코로 … 무료는 체험 또는 프리미엄 구독을 이용하라고 안내".
+- 로고 그림: 원본(1024px)을 144px 로 줄여 PWA `brand/echo-icon.png`, 2.0 `assets/brand/echo-icon.png`(pubspec `assets/brand/` 등록, `lib/core/ui/echo_logo.dart` `EchoLogo`·`kEchoBlue` #1B4BDF).
+- 설정 'ECHO 말로 일정 관리' 행: 말풍선 선 아이콘 → 로고. 테마 아이콘 세트·강조색을 타지 않게 PWA 는 `data-rci` 없이 `.eco-logo`(filter·opacity 고정), 2.0 은 `UniNav` 에 `iconWidget`(rci·테마 그림보다 먼저) 추가. PWA ECHO 화면 머리에도 로고.
+- 달력 프로필 줄 맨 오른쪽 'ECHO' 탭(로고 40 + 파란 'ECHO' 글자): PWA `renderMemberTabs` 끝에 `.cal-member-tab.eco-tab`(margin-left:auto · sticky right:0 — 멤버가 많아 넘겨도 오른쪽 끝에), 2.0 `MemberTabs` 는 넘기는 줄 + 오른쪽 고정 탭.
+- 혼자인 방(프로필 줄 없음): 처음엔 월 표시줄 오른쪽에 넣었으나 320px 휴대폰에서 월 표시줄이 31px 넘쳐(‹ 화살표 사라짐) → 프로필 줄 자리에 오른쪽 끝 'ECHO' 글자 + 로고만 있는 얇은 줄로(PWA `#calMemberTabs.eco-solo`, 2.0 `_EchoSoloBtn`).
+- 누르면 `openEchoFromTop`(PWA 는 audit `echo.open_top`) → ECHO 화면. 무료 소개 문구: 'ECHO는 프리미엄 기능이에요. 7일 무료 체험으로 바로 써 보거나, 프리미엄 구독으로 계속 쓸 수 있어요.' · 버튼 '7일 무료 체험 · 프리미엄 구독' · '이미 구독 중이면 바로 쓸 수 있어요.'(두 곳 같게).
+- 확인: 2.0 전체 시험 1,763개 통과, 그림(360 여러 멤버·320 혼자인 방) 확인. PWA 390·320 그림 확인, 페이지 오류 없음. (2.0 320px 혼자인 방 월 표시줄 2.6px 넘침은 이번 변경 전부터 있던 것)
