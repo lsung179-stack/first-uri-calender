@@ -4682,7 +4682,6 @@ try{var _cp=window.Capacitor&&window.Capacitor.getPlatform&&window.Capacitor.get
       <select class="fi" id="remUnit"><option value="1">분 전</option><option value="60">시간 전</option><option value="1440">일 전</option></select>
       <button type="button" class="btn rem-add" onclick="_remAddCustom()">추가</button>
     </div>
-    <div id="remHistWrap" hidden><div class="rem-cap">내가 정한 시간</div><div class="rem-chips" id="remHist"></div></div>
     <div class="rem-cap">알림 받을 시간 (여러 개 고를 수 있어요)</div>
     <div class="rem-chips" id="remChips"></div>
     <div class="mo-actions">
@@ -16003,7 +16002,7 @@ function _syncRemRow(k){
     +'<span class="rem-txt">'+escapeHtml(txt)+'</span>'+(locked?'<span class="rem-badge">프리미엄</span>':'')+'<span class="rem-chev">›</span>';
 }
 let _remK=null,_remInitNull=false,_remPicked=[];
-/* '내가 정한 시간' — 직접 넣었던 시간(기본 목록에 없는 것)을 이 기기에 최근 순으로 8개까지. 2.0 reminder_sheet.dart 와 같은 키·모양 */
+/* 직접 넣었던 시간(기본 목록에 없는 것) — 이 기기에 최근 순 8개, '알림 받을 시간' 목록에 함께 보이고 오른쪽 × 로 지운다. 2.0 reminder_sheet.dart 와 같은 키·모양 */
 const REM_HIST_KEY='uricalv2.remHist', REM_HIST_MAX=8;
 function _remHist(){
   try{ const v=JSON.parse(localStorage.getItem(REM_HIST_KEY)||'[]'); if(!Array.isArray(v)) return [];
@@ -16036,13 +16035,13 @@ function openRemSheet(k){
 }
 function _remRender(){
   const todo=_remK!=='ev';
+  // 기본 목록 + 직접 넣었던 시간(오른쪽 × 로 지움) + 그 밖에 고른 시간 — 짧은 시간부터
   const hist=_remHist();
-  const hw=document.getElementById('remHistWrap'); hw.hidden=!hist.length;
-  document.getElementById('remHist').innerHTML=hist.map(m=>'<button type="button" class="rem-chip rem-hchip'+(_remPicked.includes(m)?' on':'')+'" onclick="_remToggle('+m+')">'+_remLabel(m)
-    +'<span class="rem-x" role="button" aria-label="'+_remLabel(m)+' 목록에서 지우기" onclick="event.stopPropagation();_remHistForget('+m+')">×</span></button>').join('');
-  const all=REM_PRESETS.slice(); _remPicked.forEach(m=>{ if(!all.includes(m)&&!hist.includes(m)) all.push(m); }); all.sort((a,b)=>a-b);
+  const all=REM_PRESETS.slice(); hist.concat(_remPicked).forEach(m=>{ if(!all.includes(m)) all.push(m); }); all.sort((a,b)=>a-b);
   document.getElementById('remChips').innerHTML='<button type="button" class="rem-chip'+(_remPicked.length?'':' on')+'" onclick="_remClear()">알림 없음</button>'
-    +all.map(m=>'<button type="button" class="rem-chip'+(_remPicked.includes(m)?' on':'')+'" onclick="_remToggle('+m+')">'+_remLabel(m)+'</button>').join('');
+    +all.map(m=>{ const mine=hist.includes(m);
+      return '<button type="button" class="rem-chip'+(mine?' rem-hchip':'')+(_remPicked.includes(m)?' on':'')+'" onclick="_remToggle('+m+')">'+_remLabel(m)
+        +(mine?'<span class="rem-x" role="button" aria-label="'+_remLabel(m)+' 목록에서 지우기" onclick="event.stopPropagation();_remHistForget('+m+')">×</span>':'')+'</button>'; }).join('');
 }
 function _remClear(){ _remPicked=[]; _remRender(); }
 function _remToggle(m){
