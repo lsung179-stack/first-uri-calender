@@ -102,6 +102,16 @@ tbody tr:hover{background:rgba(139,58,42,.025)}
 .echo-in{padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:14px;color:var(--ink);min-width:0;flex:1 1 140px}
 select.echo-in{flex:0 0 auto}
 .echo-in:focus{outline:none;border-color:var(--accent)}
+.eu-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.eu-row{display:grid;grid-template-columns:minmax(80px,40%) 1fr auto;gap:10px;align-items:center;font-size:13px;margin:7px 0}
+.eu-row span{color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.eu-row i{height:8px;border-radius:4px;background:rgba(0,0,0,.06);overflow:hidden}
+.eu-row i b{display:block;height:100%;background:var(--accent);border-radius:4px}
+.eu-row em{font-style:normal;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums;min-width:24px;text-align:right}
+.eu-pair{display:flex;align-items:flex-end;gap:2px;width:100%;height:100%;justify-content:center}
+.eu-pair .bar{max-width:12px}
+.eu-b2{background:var(--gold)!important}
+.eu-bars .bar-day{white-space:nowrap}
 .ccard{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:15px}
 .ccard-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;gap:8px}
 .ccard-date{font-size:11.5px;color:var(--sub);white-space:nowrap}
@@ -350,7 +360,7 @@ const TABS=[
   {k:'announce',icon:'📢',label:'공지'},
   {k:'push',icon:'📨',label:'알림'},
   {k:'users',icon:'👥',label:'회원'},
-  {k:'echo',icon:'🗣️',label:'ECHO 학습'},
+  {k:'echo',icon:'🗣️',label:'ECHO'},
   {k:'errors',icon:'🐞',label:'에러'},
   {k:'feedback',icon:'💬',label:'피드백',hidden:true},
 ];
@@ -930,11 +940,11 @@ async function renderErrors(m){
    매시간 모아 후보(echo_candidates)로 만든다. 여기서 승인하면 사전(echo_lexicon)에 들어가 앱이 ECHO 를 열 때마다 바로 쓴다.
    낱말 = 그 낱말만 바꿈(조사 붙어도), 문장 = 문장 통째, 조각 = 어디에 있든 바꿈. 개인정보가 든 후보는 거부.
    ═══════════════════════════════════ */
-let _echoSec='cand', _echoLogF={result:'',q:'',offset:0,rows:[]};
+let _echoSec='use', _echoUseF={days:30,exclAdmin:true}, _echoLogF={result:'',q:'',offset:0,rows:[]};
 const ECHO_MODE={word:'낱말',part:'조각',sentence:'문장'};
 const ECHO_RES={ok:['알아들음','var(--st-done)'],miss:['못 알아들음','var(--st-pending)'],cancel:['취소','var(--gold)']};
 const ECHO_REASON={unknown:'모르는 말',unsupported:'아직 못 하는 일',cancel:'카드 취소',no_match:'일정 못 찾음',no_title:'제목 없음',vague_date:'날짜 모호'};
-const ECHO_KIND={find:'찾기',list:'보기',create:'만들기',move:'옮기기',undo:'되돌리기',help:'도움말',unsupported:'못 하는 일',unknown:'모름'};
+const ECHO_KIND={find:'찾기',list:'보기',create:'만들기',move:'옮기기',undo:'되돌리기',help:'도움말',delete:'지우기',edit:'고치기·알림',todoAdd:'할 일 추가',todoDone:'할 일 완료',todoUndone:'완료 취소',todoDelete:'할 일 지우기',todoList:'할 일 보기',open:'화면 열기',chat:'잡담·농담',yes:'응',no:'아니',unsupported:'못 하는 일',unknown:'모름'};
 async function renderEcho(m){
   let ov=null;
   try{ const {data,error}=await supa.rpc('admin_echo_overview'); if(error)throw error; ov=data; }
@@ -949,24 +959,68 @@ async function renderEcho(m){
     {l:'승인 대기 후보',v:ov.pending||0,e:'아래에서 승인·거부',alert:(ov.pending||0)>0},
     {l:'사전 항목',v:ov.lexicon||0,e:'앱이 ECHO 를 열 때마다 받음'},
   ];
-  const SEC=[['cand','승인 대기 후보'],['lex','사전'],['log','대화 기록'],['done','처리한 후보']];
+  const SEC=[['use','사용 현황'],['cand','승인 대기 후보'],['lex','사전'],['log','대화 기록'],['done','처리한 후보']];
   m.innerHTML=`
-    <div class="page-title">ECHO 학습</div>
-    <div class="page-sub">사용자가 ECHO 에 한 말로 사투리·오타 후보를 모아요. 승인한 것만 모든 사용자에게 바로 반영돼요(앱 업데이트 불필요).</div>
+    <div class="page-title">ECHO</div>
+    <div class="page-sub">얼마나 쓰는지(사용 현황)와, 사용자가 ECHO 에 한 말로 모은 사투리·오타 후보를 봐요. 승인한 후보만 모든 사용자에게 바로 반영돼요(앱 업데이트 불필요).</div>
     <div class="stat-grid">${cards.map(c=>`<div class="stat-card${c.alert?' alert':''}"><div class="sc-label">${c.l}</div><div class="sc-val">${c.v}</div><div class="sc-extra">${esc(c.e)}</div></div>`).join('')}</div>
     <div class="chips">${SEC.map(([k,l])=>`<button class="chip${k===_echoSec?' on':''}" onclick="echoSec('${k}')">${l}</button>`).join('')}</div>
     <div id="echoSecBody"><div class="loading">불러오는 중…</div></div>`;
   drawEchoSec();
 }
-function echoSec(k){ _echoSec=k; document.querySelectorAll('#main .chips .chip').forEach((b,i)=>b.classList.toggle('on',['cand','lex','log','done'][i]===k)); drawEchoSec(); }
+function echoSec(k){ _echoSec=k; document.querySelectorAll('#main .chips .chip').forEach((b,i)=>b.classList.toggle('on',['use','cand','lex','log','done'][i]===k)); drawEchoSec(); }
 async function drawEchoSec(){
   const box=document.getElementById('echoSecBody'); if(!box)return;
   box.innerHTML='<div class="loading">불러오는 중…</div>';
   try{
-    if(_echoSec==='cand'||_echoSec==='done') await drawEchoCand(box,_echoSec==='cand'?'pending':'done');
+    if(_echoSec==='use') await drawEchoUse(box);
+    else if(_echoSec==='cand'||_echoSec==='done') await drawEchoCand(box,_echoSec==='cand'?'pending':'done');
     else if(_echoSec==='lex') await drawEchoLex(box);
     else { _echoLogF.offset=0; _echoLogF.rows=[]; await drawEchoLog(box); }
   }catch(e){ box.innerHTML=errBox(e); }
+}
+/* ECHO 사용 현황(2026-12-16) — RPC admin_echo_stats(기간, 관리자 빼기). 숫자만(사람별 내용 없음).
+   열기 = audit_log 'echo.open'(PWA·2.0, 어디서 열었는지·프리미엄 여부), 한 일 = 'echo.done', 대화 = echo_log(대화 저장을 끈 사람은 빠짐). */
+const ECHO_DONE={create:'일정 만들기',move:'일정 옮기기',edit:'일정 고치기',delete:'일정 지우기',editor:'수정 창으로',delete_flow:'지우기 창으로',
+  todo_add:'할 일 추가',todo_done:'할 일 완료',todo_undone:'완료 취소',todo_delete:'할 일 지우기',todo_remind:'할 일 알림',open:'화면 열기',undo:'되돌리기'};
+function echoUseSet(k,v){ _echoUseF[k]=v; drawEchoSec(); }
+async function drawEchoUse(box){
+  const {data,error}=await supa.rpc('admin_echo_stats',{p_days:_echoUseF.days,p_excl_admin:_echoUseF.exclAdmin}); if(error)throw error;
+  const s=data||{}, n=v=>Number(v||0), pct=(a,b)=>b>0?Math.round(a/b*100)+'%':'-';
+  const cards=[
+    {l:`열어 본 사람 (${s.days}일)`,v:n(s.open_users),e:`${n(s.opens)}번 열림 · 누적 ${n(s.all_time_users)}명`},
+    {l:'다시 찾아온 사람',v:n(s.repeat_users),e:`2일 이상 연 사람 (${pct(n(s.repeat_users),n(s.open_users))})`},
+    {l:'말한 문장',v:n(s.msgs),e:`${n(s.msg_users)}명 · 알아들음 ${pct(n(s.msg_ok),n(s.msgs))}`,alert:n(s.msgs)>=10&&n(s.msg_ok)/Math.max(1,n(s.msgs))<0.7},
+    {l:'ECHO 로 한 일',v:n(s.done),e:`${n(s.done_users)}명이 실제로 처리`},
+    {l:'무료 사용자 관심',v:n(s.free_users),e:`소개 ${n(s.open_free)}번 · 구독 화면으로 ${n(s.prem_view_from_echo)}번`},
+  ];
+  const row=(label,v,tot)=>`<div class="eu-row"><span>${esc(label)}</span><i><b style="width:${tot>0?Math.max(2,Math.round(v/tot*100)):0}%"></b></i><em>${v}</em></div>`;
+  const box2=(title,rows)=>`<div class="chart-card"><div class="chart-title">${title}</div>${rows||'<div class="t-dim">아직 기록이 없어요</div>'}</div>`;
+  const kv=(obj,lab)=>{ const e=Object.entries(obj||{}).sort((a,b)=>b[1]-a[1]); const t=e.reduce((a,x)=>a+x[1],0); return e.map(([k,v])=>row(lab[k]||k,v,t)).join(''); };
+  const daily=s.daily||[], mx=Math.max(1,...daily.map(d=>Math.max(n(d.opens),n(d.msgs))));
+  const step=daily.length>31?7:(daily.length>14?3:1);
+  box.innerHTML=`
+    <div class="chips" style="padding-bottom:10px">
+      ${[7,30,90].map(d=>`<button class="chip${_echoUseF.days===d?' on':''}" onclick="echoUseSet('days',${d})">최근 ${d}일</button>`).join('')}
+      <button class="chip${_echoUseF.exclAdmin?' on':''}" onclick="echoUseSet('exclAdmin',${!_echoUseF.exclAdmin})">관리자 계정 빼기</button>
+    </div>
+    <div class="stat-grid">${cards.map(c=>`<div class="stat-card${c.alert?' alert':''}"><div class="sc-label">${c.l}</div><div class="sc-val">${c.v}</div><div class="sc-extra">${esc(c.e)}</div></div>`).join('')}</div>
+    <div class="chart-card" style="overflow-x:auto;margin-bottom:14px">
+      <div class="chart-title">날마다 — <span style="color:var(--accent)">■ 열기</span> <span style="color:var(--gold)">■ 말한 문장</span></div>
+      <div class="bars eu-bars" style="min-width:${daily.length*16}px">${daily.map((d,i)=>`<div class="bar-col" title="${esc(d.d)} · 열기 ${n(d.opens)}(${n(d.users)}명) · 문장 ${n(d.msgs)}(못 알아들음 ${n(d.miss)}) · 한 일 ${n(d.done)}">
+        <div class="bar-cnt">${n(d.opens)||''}</div>
+        <div class="eu-pair"><div class="bar" style="height:${Math.round(n(d.opens)/mx*100)}%"></div><div class="bar eu-b2" style="height:${Math.round(n(d.msgs)/mx*100)}%"></div></div>
+        <div class="bar-day">${i%step===0||i===daily.length-1?esc(d.d):''}</div></div>`).join('')}</div>
+    </div>
+    <div class="eu-grid">
+      ${box2('어디서 열었나',n(s.opens)?row('달력 위 마크',n(s.from_top),n(s.opens))+row('설정 › ECHO',n(s.from_settings),n(s.opens)):'')}
+      ${box2('어느 앱에서',n(s.opens)?row('웹(PWA)',n(s.app_pwa),n(s.opens))+row('앱 2.0',n(s.app_20),n(s.opens)):'')}
+      ${box2('한 사람이 연 횟수',n(s.open_users)?row('1번',n(s.users_1),n(s.open_users))+row('2~5번',n(s.users_2_5),n(s.open_users))+row('6번 이상',n(s.users_6p),n(s.open_users)):'')}
+      ${box2('말한 결과',n(s.msgs)?row('알아들음',n(s.msg_ok),n(s.msgs))+row('못 알아들음',n(s.msg_miss),n(s.msgs))+row('취소',n(s.msg_cancel),n(s.msgs)):'')}
+      ${box2('말한 종류',kv(s.msg_kinds,ECHO_KIND))}
+      ${box2('ECHO 로 한 일',kv(s.done_kinds,ECHO_DONE))}
+    </div>
+    <div class="echo-note" style="margin-top:14px">기준: 열기·한 일은 앱이 남기는 사용 기록(사람별 내용 없음), 말한 문장은 'ECHO 대화 저장'을 켠 사람 것만(90일 보관) 세요. 앱 2.0 의 열기·한 일 기록은 다음 2.0 빌드부터 쌓여요.</div>`;
 }
 function echoModeSel(id,v){ return `<select id="${id}" class="echo-in">${Object.keys(ECHO_MODE).map(k=>`<option value="${k}"${k===v?' selected':''}>${ECHO_MODE[k]}</option>`).join('')}</select>`; }
 async function drawEchoCand(box,which){

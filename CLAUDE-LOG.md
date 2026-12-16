@@ -1395,3 +1395,12 @@ ChatGPT·Claude Code 가 비공개 저장소 kwon-network 로 비동기 협업(�
 
 - **같은 날 다시(사용자 "메타뮤즈처럼 테두리는 없애고 오른쪽 고정위치로 … 멤버가 많으면 특정위치에서 더 안늘어나고 옆으로 드래그")**: 프로필 줄 'ECHO' 탭(로고 네모 + 글자) → 테두리·바탕·글자 없는 파란 e 마크(원본 echo-mark.png 를 잘라 144px, PWA `brand/echo-mark.png`·2.0 `assets/brand/echo-mark.png`, `EchoMark`)를 줄 오른쪽에 고정. 멤버 줄은 마크 왼쪽 칸에서만 옆으로 넘기고 끝 18px 흐리게(PWA `#calMemberTabs.eco-wrap > .cal-mt-scroll` + mask-image, 2.0 `Expanded`+`ShaderMask`). 혼자인 방도 마크만. 달력 공유 그림에선 마크를 숨김(`_prepMonthCapture`). 설정 행 아이콘은 그대로(크림 네모 로고). 확인: 2.0 전체 시험 통과, 그림(2.0 360 여러 멤버·320 혼자 방, PWA 390 일곱 멤버·320 혼자 방).
 - **같은 날 또(사용자 "설정에 아이콘도 테두리는 없애줘")**: 설정 'ECHO 말로 일정 관리' 행 아이콘과 PWA ECHO 화면 머리 로고도 크림 네모(`echo-icon.png`) → 테두리 없는 마크(`echo-mark.png`, `.eco-logo` 의 둥근 모서리·테두리 그림자 뺌). 2.0 `UniNav(iconWidget: EchoMark(size: 24))`, 안 쓰게 된 `EchoLogo`·`kEchoBlue`·`assets/brand/echo-icon.png` 삭제. (로고 새 디자인은 사용자가 외부 도구로 정하기로 — 바뀌면 이 마크 그림 두 파일만 갈아 끼우면 된다.) 2.0 전체 시험 통과.
+
+## 2026-12-16 ECHO 이름 정리·화면 테두리 없애기·관리자 '사용 현황' (2.0 + PWA + DB)
+- 사용자: "에코탭 내에도 테두리는 없애줘 / Echo말로 일정 관리를 그냥 ECHO로 변경해줘 그리고 운영자페이지에 사람들이 ECHO를 얼마나 이용하는지 등의 정보를 수집해줘".
+- **이름**: 설정 줄 'ECHO 말로 일정 관리' → 'ECHO'(PWA `index.html` 설정 줄, 2.0 `settings_screen.dart`). 달력 위 마크의 읽어 주기 이름은 'ECHO 열기'.
+- **테두리**: ECHO 화면 안 ECHO 말풍선·일정 줄·확인 카드·고르기 칩·입력 칸·아래 입력 줄 윗선의 테두리를 뺐다(바탕색 차이로만 구분, 입력 칸은 누르면 PWA 강조색 안쪽 선). 2.0 공용 입력 칸 `UriInput` 에 `borderless` 를 더해 ECHO 만 씀. 색 견본(고른 표시)·'아니요' 같은 버튼 테두리는 그대로.
+- **사용 기록**: `echo.open` 한 줄에 어디서 열었는지(`from` settings|top)·앱(`app` pwa|2.0)·프리미엄 여부(`prem`)를 담는다 — PWA `_echoFrom`(옛 `echo.open_top` 은 더 안 남김), 2.0 은 처음으로 audit_log 에 `echo.open`·`echo.done` 을 남긴다(`EchoApi.audit`, `AppNav.echoFrom`, 기존 Firebase `echo_done` 자리마다 `_done()`). 문장은 담지 않는다(문장은 원래대로 echo_log, 끌 수 있음).
+- **관리자 페이지**: 탭 이름 'ECHO 학습' → 'ECHO', 첫 칸 '사용 현황'(기본) — 기간 7·30·90일, 관리자 계정 빼기, 카드 5개(열어 본 사람·다시 찾아온 사람·말한 문장과 알아들은 비율·ECHO 로 한 일·무료 사용자 관심과 구독 화면 이동), 날마다 막대(열기·말한 문장), 들어온 길·앱·한 사람이 연 횟수·말한 결과·말한 종류·한 일 종류. RPC `admin_echo_stats(p_days int, p_excl_admin bool)` — SECURITY DEFINER, `auth.uid() is distinct from` 관리자, anon 실행 회수, 숫자만. 시험: 관리자 실행 결과 확인(롤백), 무료 계정 'forbidden', anon 권한 없음.
+- 개인정보처리방침: '앱 이용 기록'이 이미 들어 있어 바꾸지 않음.
+- 확인: 2.0 ECHO 시험 36개 + 전체 시험, 관리자 화면 1200·390px 그림(가짜 숫자) 확인.

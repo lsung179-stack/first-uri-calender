@@ -22,7 +22,7 @@
 | 비밀값 유출 | 키는 Supabase 시크릿·Vault 에만. 저장소엔 없음(2026-12-01 두 저장소 확인) | — |
 | 이름 위장 | 일정 만든 사람(`created_by`)·할 일 완료한 사람(`done_by`)은 서버가 로그인한 본인으로 채움. 예외 하나(2026-12-15): 다른 사람이 만든 일정을 지운 **그 사람이 하루 안에 같은 id·같은 내용으로 다시 넣으면** 원래 만든 사람을 되살림(되돌리기) — 기록(`app_private.event_creator_keep`)은 서버 트리거만 쓰고 앱에선 읽지도 쓰지도 못함, 내용이 한 글자라도 다르면 본인으로, 일정 내용은 담지 않고 id·해시만, 하루 뒤 삭제 | 트리거 `events_created_by`·`events_keep_creator` |
 | 말로 일정 관리(ECHO)에서 모은 문장 | 본인 넣기만·읽기는 관리자만(본인도 못 읽음), 1인 하루 50줄, 200자, 90일 뒤 자동 삭제, 탈퇴 시 함께 삭제, 화면에서 끌 수 있음(2026-12-15) | `echo_misses`, 트리거 `app_private.echo_misses_cap`, pg_cron `echo-misses-purge` |
-| ECHO 대화 기록·학습 사전 | `echo_log`: 본인 넣기만·읽기는 관리자 함수로만(사용자는 md5 앞 6자리로만 표시), 1인 하루 300줄·200자·시각은 서버가 정함, 90일 뒤 삭제, 끌 수 있음. `echo_candidates`: 관리자만. `echo_lexicon`: 로그인 사용자 읽기만, 쓰기는 관리자 함수(`admin_echo_*`, `auth.uid() is distinct from` 관리자 확인 + anon 실행 회수)로만 — 승인 전엔 아무것도 반영 안 됨(2026-12-15) | 트리거 `app_private.echo_log_cap`, pg_cron `echo-log-purge`·`echo-collect`, 마이그레이션 uri-calendar-app `20261215_echo_learning.sql` |
+| ECHO 대화 기록·학습 사전 | `echo_log`: 본인 넣기만·읽기는 관리자 함수로만(사용자는 md5 앞 6자리로만 표시), 1인 하루 300줄·200자·시각은 서버가 정함, 90일 뒤 삭제, 끌 수 있음. `echo_candidates`: 관리자만. `echo_lexicon`: 로그인 사용자 읽기만, 쓰기는 관리자 함수(`admin_echo_*`, `auth.uid() is distinct from` 관리자 확인 + anon 실행 회수)로만 — 승인 전엔 아무것도 반영 안 됨(2026-12-15). 사용 현황 `admin_echo_stats`(2026-12-16)도 같은 관리자 확인 + anon 회수, 숫자만 돌려줌 | 트리거 `app_private.echo_log_cap`, pg_cron `echo-log-purge`·`echo-collect`, 마이그레이션 uri-calendar-app `20261215_echo_learning.sql` |
 
 ## 2. 해킹 시나리오별 위험과 대비
 
