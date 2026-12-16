@@ -1532,3 +1532,16 @@ ChatGPT·Claude Code 가 비공개 저장소 kwon-network 로 비동기 협업(�
 - 관리자 'ECHO › 사용 현황 › 어디서 열었나'에 '홈 화면 위젯' 줄 — RPC `admin_echo_stats` 에 `from_widget`(라이브 적용, 마이그레이션 파일 갱신).
 
 **검증.** `auth_logic_test`(링크 해석), `auth_deeplink_test`(위젯 링크 → 캘린더 탭 → ECHO, from=widget), `echo_screen_test` 2개(위젯=커서·통계 from, 설정=커서 없음, 무료=소개), 2.0 전체 시험. Android 위젯은 `tool/widgets/render/run.sh`(aapt2 는 `apt-get install aapt`)로 4개 테마 그려 확인 — '이번 주' 머리의 방 이름이 안 보이는 건 원래부터 이 도구의 한계(변경 전 그림도 같음). iOS 는 이 환경에서 컴파일 불가 — 괄호 균형만 확인, Codemagic iOS 빌드로 확인할 것.
+
+
+## 2026-12-16 — ECHO: 'ECHO 에게 거는 말'(에코 뭐해 · 너 뭐하냐고 …) 잡담으로 (2.0 + PWA)
+
+**제보.** "에코 뭐해" → 이번 주 일정 목록, "아니 너 뭐하냐고" → '"너 뭐하냐고" 일정을 찾지 못했어요'. 사용자 "이 정도 농담도 안 되나??".
+
+**바뀐 것.** 잡담 표(2.0 `echo_parse.dart` `_reBanter` / PWA `RE_BANTER`)에 ECHO 에게 거는 말 7종 — 앞에 '아니·근데·야·에코(야)·너·넌·니가 …'(부름·군말, `_reToEcho`/`RE_TO_ECHO`)가 붙어도 됨:
+- doing '뭐해·뭐하니·뭐하냐(고)·뭐하고 있어·뭐하는 중이야·지금 뭐해' — 대답 두 가지 번갈아(일정 지키고 있었어요 / 불러 주길 기다리고 있었어요).
+- howru '잘 지내·기분 어때·밥 먹었어·잘 잤어·(너) 괜찮아'(그냥 '괜찮아'는 예전처럼 '아니'), real '너 사람이야·AI야·로봇이야', age '몇 살이야', sorry '바보(야)·멍청해·말귀를 못 알아듣네·왜 이래', sing '노래 불러줘', bye '잘 자·굿나잇·다음에 봐·이따 봐'.
+- '오늘/내일/주말에/토요일에 뭐해'·'내일 봐'처럼 날짜가 붙으면 예전처럼 일정 보기.
+- 대답 문장 2.0 `echoBanter` / PWA `_echoBanter`(같은 문장).
+
+**검증.** 공통 시험 문장 `test/fixtures/echo_cases.txt` 에 30줄 추가, PWA·2.0 38문장 결과 같음(node 로 index.html ECHO+ECHO_LEARN 불러 비교), `echo_screen_test` '농담·잡담'에 제보 문장, 2.0 전체 시험, PWA 스크립트 문법.

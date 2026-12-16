@@ -23257,12 +23257,22 @@ const ECHO=(function(){
   const RE_WEATHER=/날씨|미세\s*먼지|기온|(?:^|\s)(?:비|눈)\s*(?:와|오|올|내려|내리)/;
   /* 농담해 달라는 말 · 잡담(말 전체가 이것일 때만) — 2.0 echo_parse.dart _reJoke·_reBanter 와 같은 규칙 */
   const RE_JOKE=/농담|아재\s*개그|개그\s*(?:해|하나|좀|쳐)|웃긴\s*(?:얘기|이야기|거|말|소리)|재미\s*있는\s*(?:얘기|이야기|거|말)|재밌는\s*(?:얘기|이야기|거|말)|웃겨\s*(?:줘|봐|주라|볼래|주세요)|드립\s*(?:쳐|해|하나)|^(?:나\s*)?(?:좀\s*)?웃겨\s*줘/;
+  /* ECHO 에게 거는 말 앞의 부름·군말('아니 너 …' '에코야 …') — 2.0 _reToEcho */
+  const RE_TO_ECHO='^(?:(?:아니|아니야|근데|그런데|그래서|그니까|야|저기|헤이|에코야|에코|echo|너|넌|너는|니|니가|네가)\\s*)*';
   const RE_BANTER=[
     [/^(?:나\s*)?(?:너무\s*|진짜\s*|완전\s*|좀\s*)?심심(?:해|하다|해요|하네|한데|함|하당)$/,'bored'],
     [/^(?:에코\s*)?(?:너\s*)?(?:사랑해|사랑해요|좋아해|좋아해요|귀여워|귀엽다|귀여워요|똑똑하네|똑똑해|똑똑하다|멋져|멋지다)$/,'love'],
     [/^(?:나\s*)?(?:너무\s*|진짜\s*|완전\s*|오늘\s*|좀\s*)*(?:피곤해|피곤하다|피곤해요|졸려|졸리다|졸려요|힘들어|힘들다|힘들어요|지쳤어|지친다|지쳐|우울해|우울하다|짜증나|짜증난다)$/,'tired'],
     [/^(?:나\s*)?(?:너무\s*|진짜\s*|완전\s*)?배\s*(?:고파|고프다|고파요|고픔)$/,'hungry'],
     [/^(?:하하+|크크+|ㅋ+|ㅎ+|웃기네|웃기다|웃겨|재밌네|재밌다|재밌어|재미있네|재미있다)$/,'laugh'],
+    /* ECHO 에게 거는 말(2026-12-16 — "에코 뭐해 · 너 뭐하냐고"). '오늘 뭐해' 처럼 날짜가 붙으면 일정 보기 그대로 */
+    [new RegExp(RE_TO_ECHO+'(?:지금\\s*)?뭐\\s*(?:해|해요|하(?:니|냐|나|세요|셔|냐고|냐구|냐니까|는\\s*중(?:이야|이에요)?|고\\s*있(?:어|니|냐|어요|나)?))$'),'doing'],
+    [new RegExp(RE_TO_ECHO+'(?:잘\\s*지내(?:요|니|냐|지|나)?|요즘\\s*어때(?:요)?|기분\\s*(?:어때|좋아|어때요|좋아요)|컨디션\\s*어때|괜찮아|괜찮니|밥\\s*(?:은\\s*)?먹었(?:어|니|냐|어요)|잘\\s*잤(?:어|니|냐|어요))$'),'howru'],
+    [new RegExp(RE_TO_ECHO+'(?:사람|인간|ai|에이아이|인공\\s*지능|로봇|기계|챗\\s*gpt|지피티|gpt)(?:이야|야|이니|니|이냐|냐|이에요|예요|임|인가|인가요|이지|지)$','i'),'real'],
+    [new RegExp(RE_TO_ECHO+'(?:몇\\s*살|나이(?:가|는)?\\s*(?:몇|몇\\s*살|어떻게\\s*돼))(?:이야|야|이니|니|이냐|냐|예요|에요|살|이에요)?$'),'age'],
+    [new RegExp(RE_TO_ECHO+'(?:바보|바보야|멍청이|멍청해|멍청하네|답답해|답답하네|못\\s*알아\\s*듣네|(?:말을?|말귀를?)\\s*못\\s*알아\\s*듣(?:네|냐|니)|왜\\s*이래|왜\\s*그래|이상해|이상하네|별로야|별로네)$'),'sorry'],
+    [new RegExp(RE_TO_ECHO+'(?:노래|춤)\\s*(?:좀\\s*)?(?:불러|해|춰)\\s*(?:줘|봐|주세요|줄래|볼래)?$'),'sing'],
+    [/^(?:에코\s*|에코야\s*)?(?:잘\s*자(?:요)?|굿\s*나잇|굿밤|바이(?:바이)?|빠이|잘\s*있어|다음에\s*(?:또\s*)?봐|나중에\s*봐|이따\s*봐|안녕히\s*(?:계세요|주무세요))$/,'bye'],
   ];
   /* ── 맞춤 알림(2026-12-16) ── '회의 30분 전에 알려줘' · '내일 3시 회의 추가하고 5분 전, 2시간 전에 알려줘' · '그거 알림 꺼줘' · '회의 알림 기본으로'
      2.0 echo_parse.dart _parseRemind 와 같은 규칙 — 바꾸면 두 곳 함께(공통 시험 문장 echo_cases.txt) */
@@ -24525,6 +24535,15 @@ function _echoBanter(what,seed){
     case 'tired': return '오늘도 고생 많으셨어요. 내일 일정은 제가 기억하고 있을게요. "내일 뭐 있어?"라고 물어봐 주세요.';
     case 'hungry': return '맛있는 거 꼭 챙겨 드세요! 약속이라면 "토요일 저녁 7시 맛집 추가"처럼 넣어 드릴게요.';
     case 'laugh': return '웃어 주셔서 저도 기뻐요. 하나 더 해 드릴까요? "농담해줘"라고 해 주세요.';
+    case 'doing': return Math.abs(seed)%2===0
+      ? '저요? 여기서 일정 지키고 있었어요. 😄 이번 주 일정이 궁금하면 "이번 주 뭐 있어?"라고 물어봐 주세요.'
+      : '불러 주길 기다리고 있었어요! 일정 넣을 거 있으면 "내일 3시 회의 추가"처럼 말해 주세요.';
+    case 'howru': return '덕분에 잘 지내요! 오늘도 일정 챙길 준비 됐어요. 오늘 하루는 어떠세요?';
+    case 'real': return '저는 우리 캘린더 안에 사는 일정 도우미 ECHO예요. 말로 일정을 찾고, 넣고, 고쳐 드려요.';
+    case 'age': return '이제 막 태어난 베타라 나이로 치면 아기예요. 그래도 일정 챙기는 건 자신 있어요!';
+    case 'sorry': return '앗, 아직 배우는 중이라 그래요. 😥 알아듣지 못한 말은 더 잘 알아듣게 고치는 데 써요. "도움말"이라고 하면 할 수 있는 말을 알려 드려요.';
+    case 'sing': return '노래는 아직 못 배웠어요. 대신 농담 하나 해 드릴까요? "농담해줘"라고 해 주세요.';
+    case 'bye': return '네, 또 불러 주세요! 일정은 제가 잘 챙겨 둘게요.';
   }
   return '무엇을 도와 드릴까요? "도움말"이라고 하면 할 수 있는 말을 알려 드려요.';
 }
@@ -24538,7 +24557,9 @@ function _echoChat(c){
     case 'time': _echoOk(); _echoReply('지금은 '+ECHO.fmtTime(ECHO.pad2(now.getHours())+':'+ECHO.pad2(now.getMinutes()))+'이에요.'); return;
     case 'date': _echoOk(); _echoReply(ECHO.fmtDate(c.date||T,T)+'이에요.'); return;
     case 'holiday': _echoOk(); _echoReply((c.title||'')+' — '+ECHO.fmtDate(c.date||T,T)+'이에요.'); return;
-    case 'joke': case 'bored': case 'love': case 'tired': case 'hungry': case 'laugh': _echoOk(); _echoReply(_echoBanter(c.what,c.what==='joke'?_echoJokeSeed++:0)); return;
+    case 'joke': case 'bored': case 'love': case 'tired': case 'hungry': case 'laugh':
+    case 'doing': case 'howru': case 'real': case 'age': case 'sorry': case 'sing': case 'bye':
+      _echoOk(); _echoReply(_echoBanter(c.what,(c.what==='joke'||c.what==='doing')?_echoJokeSeed++:0)); return;
     case 'weather': _echoMiss('unsupported'); _echoReply('날씨는 아직 알려 드리지 못해요. 일정이라면 "내일 뭐 있어?"처럼 물어봐 주세요.'); return;
     default: _echoOk(); _echoReply('무엇을 도와 드릴까요? "도움말"이라고 하면 할 수 있는 말을 알려 드려요.');
   }
