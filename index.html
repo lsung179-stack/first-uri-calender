@@ -4113,6 +4113,48 @@ body.fs-on .dd-card-s,body.fs-on .dd-card-n{white-space:normal;word-break:keep-a
 .todo-card-done .td-doneby-name{color:#4f7d4f;font-weight:700}
 .td-doneby{display:inline-flex;align-items:center;gap:3px;background:rgba(79,125,79,.13);color:#4f7d4f;border-radius:99px;padding:1px 8px;font-size:calc(10.5px*var(--fsk,1));font-weight:700;line-height:1.5;white-space:nowrap;text-decoration:none}
 .wk-empty{font-size:calc(12px*var(--fsk,1));color:var(--mute);padding:3px 0}
+/* 시간표(2026-12-16) — 좁은 칸이라 글씨는 1.15배까지만 커진다 */
+.wk-style-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 14px 4px}
+.wk-style-bar[hidden]{display:none}
+.wk-style-bar .cal-view-seg button{padding:4px 10px}
+.cal-tt{flex:1;min-height:0;display:flex;flex-direction:column;transition:opacity .2s ease;--tt-a:.22;--tt-fk:min(var(--fsk,1),1.15)}
+.cal-tt[hidden]{display:none}
+.cal-tt.fading{opacity:.35}
+.tt-head,.tt-allday{display:flex;padding-left:40px;padding-right:6px}
+.tt-hd{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:3px 0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tt-head.day .tt-hd{flex-direction:row;justify-content:center;gap:6px}
+.tt-dow{font-size:calc(10.5px*var(--tt-fk));font-weight:600;color:var(--sub)}
+.tt-num{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--ff-serif);font-size:calc(14px*var(--tt-fk));color:var(--text);font-variant-numeric:tabular-nums;line-height:1}
+.tt-hd.sun .tt-dow,.tt-hd.sun .tt-num{color:var(--sun)}
+.tt-hd.sat .tt-dow,.tt-hd.sat .tt-num{color:var(--sat)}
+.tt-hd.today .tt-num{background:var(--accent);color:var(--card)}
+.tt-allday{position:relative;padding-top:2px;padding-bottom:3px;border-bottom:1px solid var(--borderL,rgba(139,58,42,.10))}
+.tt-allday.empty{padding:0}
+.tt-allday-lab{position:absolute;left:0;top:5px;width:34px;text-align:right;font-size:calc(9.5px*var(--tt-fk));color:var(--mute)}
+.tt-adc{flex:1;min-width:0;padding:0 1.5px;display:flex;flex-direction:column;cursor:pointer}
+.tt-chip{margin-top:2px;padding:2px 4px;border-radius:4px;font-size:calc(10px*var(--tt-fk));font-weight:600;line-height:1.2;color:#fff;white-space:nowrap;overflow:hidden;border:1.2px solid transparent;cursor:pointer}
+.tt-chip.outline{background:transparent!important}
+.tt-more{font-size:calc(10px*var(--tt-fk));font-weight:700;color:var(--sub);text-align:center;padding-top:1px}
+.tt-scroll{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding:8px 0 calc(96px + env(safe-area-inset-bottom))}
+.tt-body{position:relative}
+.tt-hl{position:absolute;left:40px;right:6px;height:1px;background:var(--borderL,rgba(139,58,42,.10))}
+.tt-hlab{position:absolute;left:0;width:35px;text-align:right;font-size:calc(9.5px*var(--tt-fk));line-height:1.2;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tt-vl{position:absolute;top:0;bottom:0;width:1px;background:var(--borderL,rgba(139,58,42,.10));opacity:.45}
+.tt-cols{position:absolute;top:0;bottom:0;left:40px;right:6px;display:flex}
+.tt-col{position:relative;flex:1;min-width:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tt-col.today{background:rgba(139,58,42,.035)}
+.tt-blk{position:absolute;box-sizing:border-box;border-left:3px solid;border-radius:4px;padding:2px 2px 1px 6px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column}
+.tt-blk.cp{padding-left:3px}
+.tt-bt{display:-webkit-box;-webkit-box-orient:vertical;font-size:calc(12.5px*var(--tt-fk));font-weight:600;line-height:1.2;color:var(--text);overflow:hidden;overflow-wrap:anywhere;flex-shrink:1;min-height:0}
+.tt-blk.cp .tt-bt{font-size:calc(10.5px*var(--tt-fk))}
+.tt-bm{font-size:calc(10.5px*var(--tt-fk));line-height:1.2;color:var(--sub);white-space:nowrap;overflow:hidden;font-variant-numeric:tabular-nums;flex:none}
+.tt-blk.cp .tt-bm{font-size:calc(9.5px*var(--tt-fk))}
+.tt-blk.done .tt-bt{color:var(--mute);text-decoration:line-through}
+.tt-now{position:absolute;left:-4px;right:0;height:8px;display:flex;align-items:center;pointer-events:none;z-index:2}
+.tt-now i{width:8px;height:8px;border-radius:50%;background:var(--accent);flex:none}
+.tt-now b{flex:1;height:1.5px;background:var(--accent)}
+body[data-theme="camp"] .cal-tt{--tt-a:.34}
+body[data-theme="camp"] .tt-col.today{background:rgba(255,255,255,.06)}
 body[data-theme="camp"] .td-doneby{color:#a9d8a2;background:rgba(169,216,162,.14)}
 body[data-theme="camp"] .todo-card-done .td-doneby-name{color:#a9d8a2}
 body[data-theme="camp"] .cal-view-seg{background:rgba(255,255,255,.10)}
@@ -4991,8 +5033,15 @@ try{var _cp=window.Capacitor&&window.Capacitor.getPlatform&&window.Capacitor.get
   <div class="cal-grid" id="calGrid">
     <!-- renderMonthly()가 여기 채움 -->
   </div>
+  <!-- 주간 보기 모양 [목록 | 시간표] · 시간표면 [주 | 하루] (2026-12-16) -->
+  <div class="wk-style-bar" id="calWeekStyle" hidden>
+    <div class="cal-view-seg" id="ttStyleSeg" role="group" aria-label="주간 보기 모양"><button type="button" data-v="list" onclick="setWeekStyle('list')">목록</button><button type="button" data-v="time" onclick="setWeekStyle('time')">시간표</button></div>
+    <div class="cal-view-seg" id="ttRangeSeg" role="group" aria-label="시간표 범위"><button type="button" data-v="week" onclick="setTtRange('week')">주</button><button type="button" data-v="day" onclick="setTtRange('day')">하루</button></div>
+  </div>
   <!-- 주간 보기 — renderWeekList()가 채움(월 보기일 땐 숨김) -->
   <div class="cal-week-list" id="calWeekList" hidden></div>
+  <!-- 시간표 — renderTimetable()이 채움(2026-12-16, 2.0 time_table.dart 와 같은 규칙) -->
+  <div class="cal-tt" id="calTimeTable" hidden></div>
   <button class="cal-fab" id="calFab" onclick="calFabAdd()" aria-label="일정 추가" style="display:none">+</button>
 </div>
 
@@ -23102,6 +23151,31 @@ const ECHO=(function(){
     return null;
   }
 
+  /* ── 시간표 — '오늘 시간표' · '내일 시간표 보여줘' · '이번 주 시간표' · '금요일 시간표' (2026-12-16, 2.0 _parseTimetable 과 같은 규칙)
+     날짜 하나면 하루(what:'day'), 말이 없거나 주·달이면 그 주(what:'week'). 다른 말이 남았는데 넣기·지우기·옮기기 말이면 일정 말 ── */
+  const RE_TIMETABLE=/(?:주간\s*)?(?:시간\s*표|타임\s*테이블)(?:로|으로|를|을|은|는|에서)?/gi;
+  const RE_TT_TAIL=/^(봐|봐줘|볼래|보기|보자|볼게|확인|확인해|확인해줘|켜줘|화면|창|좀|바꿔|바꿔줘|바꿔주세요|변경|변경해|변경해줘|전환해줘|보기로)$/;
+  function parseTimetable(text,today){
+    RE_TIMETABLE.lastIndex=0;
+    if(!RE_TIMETABLE.test(text)) return null;
+    const toks=text.replace(RE_TIMETABLE,' ').split(' ').filter(Boolean);
+    while(toks.length&&(RE_OPEN_TAIL.test(toks[toks.length-1])||RE_TT_TAIL.test(toks[toks.length-1]))) toks.pop();
+    const rest=toks.join(' ').replace(/(의|에)$/,'').trim();
+    if(rest&&(RE_CREATE.test(text)||RE_DELETE.test(text)||RE_MOVE.test(text))) return null;
+    const day=/하루/.test(rest);
+    const r2=rest.replace(/하루(?:\s*짜리)?/g,' ').trim();
+    if(!r2) return C('open',{screen:'timetable',date:today,what:day?'day':'week'});
+    const sc=scan(r2,today,false);
+    if(!sc.dates.length||!sc.dates[0].date) return null;
+    const f=sc.dates[0];
+    let d=forAsk(f,false)||f.date;
+    if(f.span==='week'||f.span==='month'){
+      if(f.span==='month'&&d.getFullYear()===today.getFullYear()&&d.getMonth()===today.getMonth()) d=today;
+      return C('open',{screen:'timetable',date:d,what:day?'day':'week'});
+    }
+    return C('open',{screen:'timetable',date:d,what:'day'});
+  }
+
   /* ── 할 일 ── */
   const TODO_SRC='할\\s*일|할일|투두|todo|체크\\s*리스트';
   const RE_TODO_WORD=new RegExp(TODO_SRC,'i'), RE_TODO_WORD_G=new RegExp(TODO_SRC,'gi');
@@ -23316,6 +23390,7 @@ const ECHO=(function(){
     if(/^(?:새\s*)?방\s*(?:하나\s*)?(?:만들어|만들기|만들래|생성|추가)(?:해)?(?:줘|주세요|줄래)?$/.test(text)) return C('open',{screen:'create_room'});
     const rm=parseRemind(text,today,now); if(rm) return rm;
     if(/알림(?:을|를|은|이)?\s*(?:좀\s*)?(?:켜|꺼|끄)/.test(text)) return C('unsupported',{what:'settings'});
+    const tt=parseTimetable(text,today); if(tt) return tt;
     const op=parseOpen(text,today); if(op) return op;
     if(/디데이|d-?day|D데이/i.test(text)&&RE_CREATE.test(text)) return C('unsupported',{what:'dday'});
     if(/(테마|글씨|글자\s*크기|글꼴|폰트|배경|위젯|다크\s*모드|프로필\s*사진|닉네임|언어)/.test(text)&&/바꿔|바꾸|변경|켜|꺼줘|끄|키워|줄여|크게|작게|설정해/.test(text)&&!RE_CREATE.test(text)) return C('unsupported',{what:'settings'});
@@ -24006,7 +24081,7 @@ function _echoHandle(raw){
   switch(c.kind){
     case 'help':
       _echoOk();
-      _echoReply('이렇게 말할 수 있어요.\n· 찾기: "치과 언제야?"\n· 보기: "내일 뭐 있어?" "이번 주 일정"\n· 만들기: "금요일 저녁 7시 가족 외식 추가"\n· 반복: "매주 월요일 10시 회의 추가" "매달 25일 월급 추가"\n· 방·색까지: "가족방에 빨간색으로 저녁 약속 추가"\n· 옮기기: "치과 하루 미뤄" "그거 목요일로 옮겨" "회의 30분 늦춰" "3시 회의 4시로 옮겨"\n· 지우기: "내일 회식 지워" "오늘 만든 회식 삭제해줘"\n· 고치기: "치과 제목 정형외과로 바꿔" "회식 빨간색으로 바꿔" "치과 메모에 보험증 챙기기 적어"\n· 알림: "회의 30분 전에 알려줘" "내일 3시 회의 추가하고 5분 전, 1시간 전에 알려줘" "회의 알림 꺼줘" "장보기 할 일 10분 전에 알려줘"\n· 할 일: "우유 사기 할 일 추가" "우유 사기 완료" "오늘 할 일 뭐 있어?"\n· 화면: "설정 열어" "스토어 열어" "가족방으로 가" "다음 달로 가"\n· 되돌리기: "방금 거 되돌려"\n· 쉬어 가기: "농담해줘"\n\n달력에서 할 수 있는 일은 ECHO도 할 수 있어요. 반복·함께·여러 날 일정은 범위를 한 번 더 물어보고, 여러 방에 넣은 일정은 모든 방에서 함께 바꿔요.',{examples:true}); return;
+      _echoReply('이렇게 말할 수 있어요.\n· 찾기: "치과 언제야?"\n· 보기: "내일 뭐 있어?" "이번 주 일정"\n· 만들기: "금요일 저녁 7시 가족 외식 추가"\n· 반복: "매주 월요일 10시 회의 추가" "매달 25일 월급 추가"\n· 방·색까지: "가족방에 빨간색으로 저녁 약속 추가"\n· 옮기기: "치과 하루 미뤄" "그거 목요일로 옮겨" "회의 30분 늦춰" "3시 회의 4시로 옮겨"\n· 지우기: "내일 회식 지워" "오늘 만든 회식 삭제해줘"\n· 고치기: "치과 제목 정형외과로 바꿔" "회식 빨간색으로 바꿔" "치과 메모에 보험증 챙기기 적어"\n· 알림: "회의 30분 전에 알려줘" "내일 3시 회의 추가하고 5분 전, 1시간 전에 알려줘" "회의 알림 꺼줘" "장보기 할 일 10분 전에 알려줘"\n· 할 일: "우유 사기 할 일 추가" "우유 사기 완료" "오늘 할 일 뭐 있어?"\n· 화면: "설정 열어" "스토어 열어" "가족방으로 가" "다음 달로 가" "내일 시간표 보여줘"\n· 되돌리기: "방금 거 되돌려"\n· 쉬어 가기: "농담해줘"\n\n달력에서 할 수 있는 일은 ECHO도 할 수 있어요. 반복·함께·여러 날 일정은 범위를 한 번 더 물어보고, 여러 방에 넣은 일정은 모든 방에서 함께 바꿔요.',{examples:true}); return;
     case 'undo':
       _echoOk();
       // '취소' 한마디 — 방금 물어본 것이 있으면 그것을 취소, 없으면 마지막으로 한 일을 되돌린다
@@ -24616,11 +24691,12 @@ function _echoOpen(c){
     advanced:()=>openAdvSettings(), highlights:()=>openDhAll(), import:()=>openImportEvents(),
     palette:()=>openRoomPalette(), room_profile:()=>openRoomSealPicker(),
     create_room:()=>{ exitRoom(); openCreateRoom(); }, join_room:()=>{ exitRoom(); openJoinRoom(); },
-    month:()=>{ const d=c.date; calTabSwitch('cal'); fadeRender(()=>{ _calYear=d.getFullYear(); _calMonth=d.getMonth(); }); }
+    month:()=>{ const d=c.date; calTabSwitch('cal'); fadeRender(()=>{ _calYear=d.getFullYear(); _calMonth=d.getMonth(); }); },
+    timetable:()=>{ calTabSwitch('cal'); openTimetable(c.date||new Date(),c.what==='day'); }
   }[key];
   if(!go){ _echoMiss('unsupported'); _echoReply('그 화면은 아직 ECHO가 못 열어요.'); return; }
   _echoOk();
-  try{ _audit('echo.done',{meta:{kind:'open',screen:key}}); }catch(_){}
+  try{ _audit('echo.done',{meta:key==='timetable'?{kind:'timetable'}:{kind:'open',screen:key}}); }catch(_){}
   closeEcho();
   try{ go(); }catch(e){ console.warn('ECHO 화면 열기 실패',key,e); }
 }
@@ -33519,7 +33595,7 @@ async function openTodoEditSheet(id, opts){
     if(!choiceT)return;
     _tdEditOccurrenceScope=(choiceT==='all')?null:choiceT;
   }
-  _todoReturnDate=(opts&&opts.fromDay)?opts.fromDay:null;
+  _todoReturnDate=(opts&&opts.fromDay&&!opts.noReturn)?opts.fromDay:null;   // 시간표에서 열면 닫아도 날짜 시트로 안 돌아감
   hideTabbar();
   _subScreenEnter();
   _editingTodoId=id;
@@ -34869,7 +34945,11 @@ function _calApplyView(){
   const scr=document.getElementById('calendarScreen'), list=document.getElementById('calWeekList');
   const week=(_calView==='week');
   if(scr) scr.classList.toggle('week-mode',week);
-  if(list) list.hidden=!week;
+  const tt=document.getElementById('calTimeTable'), bar=document.getElementById('calWeekStyle');
+  const timeOn=week&&_wkStyle==='time';
+  if(list) list.hidden=!week||timeOn;
+  if(tt) tt.hidden=!timeOn;
+  if(bar) bar.hidden=!week||!_currentRoom;
   const seg=document.getElementById('calViewSeg');
   if(seg) seg.querySelectorAll('button').forEach(function(b){ b.classList.toggle('on',b.dataset.v===_calView); });
   if(!week) return;
@@ -34881,8 +34961,13 @@ function _calApplyView(){
   if(rEl) rEl.textContent=T.range;
   // 오늘 칩 — 이번 주가 아닐 때만
   const btn=document.getElementById('todayBtn');
-  if(btn){ const t=new Date(); btn.classList.toggle('show', !(t>=_wkStart && t<_wkAdd(_wkStart,7))); }
-  renderWeekList();
+  if(_ttDay && (_ttDay<_wkStart || _ttDay>=_wkAdd(_wkStart,7))) _ttDay=_wkAdd(_wkStart,(_ttDay.getDay()-_wkStart.getDay()+7)%7);   // 달을 옮겨 주가 바뀜 — 같은 요일로
+  if(btn){ const t=new Date();
+    btn.classList.toggle('show', (timeOn&&_ttDay) ? _wkKey(_ttDay)!==_wkKey(t) : !(t>=_wkStart && t<_wkAdd(_wkStart,7))); }
+  const ss=document.getElementById('ttStyleSeg'), rs=document.getElementById('ttRangeSeg');
+  if(ss) ss.querySelectorAll('button').forEach(function(b){ b.classList.toggle('on',b.dataset.v===_wkStyle); });
+  if(rs){ rs.style.visibility=timeOn?'':'hidden'; rs.querySelectorAll('button').forEach(function(b){ b.classList.toggle('on',b.dataset.v===(_ttDay?'day':'week')); }); }
+  if(timeOn) renderTimetable(); else renderWeekList();
 }
 function renderWeekList(){
   const box=document.getElementById('calWeekList'); if(!box||!_wkStart) return;
@@ -34953,13 +35038,198 @@ function renderWeekList(){
   }
   box.innerHTML=html;
 }
+/* ════════════════════════════════════════════════════════════
+   시간표 — 주간 보기의 두 번째 모양(2026-12-16). 2.0 lib/features/calendar/ui/time_table.dart 와 같은 규칙(바꾸면 두 곳 함께):
+   · 0~24시 위→아래, 일정·할 일을 시간 칸에 덩어리로 · 같은 시간에 겹치면 나란히(_ttLayout)
+   · 시간이 없거나 여러 날 이어지는 기간·가상 생일은 맨 위 '종일' 줄 · 오늘은 지금 시각 선
+   · 빈 곳 누르면 그 시각(30분 단위)으로 새 일정, 덩어리를 누르면 그 일정·할 일 수정, 날짜 머리 = 하루 보기/날짜 시트
+   · 기억 uricalv2.calWeekStyle('list'|'time') — 2.0 과 같은 키
+   ════════════════════════════════════════════════════════════ */
+let _wkStyle=(function(){ try{ return localStorage.getItem('uricalv2.calWeekStyle')==='time'?'time':'list'; }catch(_){ return 'list'; } })();
+let _ttDay=null;            // 하루만 볼 때 그 날(Date), null = 그 주 전체
+let _ttScrolledFor='';      // 처음 보일 시각으로 맞춘 주·날
+let _ttItems={};            // 날짜 → 그 칸 항목(누를 때 찾기)
+function _ttMin(t){ const m=/^(\d{1,2}):(\d{2})/.exec(String(t||'').trim()); if(!m) return null; const h=+m[1], mi=+m[2]; if(h>24||mi>59) return null; return Math.max(0,Math.min(1440,h*60+mi)); }
+function _ttSpan(s,e){
+  if(e==null||e===s) e=s+60; else if(e<s) e=1440;   // 끝이 없으면 1시간, 밤을 넘기면 그날 자정까지
+  if(e>1440) e=1440;
+  if(e-s<30){ if(s+30<=1440) e=s+30; else s=1440-30; }
+  return [s,e];
+}
+function _ttLayout(blocks){
+  const list=blocks.slice().sort(function(a,b){ return a.s-b.s || b.e-a.e; });
+  let cluster=[], colEnds=[], cEnd=-1;
+  function close(){ const n=colEnds.length; cluster.forEach(function(b){ b.cols=n; }); cluster=[]; colEnds=[]; cEnd=-1; }
+  list.forEach(function(b){
+    if(cluster.length&&b.s>=cEnd) close();
+    let placed=false;
+    for(let i=0;i<colEnds.length;i++){ if(colEnds[i]<=b.s){ b.col=i; colEnds[i]=b.e; placed=true; break; } }
+    if(!placed){ b.col=colEnds.length; colEnds.push(b.e); }
+    cluster.push(b); if(b.e>cEnd) cEnd=b.e;
+  });
+  if(cluster.length) close();
+  return list;
+}
+function _ttHourLabel(h){ if(h===0||h===24) return '오전 12'; if(h<12) return '오전 '+h; if(h===12) return '오후 12'; return '오후 '+(h-12); }
+function _ttHm(m){ return Math.floor(m/60)+':'+String(m%60).padStart(2,'0'); }
+function _ttRgb(hex){ let h=String(hex||'').replace('#',''); if(h.length===3) h=h.split('').map(function(c){ return c+c; }).join(''); const n=parseInt(h,16); if(isNaN(n)||h.length!==6) return '139,58,42'; return ((n>>16)&255)+','+((n>>8)&255)+','+(n&255); }
+function setWeekStyle(v){
+  _wkStyle=(v==='time')?'time':'list';
+  try{ localStorage.setItem('uricalv2.calWeekStyle',_wkStyle); }catch(_){}
+  if(_wkStyle==='list') _ttDay=null;
+  _ttScrolledFor='';
+  if(_calView!=='week') setCalView('week'); else _calApplyView();
+}
+function setTtRange(v){
+  if(v==='day'){ const t=new Date(); _ttDay=(_wkStart&&t>=_wkStart&&t<_wkAdd(_wkStart,7))?new Date(t.getFullYear(),t.getMonth(),t.getDate()):_wkStart; }
+  else _ttDay=null;
+  _calApplyView();
+}
+/* ECHO '내일 시간표 보여줘' — 그 날이 든 주(dayMode 면 그 하루) */
+function openTimetable(d,dayMode){
+  d=new Date(d.getFullYear(),d.getMonth(),d.getDate());
+  _wkStyle='time'; try{ localStorage.setItem('uricalv2.calWeekStyle','time'); }catch(_){}
+  if(_calView!=='week'){ _calView='week'; try{ localStorage.setItem('uricalv2.calView','week'); }catch(_){} }
+  _wkStart=_wkStartOf(d); _ttDay=dayMode?d:null; _ttScrolledFor=''; _wkSyncMonth();
+  try{ renderMonthly(); }catch(_){ _calApplyView(); }
+}
+function _ttSplit(items){
+  const allDay=[], blocks=[];
+  items.forEach(function(it){
+    let s=null, e=null;
+    if(it.kind==='todo'){
+      const t=it.t, range=t.todo_type==='range'&&t.end_date&&t.end_date!==t.start_date;
+      if(!range){ s=_ttMin(t.start_time); e=_ttMin(t.end_time); }
+    }else{
+      const ev=it.ev;
+      if(!ev._isVirtual&&!ev._isRangeEvent){ s=_ttMin(ev.time); e=_ttMin(ev.end_time); }
+    }
+    if(s==null){ allDay.push(it); return; }
+    const sp=_ttSpan(s,e);
+    blocks.push({it:it,s:sp[0],e:sp[1],col:0,cols:1});
+  });
+  return {allDay:allDay,blocks:_ttLayout(blocks)};
+}
+function _ttHex(it){ return it.kind==='todo'?todoHex(it.t.color):colorHex(it.ev.color); }
+function _ttTitle(it){ return (it.kind==='todo'?it.t.title:it.ev.title)||''; }
+function renderTimetable(){
+  const box=document.getElementById('calTimeTable'); if(!box||!_wkStart) return;
+  const dayMode=!!_ttDay;
+  const dates=dayMode?[_ttDay]:[0,1,2,3,4,5,6].map(function(i){ return _wkAdd(_wkStart,i); });
+  const now=new Date(), todayKey=_wkKey(now), nowMin=now.getHours()*60+now.getMinutes();
+  const hourH=dayMode?58:46;
+  _ttItems={};
+  const days=dates.map(function(d){
+    const key=_wkKey(d);
+    let items=[];
+    try{ items=_daySheetItems(key).combined.filter(function(x){ return x.kind!=='todo'||_todoVisibleForView(x.t); }); }catch(e){ console.warn('timetable items',e); }
+    _ttItems[key]=items;
+    const sp=_ttSplit(items);
+    return {d:d,key:key,allDay:sp.allDay,blocks:sp.blocks};
+  });
+  const idx=function(dd,it){ return _ttItems[dd.key].indexOf(it); };
+  // 날짜 머리
+  let head='<div class="tt-head'+(dayMode?' day':'')+'">';
+  days.forEach(function(dd){
+    const dow=dd.d.getDay(), hol=!!HOLIDAYS[dd.key];
+    const cls=['tt-hd']; if(dow===0||hol) cls.push('sun'); else if(dow===6) cls.push('sat'); if(dd.key===todayKey) cls.push('today');
+    head+='<div class="'+cls.join(' ')+'" onclick="_ttHead(\''+dd.key+'\')" role="button" aria-label="'+(dd.d.getMonth()+1)+'월 '+dd.d.getDate()+'일 '+WEEKDAY_NAMES_FULL[dow]+'요일'+(dayMode?'':' 하루 보기')+'">'
+      +'<span class="tt-dow">'+WEEKDAY_NAMES_FULL[dow]+'</span><span class="tt-num">'+dd.d.getDate()+'</span></div>';
+  });
+  head+='</div>';
+  // 종일 줄 — 칸마다 2개(딱 3개면 3개) + '+N'
+  const anyAll=days.some(function(dd){ return dd.allDay.length; });
+  let all='<div class="tt-allday'+(anyAll?'':' empty')+'">'+(anyAll?'<span class="tt-allday-lab">종일</span>':'');
+  if(anyAll) days.forEach(function(dd){
+    const shown=dd.allDay.length>3?dd.allDay.slice(0,2):dd.allDay, more=dd.allDay.length-shown.length;
+    all+='<div class="tt-adc" onclick="openDateSheet(\''+dd.key+'\')">';
+    shown.forEach(function(it){
+      const hex=_ttHex(it), ol=it.kind!=='todo'&&it.ev.bar_style==='outline';
+      all+='<div class="tt-chip'+(ol?' outline':'')+'" style="background:'+hex+';border-color:'+hex+(ol?';color:'+hex:'')+'" onclick="event.stopPropagation();_ttOpen(\''+dd.key+'\','+idx(dd,it)+')">'+(it.kind==='todo'?'☐ ':'')+escapeHtml(_ttTitle(it))+'</div>';
+    });
+    if(more>0) all+='<div class="tt-more">+'+more+'</div>';
+    all+='</div>';
+  });
+  all+='</div>';
+  // 시간 칸
+  let body='<div class="tt-body" style="height:'+(hourH*24)+'px">';
+  for(let h=0;h<=24;h++){
+    body+='<div class="tt-hl" style="top:'+(h*hourH)+'px"></div>';
+    if(h>0&&h<24) body+='<div class="tt-hlab" style="top:'+(h*hourH-7)+'px">'+_ttHourLabel(h)+'</div>';
+  }
+  for(let i=1;i<days.length;i++) body+='<div class="tt-vl" style="left:calc(40px + (100% - 46px) * '+(i/days.length)+')"></div>';
+  body+='<div class="tt-cols">';
+  days.forEach(function(dd){
+    const today=dd.key===todayKey;
+    body+='<div class="tt-col'+(today?' today':'')+'" data-key="'+dd.key+'" onclick="_ttTapCol(event,this)">';
+    dd.blocks.forEach(function(b){
+      const it=b.it, hex=_ttHex(it), rgb=_ttRgb(hex), done=it.kind==='todo'&&!!it.t.is_done;
+      const ol=it.kind!=='todo'&&it.ev.bar_style==='outline';
+      const h=(b.e-b.s)/60*hourH-2, cp=!dayMode||b.cols>1, showT=h>=(cp?34:30);
+      const title=(it.kind==='todo'?(done?'☑ ':'☐ '):'')+_ttTitle(it);
+      const bg=ol?'var(--card)':'linear-gradient(rgba('+rgb+',var(--tt-a)),rgba('+rgb+',var(--tt-a))),var(--card)';
+      body+='<div class="tt-blk'+(cp?' cp':'')+(done?' done':'')+'" role="button" aria-label="'+_ttHm(b.s)+'부터 '+_ttHm(b.e)+'까지 '+escapeHtml(title)+'"'
+        +' style="top:'+(b.s/60*hourH+1)+'px;height:'+h+'px;left:calc('+(b.col/b.cols*100)+'% + 1.5px);width:calc('+(100/b.cols)+'% - 3px);border-left-color:'+hex+';background:'+bg+'"'
+        +' onclick="event.stopPropagation();_ttOpen(\''+dd.key+'\','+idx(dd,it)+')">'
+        +'<div class="tt-bt" style="-webkit-line-clamp:'+(cp?3:4)+'">'+escapeHtml(title)+'</div>'
+        +(showT?'<div class="tt-bm">'+(cp?_ttHm(b.s):_ttHm(b.s)+' – '+_ttHm(b.e))+'</div>':'')+'</div>';
+    });
+    if(today) body+='<div class="tt-now" style="top:'+(nowMin/60*hourH-4)+'px"><i></i><b></b></div>';
+    body+='</div>';
+  });
+  body+='</div></div>';
+  const old=box.querySelector('.tt-scroll'), keep=old?old.scrollTop:0;
+  box.innerHTML=head+all+'<div class="tt-scroll">'+body+'</div>';
+  const sc=box.querySelector('.tt-scroll');
+  const sig=_wkKey(_wkStart)+'|'+(dayMode?_wkKey(_ttDay):'');
+  if(_ttScrolledFor!==sig){
+    _ttScrolledFor=sig;
+    // 처음 보일 시각 — 오늘이 있으면 지금 1시간 전, 아니면 첫 일정 30분 전, 없으면 오전 8시
+    const starts=[]; days.forEach(function(dd){ dd.blocks.forEach(function(b){ starts.push(b.s); }); });
+    const showsToday=days.some(function(dd){ return dd.key===todayKey; });
+    const m=showsToday?Math.max(0,nowMin-60):(starts.length?Math.max(0,Math.min.apply(null,starts)-30):480);
+    sc.scrollTop=m/60*hourH;
+  }else sc.scrollTop=keep;
+}
+function _ttHead(key){
+  if(_ttDay){ openDateSheet(key); return; }   // 하루 보기에선 그 날 날짜 시트
+  _ttDay=parseDateKey(key); _calApplyView();  // 주 보기에선 그 날 하루 시간표
+}
+function _ttOpen(key,i){
+  const it=(_ttItems[key]||[])[i]; if(!it) return;
+  if(it.kind==='todo'){ try{ openTodoEditSheet(it.t.id,{fromDay:key,noReturn:true}); }catch(e){ console.warn(e); } return; }
+  const ev=it.ev;
+  if(ev._isVirtual){ openDateSheet(key); return; }
+  _selectedDate=key;
+  openEditEvent(ev.id);
+}
+function _ttTapCol(e,col){
+  if(!_currentRoom) return;
+  const key=col.dataset.key, hourH=_ttDay?58:46;
+  const y=e.clientY-col.getBoundingClientRect().top;
+  const s=Math.floor(Math.max(0,Math.min(1440-30,y/hourH*60))/30)*30;
+  let en=Math.min(s+60,1439);
+  const f=function(m){ return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0'); };
+  _selectedDate=key;
+  openAddEvent();
+  try{ setEvTimeFields(f(s),f(en)); }catch(_){}
+}
+// 지금 시각 선 — 1분마다(시간표가 보일 때만)
+setInterval(function(){
+  try{ const tt=document.getElementById('calTimeTable'); if(tt&&!tt.hidden&&tt.offsetParent) renderTimetable(); }catch(_){}
+},60000);
+window.setWeekStyle=setWeekStyle; window.setTtRange=setTtRange; window.openTimetable=openTimetable;
+window._ttHead=_ttHead; window._ttOpen=_ttOpen; window._ttTapCol=_ttTapCol;
 function _wkStep(n){
-  const list=document.getElementById('calWeekList');
+  const timeOn=_wkStyle==='time';
+  const list=document.getElementById(timeOn?'calTimeTable':'calWeekList');
   if(list) list.classList.add('fading');
   setTimeout(function(){
-    _wkStart=_wkAdd(_wkStart||_wkStartOf(new Date()),7*n); _wkSyncMonth();
+    if(timeOn&&_ttDay){ _ttDay=_wkAdd(_ttDay,n); _wkStart=_wkStartOf(_ttDay); }   // 하루 시간표 = 하루씩
+    else _wkStart=_wkAdd(_wkStart||_wkStartOf(new Date()),7*n);
+    _wkSyncMonth();
     try{ renderMonthly(); }catch(_){}
-    if(list){ list.scrollTop=0; requestAnimationFrame(function(){ list.classList.remove('fading'); }); }
+    if(list){ if(!timeOn) list.scrollTop=0; requestAnimationFrame(function(){ list.classList.remove('fading'); }); }
   },120);
 }
 /* _wrap 은 이미 한 번 감싼 함수는 건너뛰므로(__wrapped) 주간 보기 훅은 그 위에 한 겹 더 씌운다 */
@@ -34976,7 +35246,7 @@ _wrapMore('prevMonth', function(orig){ return function(){ if(_calView==='week') 
 _wrapMore('nextMonth', function(orig){ return function(){ if(_calView==='week') return _wkStep(1); return orig.apply(this,arguments); }; });
 _wrapMore('goToday', function(orig){
   return function(){
-    if(_calView==='week'){ _wkStart=_wkStartOf(new Date()); _wkSyncMonth(); try{ renderMonthly(); }catch(_){} return; }
+    if(_calView==='week'){ const t=new Date(); _wkStart=_wkStartOf(t); if(_ttDay) _ttDay=new Date(t.getFullYear(),t.getMonth(),t.getDate()); _wkSyncMonth(); try{ renderMonthly(); }catch(_){} return; }
     return orig.apply(this,arguments);
   };
 });
@@ -34995,7 +35265,8 @@ _wrapMore('openDateSheet', function(orig){
 // 주간 목록 좌우 밀기 = 주 이동
 (function(){
   function bind(){
-    const el=document.getElementById('calWeekList'); if(!el||el._wkSwipe) return; el._wkSwipe=1;
+    ['calWeekList','calTimeTable'].forEach(function(id){
+    const el=document.getElementById(id); if(!el||el._wkSwipe) return; el._wkSwipe=1;
     let sx=0, sy=0, on=false;
     el.addEventListener('touchstart',function(e){ if(e.touches.length!==1){ on=false; return; } sx=e.touches[0].clientX; sy=e.touches[0].clientY; on=true; },{passive:true});
     el.addEventListener('touchend',function(e){
@@ -35004,6 +35275,7 @@ _wrapMore('openDateSheet', function(orig){
       if(Math.abs(dx)<45||Math.abs(dx)<Math.abs(dy)*1.3) return;
       _wkStep(dx<0?1:-1);
     },{passive:true});
+    });
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',bind); else bind();
 })();

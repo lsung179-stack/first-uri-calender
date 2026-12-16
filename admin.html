@@ -982,7 +982,7 @@ async function drawEchoSec(){
 /* ECHO 사용 현황(2026-12-16) — RPC admin_echo_stats(기간, 관리자 빼기). 숫자만(사람별 내용 없음).
    열기 = audit_log 'echo.open'(PWA·2.0, 어디서 열었는지·프리미엄 여부), 한 일 = 'echo.done', 대화 = echo_log(대화 저장을 끈 사람은 빠짐). */
 const ECHO_DONE={create:'일정 만들기',move:'일정 옮기기',edit:'일정 고치기',delete:'일정 지우기',editor:'수정 창으로',delete_flow:'지우기 창으로',
-  todo_add:'할 일 추가',todo_done:'할 일 완료',todo_undone:'완료 취소',todo_delete:'할 일 지우기',todo_remind:'할 일 알림',open:'화면 열기',undo:'되돌리기'};
+  todo_add:'할 일 추가',todo_done:'할 일 완료',todo_undone:'완료 취소',todo_delete:'할 일 지우기',todo_remind:'할 일 알림',open:'화면 열기',timetable:'시간표 열기',undo:'되돌리기'};
 function echoUseSet(k,v){ _echoUseF[k]=v; drawEchoSec(); }
 async function drawEchoUse(box){
   const {data,error}=await supa.rpc('admin_echo_stats',{p_days:_echoUseF.days,p_excl_admin:_echoUseF.exclAdmin}); if(error)throw error;
