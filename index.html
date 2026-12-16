@@ -3163,7 +3163,7 @@ body.align-right .cal-evbar{text-align:right}
 #guideCard.gd-under{z-index:1299}
 /* ECHO 베타(2026-12-15) */
 /* ECHO 로고 — 모든 테마에서 같은 그림·같은 색(테마 아이콘 규칙을 받지 않는다) [2026-12-16] */
-.eco-logo{width:24px;height:24px;border-radius:6px;flex-shrink:0;display:block;box-shadow:0 0 0 1px rgba(20,30,60,.10);filter:none!important;opacity:1!important}
+.eco-logo{width:24px;height:24px;flex-shrink:0;display:block;object-fit:contain;filter:none!important;opacity:1!important}
 .ann-title .eco-logo-h{display:inline-block;vertical-align:-6px;margin-right:7px;width:26px;height:26px}
 .cal-member-tabs.eco-wrap{overflow:visible;padding:0;gap:0;align-items:flex-start}
 .cal-mt-scroll{display:flex;gap:13px;padding:4px 10px 2px 20px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;flex:1;min-width:0;-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 18px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 18px),transparent)}
@@ -5221,7 +5221,7 @@ try{var _cp=window.Capacitor&&window.Capacitor.getPlatform&&window.Capacitor.get
     <div class="uni-sec-label">프리미엄</div>
     <button class="uni-nav uni-nav-prem" data-rci="premium" onclick="openPremiumSheet('settings')"><span class="uni-nav-l"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>프리미엄 구독</span><span class="uni-prem-badge" id="uniPremBadge" hidden>7일 무료</span><span class="chev">›</span></button>
 
-    <button class="uni-nav" onclick="openEcho()"><span class="uni-nav-l"><img class="eco-logo" src="brand/echo-icon.png" alt="" width="24" height="24">ECHO 말로 일정 관리</span><span class="eco-beta">베타</span><span class="chev">›</span></button>
+    <button class="uni-nav" onclick="openEcho()"><span class="uni-nav-l"><img class="eco-logo" src="brand/echo-mark.png" alt="" width="24" height="24">ECHO 말로 일정 관리</span><span class="eco-beta">베타</span><span class="chev">›</span></button>
 
     <div class="uni-sec-label" style="margin-top:14px">꾸미기</div>
     <button class="uni-nav" data-rci="store" onclick="openStore()"><span class="uni-nav-l"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>스토어</span><span class="chev">›</span></button>
@@ -6809,7 +6809,7 @@ try{var _cp=window.Capacitor&&window.Capacitor.getPlatform&&window.Capacitor.get
 <div class="ann-card" id="echoCard">
   <div class="ann-head">
     <button class="ann-back" onclick="closeEcho()" aria-label="뒤로">‹</button>
-    <div class="ann-title"><img class="eco-logo eco-logo-h" src="brand/echo-icon.png" alt="" width="26" height="26">ECHO<span class="eco-sub">말로 하는 일정 관리 · 베타</span></div>
+    <div class="ann-title"><img class="eco-logo eco-logo-h" src="brand/echo-mark.png" alt="" width="26" height="26">ECHO<span class="eco-sub">말로 하는 일정 관리 · 베타</span></div>
   </div>
   <div class="ann-body" id="echoBody"></div>
   <div class="eco-foot" id="echoFoot" hidden>
