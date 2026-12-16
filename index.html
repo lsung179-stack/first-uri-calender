@@ -4174,6 +4174,14 @@ body.fs-on .dd-card-s,body.fs-on .dd-card-n{white-space:normal;word-break:keep-a
 .eib-room span{flex:none;font-size:calc(12px*var(--fsk,1));font-weight:600;color:var(--sub)}
 .eib-room.solo span{color:var(--accent)}
 body[data-theme="camp"] .eib-it{background:rgba(255,255,255,.07)}
+.eib-form{overflow-y:auto;max-height:38vh;text-align:left;margin-top:4px}
+.eib-form:empty{display:none}
+.eib-form .eco-pc{background:rgba(139,58,42,.07)}
+.eib-form .eco-pc.on{background:var(--accent);color:#fff}
+.eib-form .eco-pc small{font-weight:500;opacity:.75;margin-left:4px;font-size:calc(11px*var(--fsk,1))}
+.eib-form .eco-pc.lock{cursor:default}
+.eib-form .eib-wait{margin:8px 0;font-size:calc(12.5px*var(--fsk,1));color:var(--sub)}
+body[data-theme="camp"] .eib-form .eco-pc:not(.on){background:rgba(255,255,255,.08)}
 body[data-theme="camp"] .cal-tt{--tt-a:.34}
 body[data-theme="camp"] .tt-pill{background:rgba(255,255,255,.12)}
 body[data-theme="camp"] .tt-col.today{background:rgba(255,255,255,.06)}
@@ -35145,10 +35153,10 @@ async function _echoInboxRun(ib){
   if(!last&&ids.length===1) last=ids[0];
   const counts={};
   try{ const {data,error}=await supa.from('members').select('room_id').in('room_id',ids).eq('is_virtual',false); if(error) throw error; (data||[]).forEach(function(m){ counts[m.room_id]=(counts[m.room_id]||0)+1; }); }catch(_){}
-  const auto=!!(last&&counts[last]!=null&&counts[last]<=1);
-  const target=auto?last:await _eibPickRoom(ib,counts,last);
-  if(!target){ toast('ECHO 일정을 넣지 않았어요'); return; }
-  if(!_currentRoom||_currentRoom.id!==target){ enterRoom(target); await new Promise(function(r){ setTimeout(r,500); }); }
+  // 방·함께할 멤버·색은 사용자가 고른다(넣기를 누를 때까지 아무것도 안 넣음) [2026-12-16]
+  const pick=await _eibSetup(ib,counts,last);
+  if(!pick){ toast('ECHO 일정을 넣지 않았어요'); return; }
+  const target=pick.room;
   // 이미 있는 똑같은 일정은 빼고
   const key=function(t,d,tm){ return d+'|'+(tm?String(tm).slice(0,5):'')+'|'+String(t||'').trim(); };
   const have={};
@@ -35156,25 +35164,28 @@ async function _echoInboxRun(ib){
   const fresh=ib.items.filter(function(it){ return !have[key(it.title,it.date,it.time)]; });
   const done=_eibDoneList().filter(function(x){ return x!==ib.id; }); done.unshift(ib.id); _eibSetDone(done);
   if(!fresh.length){ toast('이미 모두 들어 있는 일정이에요'); _eibOpenTt(_eibView(ib.items)); return; }
-  const color=effectiveDefaultColor('ev');
-  const rows=fresh.map(function(it){
-    const o={room_id:target,user_id:_currentUser.id,date:it.date,title:it.title,time:it.time,end_time:it.end,color:color,bar_style:'solid',recurring_yearly:false,repeat_type:'none'};
-    if(it.memo) o.memo=it.memo;
-    return o;
+  // 함께할 멤버가 2명 이상이면 함께 일정(멤버마다 한 줄, 같은 shared_id, 같은 색)
+  const keys=pick.members.length?pick.members:[_currentUser.id];
+  const sids=[], rows=[];
+  fresh.forEach(function(it){
+    const sid=keys.length>=2?genShared():null; if(sid) sids.push(sid);
+    const base={room_id:target,date:it.date,title:it.title,time:it.time,end_time:it.end,color:pick.color,bar_style:'solid',recurring_yearly:false,repeat_type:'none',shared_id:sid};
+    if(it.memo) base.memo=it.memo;
+    keys.forEach(function(k){ rows.push(_buildCoEventRow(k,base)); });
   });
-  const {data,error}=await supa.from('events').insert(rows).select('id');
+  const {data,error}=await supa.from('events').insert(rows).select('id,shared_id');
   if(error) throw error;
-  const newIds=(data||[]).map(function(d){ return d.id; });
+  const newIds=(data||[]).filter(function(d){ return !d.shared_id; }).map(function(d){ return d.id; });
   await loadEvents();
-  try{ _audit('echo.done',{meta:{kind:'inbox',n:newIds.length,auto:auto}}); }catch(_){}
+  try{ _audit('echo.done',{meta:{kind:'inbox',n:fresh.length,with:keys.length}}); }catch(_){}
   _eibOpenTt(_eibView(fresh));
   const room=rooms.find(function(r){ return r.id===target; });
   const skipped=ib.items.length-fresh.length;
   const undo=await _eibResult(fresh,room?room.name||'':'',skipped);
   if(!undo) return;
   try{
-    const {error:e2}=await supa.from('events').delete().in('id',newIds).eq('user_id',_currentUser.id);
-    if(e2) throw e2;
+    if(newIds.length){ const {error:e2}=await supa.from('events').delete().in('id',newIds).eq('user_id',_currentUser.id); if(e2) throw e2; }
+    if(sids.length){ const {error:e3}=await supa.from('events').delete().in('shared_id',sids).eq('room_id',target); if(e3) throw e3; }
     _eibSetDone(_eibDoneList().filter(function(x){ return x!==ib.id; }));
     await loadEvents();
     toast('되돌렸어요');
@@ -35192,24 +35203,101 @@ function _eibOpen(title,sub,items){
   return ov;
 }
 function _eibClose(ov){ ov.classList.remove('on'); ov.onclick=null; try{ if(typeof _subScreenExit==='function') _subScreenExit(); }catch(_){} }
-function _eibPickRoom(ib,counts,last){
+/* 넣기 전 고르기 — 방 · 함께할 멤버 · 색. 방을 바꾸면 그 방으로 들어가 멤버·색 칸을 그 방 것으로 다시 그린다. */
+function _eibWaitRoom(rid){
   return new Promise(function(resolve){
-    const ov=_eibOpen('ECHO 일정을 어느 방에 넣을까요?','함께 보는 방에 넣으면 그 방 멤버도 이 일정을 봐요.',ib.items);
+    const t0=Date.now();
+    (function tick(){
+      if(_currentRoom&&_currentRoom.id===rid&&(_myMembers||[]).length) return resolve(true);
+      if(Date.now()-t0>5000) return resolve(!!(_currentRoom&&_currentRoom.id===rid));
+      setTimeout(tick,80);
+    })();
+  });
+}
+function _eibSetup(ib,counts,last){
+  return new Promise(function(resolve){
+    const me=_currentUser.id;
     const n=function(id){ return counts[id]==null?2:counts[id]; };
-    const rooms=(_myRooms||[]).slice().sort(function(a,b){ const sa=n(a.id)<=1?0:1, sb2=n(b.id)<=1?0:1; if(sa!==sb2) return sa-sb2; if(a.id===last) return -1; if(b.id===last) return 1; return 0; });
-    const box=document.getElementById('eibRooms');
-    rooms.forEach(function(r){
-      const b=document.createElement('button'); b.type='button'; b.className='eib-room'+(n(r.id)<=1?' solo':'');
-      const nm=document.createElement('b'); nm.textContent=r.name||''; const tag=document.createElement('span');
-      tag.textContent=n(r.id)<=1?'나만 보는 방':(counts[r.id]!=null?'멤버 '+counts[r.id]+'명이 함께 봐요':'함께 보는 방');
-      b.appendChild(nm); b.appendChild(tag);
-      b.onclick=function(){ _eibClose(ov); resolve(r.id); };
-      box.appendChild(b);
-    });
+    const rooms=(_myRooms||[]).slice().sort(function(a,b){ if(a.id===last) return -1; if(b.id===last) return 1; const sa=n(a.id)<=1?0:1, sb2=n(b.id)<=1?0:1; return sa-sb2; });
+    const st={room:last&&rooms.some(function(r){ return r.id===last; })?last:rooms[0].id,members:[me],color:null,page:0,busy:true,pages:[]};
+    const ov=_eibOpen('ECHO 일정 '+ib.items.length+'건 넣기','넣을 방과 함께할 멤버, 색을 골라 주세요.',ib.items);
+    const form=document.getElementById('eibRooms'); form.className='eib-form';
+    const act=document.getElementById('eibActions');
+    const go=document.createElement('button'); go.type='button'; go.className='btn btn-primary';
     const cancel=document.createElement('button'); cancel.type='button'; cancel.className='mo-cancel'; cancel.textContent='넣지 않기';
-    cancel.onclick=function(){ _eibClose(ov); resolve(null); };
-    document.getElementById('eibActions').appendChild(cancel);
-    ov.onclick=function(e){ if(e.target===ov){ _eibClose(ov); resolve(null); } };
+    act.appendChild(go); act.appendChild(cancel);
+    let closed=false;
+    const finish=function(v){ if(closed) return; closed=true; form.className='eib-rooms'; _eibClose(ov); resolve(v); };
+    cancel.onclick=function(){ finish(null); };
+    ov.onclick=function(e){ if(e.target===ov) finish(null); };
+    go.onclick=function(){ if(st.busy) return; finish({room:st.room,members:st.members.slice(),color:st.color}); };
+    const btn=function(cls,label,sub,on,click){
+      const b=document.createElement('button'); b.type='button'; b.className='eco-pc'+(on?' on':'')+(cls?' '+cls:'');
+      b.textContent=(on&&cls!=='lock'?'✓ ':'')+label;
+      if(sub){ const sm=document.createElement('small'); sm.textContent=sub; b.appendChild(sm); }
+      if(click) b.onclick=click; return b;
+    };
+    const label=function(t){ const d=document.createElement('div'); d.className='eco-pk-l'; d.textContent=t; form.appendChild(d); };
+    const row=function(cls){ const d=document.createElement('div'); d.className='eco-pk'+(cls?' '+cls:''); form.appendChild(d); return d; };
+    function render(){
+      form.innerHTML='';
+      if(rooms.length>1){
+        label('방');
+        const r1=row();
+        rooms.forEach(function(r){
+          r1.appendChild(btn('',r.name||'이름 없는 방',n(r.id)<=1?'나만':'함께',r.id===st.room,function(){ if(r.id!==st.room&&!st.busy) pickRoom(r.id); }));
+        });
+      }
+      if(st.busy){ const w=document.createElement('div'); w.className='eib-wait'; w.textContent='방을 여는 중…'; form.appendChild(w); }
+      else{
+        const mems=(_visibleMembers()||[]).map(function(m){ return {key:m.is_virtual?('v-'+m.member_id):m.user_id,name:m.name||'',me:!m.is_virtual&&m.user_id===me}; }).filter(function(m){ return m.key; });
+        if(mems.length>1){
+          label('함께할 멤버 · 고른 멤버의 일정으로도 보여요');
+          const r2=row();
+          mems.sort(function(a,b){ return (b.me?1:0)-(a.me?1:0); }).forEach(function(m){
+            const on=st.members.indexOf(m.key)>=0;
+            r2.appendChild(btn(m.me?'lock':'',m.me?(m.name?m.name+' (나)':'나'):m.name,'',on,m.me?null:function(){
+              const k=st.members.indexOf(m.key); if(k>=0) st.members.splice(k,1); else st.members.push(m.key); render();
+            }));
+          });
+        }
+        if(st.pages.length){
+          label('색');
+          if(st.pages.length>1){
+            const r3=row('eco-pk-scroll');
+            st.pages.forEach(function(pg,k){ r3.appendChild(btn('',pg.name||'컬러 팩','',k===st.page,function(){ st.page=k; render(); })); });
+          }
+          const sw=document.createElement('div'); sw.className='eco-sw'; form.appendChild(sw);
+          (st.pages[Math.min(st.page,st.pages.length-1)].colors||[]).forEach(function(cl){
+            const b=document.createElement('button'); b.type='button'; const on=st.color===cl.key;
+            b.className=on?'on':''; b.style.background=_safeColor(cl.hex); b.setAttribute('aria-label',cl.name||'색'); b.setAttribute('aria-pressed',String(on));
+            b.textContent=on?'✓':''; b.onclick=function(){ st.color=cl.key; render(); }; sw.appendChild(b);
+          });
+        }
+      }
+      const k=st.members.length;
+      go.textContent=st.busy?'잠시만요…':(k>1?'함께 일정으로 넣기':'넣기');
+      go.disabled=!!st.busy;
+    }
+    function loadPalette(){
+      const want=st.color||effectiveDefaultColor('ev');
+      let pages=_colorPagesForRoom(null)||[];
+      let pg=pages.findIndex(function(p){ return p.colors.some(function(x){ return x.key===want; }); });
+      if(pg<0){ const alt=_colorPagesForRoom(want)||[]; const k=alt.findIndex(function(p){ return p.colors.some(function(x){ return x.key===want; }); }); if(k>=0){ pages=alt; pg=k; } }
+      st.pages=pages;
+      if(pg>=0){ st.page=pg; st.color=want; }
+      else{ st.page=0; st.color=(pages[0]&&pages[0].colors[0])?pages[0].colors[0].key:want; }
+    }
+    async function pickRoom(rid){
+      st.room=rid; st.members=[me]; st.busy=true; render();
+      if(!_currentRoom||_currentRoom.id!==rid){ try{ enterRoom(rid); }catch(_){} }
+      await _eibWaitRoom(rid);
+      if(closed||st.room!==rid) return;
+      if(!ov.classList.contains('on')){ document.body.appendChild(ov); ov.classList.add('on'); }
+      loadPalette(); st.busy=false; render();
+    }
+    render();
+    pickRoom(st.room);
   });
 }
 function _eibResult(items,roomName,skipped){

@@ -1471,3 +1471,18 @@ ChatGPT·Claude Code 가 비공개 저장소 kwon-network 로 비동기 협업(�
 **검증.** 2.0 `test/echo_inbox_test.dart` 11개 + 전체 시험. PWA 헤드리스(가짜 서버): 혼자 방 자동 3건(메모·종일 유지, 주소 정리, 시간표 12월 17·18일), 공유 방이면 방 고르기, 중복 1건 빼기('이미 있는 1건은 뺐어요'), 되돌리기. ECHO 가 만든 실제 링크를 PWA 해석기에 넣어 같은 내용이 나오는 것 확인. ECHO `node test.mjs` 116 · `node e2e.mjs` 78/78.
 
 **남은 것.** 2.0 은 다음 빌드부터(지금 휴대폰 앱에선 웹으로 열림). 공유 방에 넣어도 멤버에게 따로 알림은 안 감. Android ECHO 0.10.0 엔 일정 후보가 없어 PC 로컬판만.
+
+
+## 2026-12-16 — ECHO 일정 받기: 방·함께할 멤버·색 고르기 (2.0 + PWA)
+
+**요청.** "만약에 이미 사용하고 있는 사용자라면 어떤방에 등록할건지 또 함께할 멤버 일정 색상도 선정할 수 있게 해줘"
+
+**바꾼 것.** 링크로 받은 ECHO 일정을 바로 넣던 것(혼자 방 자동) → 언제나 받기 창 'ECHO 일정 N건 넣기'를 띄운다.
+- 방: 마지막 방이 먼저 골라짐, 순서 = 마지막 방 → 나만 보는 방 → 나머지, 칩 옆 작게 '나만/함께'. 다른 방을 누르면 '방을 여는 중…' 동안 그 방에 들어가 멤버를 받는다(고른 멤버는 초기화, 색은 새 방 색 칸에 있으면 유지·없으면 그 방 기본 색).
+- 함께할 멤버: 멤버가 있는 방만, '이름 (나)' 잠김 + 다른 멤버(가상 포함). 고르면 버튼이 '함께 일정으로 넣기' → 일정마다 같은 shared_id 로 사람마다 한 줄(달력의 함께 일정과 같은 모양: 실제 = user_id, 가상 = user_id 나 + virtual_member_id).
+- 색: 일정 입력 창과 같은 색 칸(팩 탭 + 동그라미).
+- '넣지 않기' 또는 바깥 누르기 = 안 넣음. 되돌리기 = 내 줄 id + 함께 일정은 그 방 안 shared_id 묶음째.
+- 통계 meta: `auto` 대신 `with`(함께한 사람 수, 혼자면 1).
+- PWA `_eibSetup`(옛 `_eibPickRoom` 대체)·`_eibWaitRoom`, `.eib-form` 스타일(ECHO 카드의 `.eco-pk`·`.eco-pc`·`.eco-sw` 재사용). 2.0 `_EibSheet`(echo_inbox_flow.dart), 순수 규칙 `echoInboxRows`·`echoInboxRoomOrder`(옛 `echoInboxAutoRoom` 지움), `EchoApi.deleteShared(sharedIds, roomId)`.
+
+**검증.** 2.0 `test/echo_inbox_test.dart`(방 순서·함께 일정 줄) + 새 `test/echo_inbox_flow_test.dart` 3개(함께 일정 4줄·같은 shared_id·되돌리기로 모두 지움 / 혼자 방으로 바꾸면 내 줄만 / 넣지 않기), 전체 1788 통과. PWA 헤드리스(가짜 서버): 함께(지수·포레스트 색 → 4줄 같은 shared_id), 방 바꾸기('내 일정' → 멤버 칸 숨김, 내 줄 2개), 되돌리기(shared_id 로 지움), 390px 화면 그림 확인.
