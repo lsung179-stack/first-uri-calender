@@ -1577,3 +1577,11 @@ ChatGPT·Claude Code 가 비공개 저장소 kwon-network 로 비동기 협업(�
 - **실행**: 테마는 확인 카드(방·지금·새 테마) → 바꾸기 → `members` 내 줄 seal·card_skin·seal_photo 저장 + 방 테마 다시 그림, 되돌리기는 옛 세 값 그대로. 팩(스티커·이모지·컬러 팩·날짜 강조 테마)은 프리미엄이면 기기의 '사용하기' 목록을 켜고 끔(스토어와 같은 함수), 무료는 산 것만 쓰므로 잠김 안내 + 버튼. 글꼴·글씨 크기(작게·보통·크게·최대·한 단계씩)·주 시작·D-day 칸(정한 적 없음까지 되돌림 — 2.0 `DdRowPrefNotifier.restore`)·테마 배경(0~150%, 0.25씩) 바로 바꾸고 되돌리기.
 - 도움말에 '꾸미기'·'설정' 두 줄, 못 하는 설정 안내 문구 바꿈. 관리자 페이지 `ECHO_DONE` 에 decor·theme·setting 이름.
 - 검증: 2.0 전체 시험 1846 통과(새 '꾸미기·설정' 위젯 시험 — 테마 카드·저장값·되돌리기, 이모지, 글꼴, 글씨 123%·최대, 주 시작, 배경, D-day 칸, 없는 이름), `flutter analyze lib` 옛 info 4개만, PWA 문법 검사, 해석 비교 822문장(옛 차이 7개 그대로), 헤드리스 PWA 로 테마 카드→저장(card_skin xmas·seal set:xmas·body rc-xmas)→되돌리기, 이모지·스티커·글꼴·설정 확인. 2.0 쪽은 다음 빌드(2.0.8)부터.
+
+
+## 2026-12-17 · '봤어요' 표시 — 무지개 테두리 → 숫자 배지 (PWA + 2.0)
+- 사용자: "테두리 무지개는 너무 인스타 따라한 것 같으니까 다른방식으로 해줘".
+- 멤버 탭 프로필 바깥 무지개 테두리를 없애고, **프로필 오른쪽 위에 강조색 작은 숫자 배지**(그 멤버가 최근 3일 안에 올린 일정 중 내가 안 본 개수, 9 넘으면 '9+', 흰 글자 + 바탕색 테두리 2px)로 바꿈. 누르면 예전처럼 '새로 올린 일정' 목록, 보는 규칙(`event_seen`)은 그대로.
+- PWA: `.cal-st-ring` → `.cal-st-wrap`(감싸기, position:relative — 아이콘이 overflow:hidden 이라 배지는 바깥 감싸기에) + `.cal-st-badge`(글씨 `calc(10px*var(--fsk,1))`), 멤버 탭 그리기에서 `_storyItems(uid).length`.
+- 2.0: `month_header.dart` `StoryRing` → `StoryBadge(count:)`(Stack + Positioned top -4 right -6, `pal.accent`/`pal.onAccent`/`pal.bg`, 숫자는 글씨 배율 안 탐), 탭의 `ring` → `story`(개수). 시험 `test/story_badge_test.dart`.
+- 검증: 배지 그림 확인(2·9+), 2.0 전체 시험, PWA 문법 확인.
