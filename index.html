@@ -6164,8 +6164,11 @@ try{var _cp=window.Capacitor&&window.Capacitor.getPlatform&&window.Capacitor.get
     <div class="prem-featbox">
       <div class="pb-title" style="margin-bottom:12px">프리미엄 기능</div>
       <div class="prem-feature-list">
+        <div class="pmf-group">새로 생겼어요</div>
+        <div class="prem-feature"><span class="pmf-ic">🗣️</span><div class="pmf-body"><div class="pmf-name">ECHO<span class="pmf-new">NEW</span></div><div class="pmf-desc"><b>말로</b> 일정 넣기·찾기·옮기기 · 테마와 설정도 말로 <span class="pmf-free">베타</span></div></div></div>
+        <div class="prem-feature"><span class="pmf-ic">🔔</span><div class="pmf-body"><div class="pmf-name">맞춤 알림<span class="pmf-new">NEW</span></div><div class="pmf-desc">5분 전·하루 전처럼 <b>원하는 시간</b>에 최대 5번 <span class="pmf-free">무료 1시간 전</span></div></div></div>
         <div class="pmf-group">우리 방 꾸미기</div>
-        <div class="prem-feature"><span class="pmf-ic">⏳</span><div class="pmf-body"><div class="pmf-name">D-day<span class="pmf-new">NEW</span></div><div class="pmf-desc">기념일을 캘린더 위에 띄워 <b>남은 날·함께한 날</b> 세기 · 함께할 멤버·여러 방에 한 번에</div></div></div>
+        <div class="prem-feature"><span class="pmf-ic">⏳</span><div class="pmf-body"><div class="pmf-name">D-day</div><div class="pmf-desc">기념일을 캘린더 위에 띄워 <b>남은 날·함께한 날</b> 세기 · 함께할 멤버·여러 방에 한 번에</div></div></div>
         <div class="prem-feature"><span class="pmf-ic">🎨</span><div class="pmf-body"><div class="pmf-name">프로필·테마 세트</div><div class="pmf-desc">캐릭터·무늬 <b data-pc="sets">15종</b>으로 방을 한 번에 꾸며요 <span class="pmf-free">무료 기본 6종</span></div></div></div>
         <div class="prem-feature"><span class="pmf-ic">🖼️</span><div class="pmf-body"><div class="pmf-name">나만의 테마</div><div class="pmf-desc">사진·스티커로 <b>우리 방 배경</b> 직접 만들기</div></div></div>
         <div class="prem-feature"><span class="pmf-ic">🧸</span><div class="pmf-body"><div class="pmf-name">배경 스티커</div><div class="pmf-desc"><b data-pc="stickers">16묶음</b>을 달력 배경에 마음껏 붙여요</div></div></div>
@@ -6249,50 +6252,7 @@ try{var _cp=window.Capacitor&&window.Capacitor.getPlatform&&window.Capacitor.get
       </span>
     </button>
     <h3>자주 묻는 질문</h3>
-    <div class="faq-list">
-      <div class="faq-item">
-        <button class="faq-q" onclick="toggleFaq(this)">
-          <span>다른 사람을 방에 어떻게 초대하나요?</span>
-          <svg class="faq-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
-        </button>
-        <div class="faq-a">방에 들어간 후 설정 시트(상단 메뉴)에서 6자리 초대 코드를 확인하실 수 있습니다. "카카오톡으로 초대" 버튼을 누르면 카톡으로 바로 초대 링크를 보낼 수도 있습니다.</div>
-      </div>
-      <div class="faq-item">
-        <button class="faq-q" onclick="toggleFaq(this)">
-          <span>푸시 알림이 오지 않습니다.</span>
-          <svg class="faq-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
-        </button>
-        <div class="faq-a">휴대폰 설정 → 알림 → 우리 캘린더에서 알림 권한이 허용되어 있는지 확인해 주세요. 그래도 안 온다면 앱 안의 방별 알림 토글이 켜져 있는지 확인하시기 바랍니다.<br><button type="button" onclick="registerPushNotification(false)" style="margin-top:12px;padding:9px 16px;border:1.5px solid var(--accent);background:transparent;color:var(--accent);border-radius:10px;font-size:calc(14px*var(--fsk,1));font-weight:700;cursor:pointer;">🔔 이 기기에서 알림 켜기</button></div>
-      </div>
-      <div class="faq-item">
-        <button class="faq-q" onclick="toggleFaq(this)">
-          <span>회원 탈퇴는 어떻게 하나요?</span>
-          <svg class="faq-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
-        </button>
-        <div class="faq-a">앱 우상단 프로필 아이콘 → 프로필 시트 하단의 "회원탈퇴" 버튼을 누르시면 됩니다. 탈퇴 시 계정·일정·사진 등 모든 데이터가 영구적으로 삭제되며 복구할 수 없습니다.</div>
-      </div>
-      <div class="faq-item">
-        <button class="faq-q" onclick="toggleFaq(this)">
-          <span>일정을 다른 멤버에게 보이지 않게 하려면?</span>
-          <svg class="faq-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
-        </button>
-        <div class="faq-a">일정 등록 시 "함께 일정"이 아닌 본인 일정으로 등록하시면 다른 멤버에게는 표시되지 않습니다.</div>
-      </div>
-      <div class="faq-item">
-        <button class="faq-q" onclick="toggleFaq(this)">
-          <span>음력·공휴일·24절기 정보가 안 보입니다.</span>
-          <svg class="faq-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
-        </button>
-        <div class="faq-a">날짜를 탭하시면 해당 일자의 음력·공휴일·24절기 정보가 일자 시트에 표시됩니다. 음력은 일자 시트에서만 보이고 캘린더 메인 화면에는 표시되지 않습니다.</div>
-      </div>
-      <div class="faq-item">
-        <button class="faq-q" onclick="toggleFaq(this)">
-          <span>일정에 사진을 첨부하고 싶어요.</span>
-          <svg class="faq-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
-        </button>
-        <div class="faq-a">일정 등록 또는 수정 화면에서 사진 첨부 영역을 탭하시면 사진 보관함에서 선택하거나 카메라로 직접 촬영하실 수 있습니다.</div>
-      </div>
-    </div>
+    <div class="faq-list" id="faqList"></div>
     <div class="support-email">이메일 <b>lsung179@naver.com</b><span class="support-email-sub">영업일 기준 1~2일 이내 답변드립니다.</span></div>
   </div>
   <div class="mo-actions">
@@ -23782,13 +23742,55 @@ const ECHO=(function(){
   }
   const DECOR_CAT_PAT={dh:'날짜\\s*강조\\s*테마|날짜\\s*강조|강조\\s*테마',font:'글꼴|폰트|글씨체|글자체|서체',sticker:'스티커',char:'이모지|이모티콘|캐릭터',
     color:'컬러\\s*팩|색\\s*묶음|색깔\\s*팩|색상\\s*팩|색\\s*팩|팔레트|컬러',theme:'테마'};
+  /* 설정 더(2026-12-17) — 격자선 · 일정 글자 정렬 · 첫 화면 · 알림 켜고 끄기 (2.0 _parseSetting 과 같은 규칙) */
+  const RE_SET_OFF=/꺼|끄|끌래|없애|숨겨|숨기|안\s*보이게|지워|안\s*받|받지\s*않|받기\s*싫|그만|안\s*오게|오지\s*않게|끊어|중지|멈춰|필요\s*없/;
+  const RE_SET_ON=/켜|보이게|보여\s*줘|그려|있게|다시|받을래|받고\s*싶|받게|오게|살려/;
+  const NOTIF_CAT_RE=[['reminder',/미리\s*알림|리마인더|시작\s*전\s*알림|일정\s*전\s*알림/],['daily',/아침\s*(?:요약\s*)?알림|요약\s*알림|아침\s*요약|브리핑/],
+    ['nudge',/등록\s*안내(?:\s*알림)?|빈\s*날\s*알림|일정\s*없는\s*날\s*알림/],['birthday',/생일\s*(?:축하\s*)?알림/],
+    ['social',/반응\s*(?:·\s*멤버\s*)?알림|이모지\s*알림|멤버\s*(?:입장\s*)?알림|입장\s*알림/],['todo',/할\s*일\s*알림/],['event',/캘린더\s*알림|일정\s*(?:등록|변경|수정)\s*알림/]];
+  const RE_SET_FILL=/^(?:모든|전체|전부|모두|다|앱|이|그|좀|우리|내|휴대폰|폰|푸시|설정|종류|전부다|다시|이제|그냥|제발|꼭|싹)$/;
+  const RE_SET_VERB=/^(?:켜|꺼|끄|끌|없애|숨|받|안|그만|오게|오지|끊어|중지|멈춰|필요|살려|보이게|해|줘|주세요|해줘|해주세요|할래|않게|말아|마|싫어|싶어)\S*$/;
+  function parseSetting(text){
+    // 알림 — '알림 꺼줘'(앱 전체) · '아침 요약 알림 꺼줘' · '생일 알림 켜줘'(종류). 다른 말이 남으면 일정 알림('회의 알림 꺼줘')으로 넘긴다
+    if(/알림/.test(text)){
+      const off=RE_SET_OFF.test(text), on=!off&&RE_SET_ON.test(text);
+      if(!on&&!off) return null;
+      let cat='all', t=text;
+      for(const [k,re] of NOTIF_CAT_RE){ const m=re.exec(t); if(m){ cat=k; t=t.slice(0,m.index)+' '+t.slice(m.index+m[0].length); break; } }
+      const left=t.replace(/알림/g,' ').split(/\s+/).map(w=>w.replace(/(?:을|를|은|는|도|이|가|들|들을|들도)$/,'')).filter(w=>w&&!RE_SET_FILL.test(w)&&!RE_SET_VERB.test(w));
+      if(left.length) return null;
+      return C('decor',{what:'notif',value:on?'on':'off',field:cat});
+    }
+    // 격자선 — '격자선 켜줘' · '세로선만 꺼줘' · '격자선 진하게'
+    if(/격자|세로\s*선|가로\s*선|칸\s*선|구분\s*선/.test(text)){
+      const ax=/세로/.test(text)&&!/가로/.test(text)?'v':(/가로/.test(text)&&!/세로/.test(text)?'h':'');
+      const v=/진하|선명|굵|잘\s*보이게/.test(text)?'up':/연하|흐리|옅|희미|얇/.test(text)?'down':RE_SET_OFF.test(text)?'off':RE_SET_ON.test(text)?'on':'';
+      if(!v&&!/바꿔|바꾸|설정|변경/.test(text)) return null;
+      return C('decor',{what:'grid',value:v,field:ax});
+    }
+    // 일정 글자 정렬 — '일정 글자 가운데 정렬' · '텍스트 왼쪽으로 맞춰줘'
+    if(/정렬|맞춰|맞춤/.test(text)&&/왼쪽|좌측|가운데|중앙|오른쪽|우측/.test(text)&&!/순서|시간\s*순|날짜\s*순/.test(text))
+      return C('decor',{what:'align',value:/가운데|중앙/.test(text)?'center':/오른쪽|우측/.test(text)?'right':'left'});
+    // 첫 화면 — '첫 화면 내 일정으로' · '앱 열 때 전체 일정 보이게'
+    if(/첫\s*화면|처음\s*화면|시작\s*화면|기본\s*보기|열\s*때|켤\s*때/.test(text)&&/내\s*일정|나만|내\s*거|전체|모두|다\s*보이게|모든\s*사람/.test(text))
+      return C('decor',{what:'defview',value:/내\s*일정|나만|내\s*거/.test(text)?'me':'all'});
+    return null;
+  }
+  /* 공지사항 — '최근 공지사항 뭐 있어?' · '새 공지 있어?' (화면 열기 말은 parseOpen) */
+  function parseNotice(text){
+    if(!/공지/.test(text)||/열어|열기|열래|가줘|이동|들어가/.test(text)) return null;
+    return /최근|뭐|무슨|새|알려|있어|있나|있니|있지|있냐|보여|읽어|확인|요즘|올라|최신|어떤/.test(text)?C('notice'):null;
+  }
+  /* 고객센터 — 쓰는 법·안 될 때 묻는 말. 답은 화면이 자주 묻는 질문에서 찾고, 없으면 카카오톡 채널로 */
+  const RE_SUPPORT=/자주\s*묻는\s*질문|(?:자꾸|계속|갑자기)\s*(?:꺼|튕|멈|느려|안\s)|튕겨|튕기|먹통|고객\s*센터에?\s*(?:문의|연결|물어|상담)|문의\s*(?:하고\s*싶|할래|하려|하기|할게|좀)|상담|안\s*(?:돼|되|와|오|떠|보여|나와|나타나|열려|열리|들어가져|바뀌|사라져|올라|저장|보내져|눌려|켜져|꺼져)|어떻게\s*(?:해|하|하나|하나요|하죠|하지|만들|바꿔|바꾸|초대|탈퇴|취소|환불|복원|켜|꺼|넣|올려|지워|없애|봐|보나|붙여|받아|받나)|하는\s*(?:법|방법)|방법\s*(?:알려|좀|이|은|있어)|(?:탈퇴|환불|해지|구독\s*취소|결제\s*취소|구매\s*복원|복원|버그|오류|에러|로그인이?\s*안|비밀번호|계정\s*(?:삭제|바꾸|변경))/;
+  function parseSupport(text){ return RE_SUPPORT.test(text)?C('faq',{title:text}):null; }
   function parseDecor(text,ask){
     let cat=null;
     if(new RegExp(DECOR_CAT_PAT.dh).test(text)) cat='dh';
     else if(/(?:한\s*)?주\s*(?:의\s*)?시작|시작\s*요일|첫\s*요일|(?:일|월)요일\s*부터\s*(?:시작|보이게|보여|나오게)/.test(text)) cat='weekstart';
     else if(/(?:디\s*데이|d\s*-?\s*day|D데이)\s*(?:칸|줄|칩|띠)/i.test(text)||(RE_DDAY_WORD.test(text)&&/숨겨|숨기|안\s*보이게|다시\s*보이게|다시\s*보여/.test(text))) cat='ddrow';
     else if(/배경/.test(text)&&!/스티커|사진/.test(text)&&/진하|흐리|흐림|연하|옅|투명|끄|꺼|없애|켜|%|퍼센트|프로|기본|원래|숨/.test(text)) cat='bgk';
-    else if(/글씨|글자|폰트/.test(text)&&/크기|크게|작게|키워|줄여|보통|최대/.test(text)) cat='fontsize';
+    else if(/글씨|글자|폰트|텍스트/.test(text)&&/크기|크게|작게|키워|줄여|보통|최대/.test(text)) cat='fontsize';
     else { for(const k of ['font','sticker','char','color','theme']){ if(new RegExp(DECOR_CAT_PAT[k]).test(text)){ cat=k; break; } } }
     const list=RE_DECOR_LIST.test(text)||!!ask;
     // '스토어에 뭐 있어?' · '상점 구경할래' — 종류별로 몇 가지인지('스토어 보여줘'는 화면 열기)
@@ -24068,12 +24070,15 @@ const ECHO=(function(){
     const askQ=RE_DECOR_ASK.test(text);
     text=stripFillers(text);
     if(/^(?:새\s*)?방\s*(?:하나\s*)?(?:만들어|만들기|만들래|생성|추가)(?:해)?(?:줘|주세요|줄래)?$/.test(text)) return C('open',{screen:'create_room'});
+    const ss=parseSetting(text); if(ss) return ss;
     const rm=parseRemind(text,today,now); if(rm) return rm;
     if(/알림(?:을|를|은|이)?\s*(?:좀\s*)?(?:켜|꺼|끄)/.test(text)) return C('unsupported',{what:'settings'});
     const dc=parseDecor(text,askQ); if(dc) return dc;
     const tt=parseTimetable(text,today); if(tt) return tt;
+    const nt=parseNotice(text); if(nt) return nt;
     const op=parseOpen(text,today); if(op) return op;
     const dd=parseDday(text,today); if(dd) return dd;
+    const su=parseSupport(text); if(su) return su;
     if(/(테마|글씨|글자\s*크기|글꼴|폰트|배경|위젯|다크\s*모드|프로필\s*사진|닉네임|언어)/.test(text)&&/바꿔|바꾸|변경|켜|꺼줘|끄|키워|줄여|크게|작게|설정해/.test(text)&&!RE_CREATE.test(text)) return C('unsupported',{what:'settings'});
     const td=parseTodo(text,today,q); if(td) return td;
     const ed=parseEdit(text,today); if(ed) return ed;
@@ -24993,10 +24998,13 @@ function _echoHandle(raw){
   }
   // 테마 카드 바로 뒤 '아니 크리스마스로' — 테마 이름만 다시 말했으면 그 테마로
   if(_echoThemeFollow(raw,c)) return;
+  // 고객센터 질문 칩(질문 글 그대로) · '자주 묻는 질문'
+  if(/^(?:자주\s*묻는\s*질문|faq)(?:\s*(?:보여\s*줘|알려\s*줘|뭐\s*있어|목록))?[?.!\s]*$/i.test(raw.trim())){ _echoFaqList(); return; }
+  { const ex=FAQS.find(f=>f.q.replace(/[\s?.]+/g,'')===raw.replace(/[\s?.]+/g,'')); if(ex){ _echoFaq(ex.q,false); return; } }
   switch(c.kind){
     case 'help':
       _echoOk();
-      _echoReply('이렇게 말할 수 있어요.\n· 찾기: "치과 언제야?"\n· 보기: "내일 뭐 있어?" "이번 주 일정"\n· 만들기: "금요일 저녁 7시 가족 외식 추가"\n· 반복: "매주 월요일 10시 회의 추가" "매달 25일 월급 추가"\n· 방·색까지: "가족방에 빨간색으로 저녁 약속 추가"\n· 옮기기: "치과 하루 미뤄" "그거 목요일로 옮겨" "회의 30분 늦춰" "3시 회의 4시로 옮겨"\n· 지우기: "내일 회식 지워" "오늘 만든 회식 삭제해줘"\n· 고치기: "치과 제목 정형외과로 바꿔" "회식 빨간색으로 바꿔" "치과 메모에 보험증 챙기기 적어"\n· 알림: "회의 30분 전에 알려줘" "내일 3시 회의 추가하고 5분 전, 1시간 전에 알려줘" "회의 알림 꺼줘" "장보기 할 일 10분 전에 알려줘"\n· D-day: "수능 디데이 11월 19일로 만들어줘" "사귄 날 2025년 3월 1일부터 디데이"\n· 할 일: "우유 사기 할 일 추가" "우유 사기 완료" "오늘 할 일 뭐 있어?"\n· 꾸미기: "테마 크리스마스로 바꿔줘" "누니 이모지 써줘" "크리스마스 스티커 사용해줘" "글꼴 베이글로 바꿔줘"\n· 설정: "글씨 크게 해줘" "주 시작 월요일로" "D-day 칸 숨겨줘" "테마 배경 50%로"\n· 화면: "설정 열어" "스토어 열어" "가족방으로 가" "다음 달로 가" "내일 시간표 보여줘"\n· 되돌리기: "방금 거 되돌려"\n· 쉬어 가기: "농담해줘"\n\n달력에서 할 수 있는 일은 ECHO도 할 수 있어요. 반복·함께·여러 날 일정은 범위를 한 번 더 물어보고, 여러 방에 넣은 일정은 모든 방에서 함께 바꿔요.',{examples:true}); return;
+      _echoReply('이렇게 말할 수 있어요.\n· 찾기: "치과 언제야?"\n· 보기: "내일 뭐 있어?" "이번 주 일정"\n· 만들기: "금요일 저녁 7시 가족 외식 추가"\n· 반복: "매주 월요일 10시 회의 추가" "매달 25일 월급 추가"\n· 방·색까지: "가족방에 빨간색으로 저녁 약속 추가"\n· 옮기기: "치과 하루 미뤄" "그거 목요일로 옮겨" "회의 30분 늦춰" "3시 회의 4시로 옮겨"\n· 지우기: "내일 회식 지워" "오늘 만든 회식 삭제해줘"\n· 고치기: "치과 제목 정형외과로 바꿔" "회식 빨간색으로 바꿔" "치과 메모에 보험증 챙기기 적어"\n· 알림: "회의 30분 전에 알려줘" "내일 3시 회의 추가하고 5분 전, 1시간 전에 알려줘" "회의 알림 꺼줘" "장보기 할 일 10분 전에 알려줘"\n· D-day: "수능 디데이 11월 19일로 만들어줘" "사귄 날 2025년 3월 1일부터 디데이"\n· 할 일: "우유 사기 할 일 추가" "우유 사기 완료" "오늘 할 일 뭐 있어?"\n· 꾸미기: "테마 크리스마스로 바꿔줘" "누니 이모지 써줘" "크리스마스 스티커 사용해줘" "글꼴 베이글로 바꿔줘"\n· 설정: "글씨 크게 해줘" "격자선 켜줘" "알림 꺼줘" "생일 알림 켜줘" "일정 글자 가운데 정렬" "주 시작 월요일로" "D-day 칸 숨겨줘" "테마 배경 50%로"\n· 공지·문의: "최근 공지사항 뭐 있어?" "구독 해지는 어떻게 해?" "알림이 안 와요"\n· 화면: "설정 열어" "스토어 열어" "가족방으로 가" "다음 달로 가" "내일 시간표 보여줘"\n· 되돌리기: "방금 거 되돌려"\n· 쉬어 가기: "농담해줘"\n\n달력에서 할 수 있는 일은 ECHO도 할 수 있어요. 반복·함께·여러 날 일정은 범위를 한 번 더 물어보고, 여러 방에 넣은 일정은 모든 방에서 함께 바꿔요.',{examples:true}); return;
     case 'undo':
       _echoOk();
       // '취소' 한마디 — 방금 물어본 것이 있으면 그것을 취소, 없으면 마지막으로 한 일을 되돌린다
@@ -25014,12 +25022,14 @@ function _echoHandle(raw){
     case 'chat': return _echoChat(c);
     case 'unsupported':
       _echoMiss('unsupported');
-      _echoReply(c.what==='settings'?'그 설정은 아직 ECHO가 바꾸지 못해요. 테마·스티커·이모지·컬러 팩·글꼴·글씨 크기·주 시작 요일·D-day 칸·테마 배경은 말로 바꿀 수 있어요. "설정 열어"라고 하면 설정 화면을 열어 드려요.'
+      _echoReply(c.what==='settings'?'그 설정은 아직 ECHO가 바꾸지 못해요. 테마·스티커·이모지·컬러 팩·글꼴·글씨 크기·주 시작 요일·D-day 칸·테마 배경·격자선·일정 글자 정렬·첫 화면·알림은 말로 바꿀 수 있어요. "설정 열어"라고 하면 설정 화면을 열어 드려요.'
         :c.what==='todo_move'?'할 일 날짜·시간 바꾸기는 아직 ECHO가 못 해요. 할 일을 눌러서 바꿔 주세요.'
         :'그건 아직 ECHO가 못 해요. "도움말"이라고 하면 할 수 있는 말을 알려 드려요.');
       return;
     case 'delete': return _echoDelete(c,raw);
-    case 'unknown': _echoMiss('unknown');
+    case 'notice': return _echoNotice();
+    case 'faq': return _echoFaq(c.title||raw,false);
+    case 'unknown': if(_echoFaq(raw,true)) return; _echoMiss('unknown');
       _echoReply(_echoV('unknown',['무슨 말인지 잘 모르겠어요. 혹시 이런 말이었나요? "도움말"이라고 하면 할 수 있는 말을 알려 드려요.','음… 아직 그 말은 못 알아들어요. 이렇게 말해 보시겠어요?','제가 아직 배우는 중이라 그 말은 어려워요. 이런 건 바로 할 수 있어요.']),{quick:_echoMissSuggest(raw,_echoRows(),_echoToday())}); return;
     case 'list': return _echoList(c);
     case 'find': return _echoFind(c,raw);
@@ -25295,7 +25305,7 @@ function _echoRepeatAnswer(raw,now,startDate,stage){
 function _echoRepIsNew(c,raw){
   switch(c.kind){
     case 'create': return _ERA_RE.newCreate.test(raw);
-    case 'move': case 'delete': case 'edit': case 'todoAdd': case 'ddayAdd': case 'decor': case 'todoDone': case 'todoUndone': case 'todoDelete': case 'open': case 'help': case 'todoList': return true;
+    case 'move': case 'delete': case 'edit': case 'todoAdd': case 'ddayAdd': case 'decor': case 'todoDone': case 'todoUndone': case 'todoDelete': case 'open': case 'help': case 'todoList': case 'notice': case 'faq': return true;
     case 'undo': return !c.soft;
     default: return false;
   }
@@ -25750,6 +25760,8 @@ function echoBtn(i){
         if(!_currentRoom||_currentRoom.id!==b.id) enterRoom(b.id);
         if(b.raw) setTimeout(()=>{ openEcho(); const inp=document.getElementById('echoInput'); if(inp){ inp.value=b.raw; try{ inp.focus(); }catch(_){} } },700);
       }
+      else if(b.run==='kakao') openKakaoChannel();
+      else if(b.run==='ann') openAnnouncements();
       else if(b.run==='offer') offerItem(b.cat,b.k,{message:'"'+b.n+'" — 프리미엄이나 코인으로 쓸 수 있어요.',feature:'프리미엄이면 스토어의 테마·스티커·이모지·컬러 팩·글꼴을 모두 쓸 수 있어요.'});
     }catch(e){ console.warn('ECHO 버튼 실패',e); }
   },120);
@@ -25852,7 +25864,8 @@ function _echoDecorLocked(cat,it){
 }
 function _echoDecor(c){
   const cat=c.what, v=c.value||'';
-  if(cat==='fontsize'||cat==='weekstart'||cat==='ddrow'||cat==='bgk') return _echoSetting(c);
+  if(cat==='fontsize'||cat==='weekstart'||cat==='ddrow'||cat==='bgk'||cat==='grid'||cat==='align'||cat==='defview') return _echoSetting(c);
+  if(cat==='notif') return _echoNotif(c);
   if(cat==='store'){ _echoOk(); _echoStoreList(); return; }
   if(v==='list'){ _echoOk(); if(c.title) _echoDecorAbout(cat,c.title); else _echoDecorList(cat); return; }
   const noun=_ECHO_DECOR_NOUN[cat]||'꾸미기';
@@ -26002,6 +26015,27 @@ async function _echoThemeApply(c){
 }
 function _echoSetting(c){
   const cat=c.what, v=c.value||'';
+  if(cat==='grid') return _echoGrid(c);
+  if(cat==='align'){
+    const prev=getAlignPref(), nm={left:'왼쪽',center:'가운데',right:'오른쪽'};
+    _echoOk();
+    if(prev===v){ _echoReply('일정 글자는 이미 '+nm[v]+' 정렬이에요.'); return; }
+    onAlignSelect(v); try{ advSyncSubs(); }catch(_){}
+    _echo.undo.push({kind:'decor',text:'일정 글자를 다시 '+nm[prev]+' 정렬로 돌렸어요.',restore:()=>{ onAlignSelect(prev); try{ advSyncSubs(); }catch(_){} }});
+    try{ _audit('echo.done',{meta:{kind:'setting',cat}}); }catch(_){}
+    _echoReply('달력 일정 글자를 '+_echoJ(nm[v],'으로','로')+' 정렬했어요.',{undoable:true});
+    return;
+  }
+  if(cat==='defview'){
+    const prev=getDefaultViewPref(), nm={me:'내 일정',all:'전체 일정'};
+    _echoOk();
+    if(prev===v){ _echoReply('앱을 열면 이미 '+nm[v]+'이 먼저 보여요.'); return; }
+    onDefaultViewSelect(v); try{ advSyncSubs(); }catch(_){}
+    _echo.undo.push({kind:'decor',text:'첫 화면을 다시 '+nm[prev]+'으로 돌렸어요.',restore:()=>{ onDefaultViewSelect(prev); try{ advSyncSubs(); }catch(_){} }});
+    try{ _audit('echo.done',{meta:{kind:'setting',cat}}); }catch(_){}
+    _echoReply('이제 앱을 열면 '+nm[v]+'이 먼저 보여요.',{undoable:true});
+    return;
+  }
   if(cat==='fontsize'){
     if(!v){ _echoOk(); _echoReply('글씨를 어떤 크기로 할까요?',{quick:['글씨 작게','글씨 보통으로','글씨 크게','글씨 최대로']}); return; }
     const prev=getFontScale();
@@ -26050,6 +26084,119 @@ function _echoSetting(c){
   _echo.undo.push({kind:'decor',text:'테마 배경을 '+_echoJ(pct(prev),'으로','로')+' 돌렸어요.',restore:()=>{ setBgK(prev); try{ syncBgKUI(true); }catch(_){} }});
   try{ _audit('echo.done',{meta:{kind:'setting',cat}}); }catch(_){}
   _echoReply(k===0?'테마 배경을 껐어요.':'테마 배경을 '+pct(k)+'로 바꿨어요.',{undoable:true});
+}
+/* 격자선 — '격자선 켜줘' · '세로선만 켜줘' · '격자선 진하게' (field v|h|'' · value on|off|up|down) */
+function _echoGrid(c){
+  const ax=c.field||'', v=c.value||'';
+  if(!v){ _echoOk(); _echoReply('격자선을 어떻게 할까요?',{quick:['격자선 켜줘','격자선 꺼줘','격자선 진하게','격자선 연하게']}); return; }
+  const pv=getGridPref('v'), ph=getGridPref('h'), pa=getGridOpacity();
+  const restore=()=>{ onGridSelect('v',pv); onGridSelect('h',ph); onGridOpacityInput(pa); try{ advSyncSubs(); }catch(_){} };
+  const axes=ax==='v'?['v']:ax==='h'?['h']:['v','h'];
+  const lineNm=ax==='v'?'세로선':ax==='h'?'가로선':'격자선';
+  _echoOk();
+  let msg;
+  if(v==='on'||v==='off'){
+    const want=v==='on'?'on':'off';
+    if(axes.every(a=>getGridPref(a)===want)){ _echoReply(lineNm+'은 이미 '+(want==='on'?'켜져':'꺼져')+' 있어요.'); return; }
+    axes.forEach(a=>onGridSelect(a,want));
+    msg=lineNm+'을 '+(want==='on'?'켰어요.':'껐어요.');
+  }else{
+    const step=v==='up'?8:-8;
+    const na=Math.max(GRID_ALPHA_MIN,Math.min(GRID_ALPHA_MAX,pa+step));
+    const anyOn=getGridPref('v')==='on'||getGridPref('h')==='on';
+    if(na===pa&&anyOn){ _echoReply(v==='up'?'격자선은 이미 가장 진해요.':'격자선은 이미 가장 연해요.'); return; }
+    if(!anyOn) axes.forEach(a=>onGridSelect(a,'on'));
+    onGridOpacityInput(na);
+    msg=(anyOn?'':lineNm+'을 켜고 ')+'격자선을 '+(v==='up'?'더 진하게':'더 연하게')+' 했어요. ('+getGridOpacity()+'%)';
+  }
+  try{ advSyncSubs(); }catch(_){}
+  _echo.undo.push({kind:'decor',text:'격자선을 전으로 돌렸어요.',restore});
+  try{ _audit('echo.done',{meta:{kind:'setting',cat:'grid'}}); }catch(_){}
+  _echoReply(msg,{undoable:true});
+}
+/* 알림 켜고 끄기 — '알림 꺼줘'(앱 전체 = 모든 방) · '생일 알림 켜줘'(종류, profiles.notif_prefs) */
+const _ECHO_NOTIF_NM={all:'알림',event:'캘린더 알림',todo:'할 일 알림',reminder:'일정 미리 알림',daily:'아침 요약 알림',nudge:'일정 등록 안내 알림',birthday:'생일 알림',social:'반응·멤버 알림'};
+async function _echoNotif(c){
+  const cat=c.field||'all', on=c.value!=='off', nm=_ECHO_NOTIF_NM[cat]||'알림';
+  _echoOk();
+  let prefs={}, master=true;
+  try{
+    const [pr,mr]=await Promise.all([_myProfileRow('notif_prefs'),supa.from('members').select('notifications_enabled').eq('user_id',_currentUser.id).limit(1).maybeSingle()]);
+    prefs=(pr.data&&pr.data.notif_prefs)||{}; master=mr.data?(mr.data.notifications_enabled!==false):true;
+  }catch(_){}
+  const setMaster=async next=>{
+    const {error}=await supa.from('members').update({notifications_enabled:next}).eq('user_id',_currentUser.id);
+    if(error) throw error;
+    _notifMasterOn=next;
+    try{ const me=(_myMembers||[]).find(m=>m.user_id===_currentUser.id); if(me) me.notifications_enabled=next; }catch(_){}
+  };
+  const setPrefs=async np=>{
+    const {error}=await supa.from('profiles').update({notif_prefs:np}).eq('id',_currentUser.id);
+    if(error) throw error;
+    _notifPrefs=np;
+  };
+  try{
+    if(cat==='all'){
+      // 휴대폰 권한이 없으면 먼저 묻는다(설정 화면 '앱 전체 알림'과 같은 순서)
+      let permOk=true;
+      if(on){
+        const st=await getPushStatus();
+        if(st!=='granted'&&st!=='subscribed'){
+          permOk=isNativeApp()?await registerNativePush(false):await registerPushNotification(true);
+          if(!permOk){ _echoReply(st==='unsupported'?'이 브라우저는 알림을 받을 수 없어요.':'휴대폰 설정에서 우리 캘린더 알림을 허용해 주세요. 허용한 뒤 다시 "알림 켜줘"라고 말해 주세요.',{quick:['알림 설정 열어']}); return; }
+        }
+      }
+      if(master===on){ _echoReply(on?'알림은 이미 켜져 있어요. 그래도 안 오면 휴대폰 설정 › 알림에서 우리 캘린더가 허용돼 있는지 확인해 주세요.':'알림은 이미 꺼져 있어요.',{quick:on?['알림 설정 열어','알림이 안 와요']:['알림 설정 열어']}); return; }
+      await setMaster(on);
+      _echo.undo.push({kind:'decor',text:on?'알림을 다시 껐어요.':'알림을 다시 켰어요.',restore:()=>{ setMaster(!on).catch(()=>{}); }});
+      try{ _audit('echo.done',{meta:{kind:'setting',cat:'notif'}}); }catch(_){}
+      _echoReply(on?'모든 방의 알림을 켰어요.':'모든 방의 알림을 껐어요. 다시 받으려면 "알림 켜줘"라고 말해 주세요.',{undoable:true,quick:['알림 설정 열어']});
+      return;
+    }
+    const was=prefs[cat]!==false;
+    if(was===on){ _echoReply(nm+'은 이미 '+(on?'켜져':'꺼져')+' 있어요.'+(on&&!master?' 다만 앱 전체 알림이 꺼져 있어서 지금은 오지 않아요. "알림 켜줘"라고 하면 켤게요.':''),{quick:on&&!master?['알림 켜줘']:[]}); return; }
+    const prev=JSON.parse(JSON.stringify(prefs)), np=JSON.parse(JSON.stringify(prefs));
+    if(on) delete np[cat]; else np[cat]=false;
+    await setPrefs(np);
+    _echo.undo.push({kind:'decor',text:nm+'을 전으로 돌렸어요.',restore:()=>{ setPrefs(prev).catch(()=>{}); }});
+    try{ _audit('echo.done',{meta:{kind:'setting',cat:'notif'}}); }catch(_){}
+    _echoReply(nm+'을 '+(on?'켰어요.':'껐어요.')+(on&&!master?' 다만 앱 전체 알림이 꺼져 있어서 아직 오지 않아요. "알림 켜줘"라고 하면 켤게요.':''),{undoable:true,quick:on&&!master?['알림 켜줘']:['알림 설정 열어']});
+  }catch(e){ _echoReply('알림 설정을 바꾸지 못했어요. 잠시 뒤 다시 해 주세요.',{quick:['알림 설정 열어']}); }
+}
+/* 최근 공지사항 — '최근 공지사항 뭐 있어?' */
+async function _echoNotice(){
+  _echoOk();
+  let rows=[];
+  try{
+    const {data,error}=await supa.from('announcements').select('id,title,body,created_at').order('created_at',{ascending:false}).limit(5);
+    if(error) throw error; rows=data||[];
+  }catch(_){ _echoReply('공지사항을 불러오지 못했어요. "공지사항 열어"라고 하면 공지 화면을 열어 드려요.',{quick:['공지사항 열어']}); return; }
+  if(!rows.length){ _echoReply('아직 올라온 공지사항이 없어요.'); return; }
+  const day=iso=>{ const d=new Date(iso); return (d.getMonth()+1)+'월 '+d.getDate()+'일'; };
+  const snip=b=>{ const t=String(b||'').replace(/\s+/g,' ').trim(); return t?'\n   '+(t.length>42?t.slice(0,42)+'…':t):''; };
+  try{ _audit('echo.done',{meta:{kind:'notice'}}); }catch(_){}
+  _echoReply('최근 공지사항이에요.\n'+rows.map(r=>'· '+day(r.created_at)+' — '+(r.title||'공지')+snip(r.body)).join('\n'),{btn:{label:'공지사항 열기',run:'ann'}});
+}
+/* 고객센터 — 자주 묻는 질문에서 답을 찾고, 없으면 카카오톡 채널로 */
+function _echoFaq(text,fromUnknown){
+  const m=_faqMatch(text);
+  const kakao={label:'카카오톡 채널로 문의',run:'kakao'};
+  if(m.length){
+    const f=m[0].f, more=m.slice(1,3).map(x=>x.f.q);
+    _echoOk();
+    try{ _audit('echo.done',{meta:{kind:'faq'}}); }catch(_){}
+    _echoReply(f.a+'\n\n해결되지 않으면 카카오톡 채널로 문의해 주세요. 직접 답해 드릴게요.',{btn:kakao,quick:more.concat(['자주 묻는 질문 보여줘'])});
+    return true;
+  }
+  if(fromUnknown) return false;
+  _echoMiss('faq');
+  _echoReply('그 질문은 제가 바로 답하기 어려워요. 카카오톡 채널로 문의해 주시면 직접 답해 드릴게요.',{btn:kakao,quick:['자주 묻는 질문 보여줘']});
+  return true;
+}
+/* '자주 묻는 질문 보여줘' — 질문 칩 */
+function _echoFaqList(){
+  _echoOk();
+  _echoReply('자주 묻는 질문이에요. 궁금한 걸 눌러 보세요.',{quick:FAQS.slice(0,10).map(f=>f.q),btn:{label:'카카오톡 채널로 문의',run:'kakao'}});
 }
 /* 할 일 알림 — '장보기 할 일 30분 전에 알려줘' · '장보기 할 일 알림 꺼줘' */
 function _echoTodoRemind(c,raw){
@@ -26674,8 +26821,8 @@ function closeAdvSettings(){
 const NOTIF_CATS=[
   {key:'event',   name:'캘린더 알림',     sub:'일정 등록 · 수정 · 삭제'},
   {key:'todo',    name:'할 일 알림',      sub:'할 일 등록 · 수정 · 완료'},
-  {key:'reminder',name:'일정 미리 알림',  sub:'일정 시작 1시간 전에 알려드려요'},
-  {key:'daily',   name:'아침 요약 알림',  sub:'매일 아침 오늘의 일정 요약'},
+  {key:'reminder',name:'일정 미리 알림',  sub:'일정·할 일 시작 전에 알려 드려요 · 기본 1시간 전, 프리미엄은 시간을 직접 정해요'},
+  {key:'daily',   name:'아침 요약 알림',  sub:'매일 아침 ECHO가 오늘 일정을 알려 드려요'},
   {key:'nudge',   name:'일정 등록 안내',  sub:'일정이 없는 날 아침, 등록을 권해드려요'},
   {key:'birthday',name:'생일 알림',       sub:'멤버 생일 축하 알림'},
   {key:'social',  name:'반응 · 멤버 알림', sub:'이모지 반응, 새 멤버 입장'},
@@ -31742,6 +31889,46 @@ async function onLockCharFromDetail(key){
    고객센터 (1:1 상담 + 회원탈퇴)
    ═══════════════════════════════════ */
 const KAKAO_CHANNEL_URL='https://pf.kakao.com/_xoTkxbX';
+/* 자주 묻는 질문(2026-12-17 최신화) — 고객센터 문의하기 창 + ECHO 고객센터 답이 같은 목록을 쓴다.
+   k = ECHO 가 질문을 맞출 낱말, app = 2.0 앱에만 있는 기능(PWA 에선 뺌). 2.0 customer_support.dart kFaqs 와 같은 내용 — 고치면 두 곳 함께. */
+const FAQS=[
+  {q:"친구를 방에 어떻게 초대하나요?",a:"방에 들어가 설정 탭의 '카카오톡으로 초대'를 누르면 초대 링크를 보낼 수 있어요. 6자리 방 코드를 알려 주고 '방 참여'에서 입력해도 돼요. 새로 가입한 친구가 들어오면 초대한 분께 30코인을 드려요.",k:["초대", "방 코드", "친구", "멤버 추가", "들어오", "참여", "공유"]},
+  {q:"알림이 오지 않아요.",a:"휴대폰 설정 › 알림에서 우리 캘린더 알림이 허용돼 있는지 먼저 확인해 주세요. 앱에서는 설정 › 알림 설정에서 '앱 전체 알림'과 받고 싶은 알림 종류를 켤 수 있어요. ECHO에게 \"알림 켜줘\"라고 말해도 돼요.",k:["알림", "푸시", "안 와", "안 오", "알람"],push:true},
+  {q:"일정 알림 시간을 바꿀 수 있나요?",a:"기본은 일정 시작 1시간 전에 알려 드려요. 프리미엄은 일정·할 일 입력 창의 '알림' 줄에서 5분 전·하루 전처럼 원하는 시간을 5개까지 정할 수 있어요. ECHO에게 \"회의 30분 전에 알려줘\"라고 해도 돼요.",k:["알림 시간", "미리 알림", "몇 분 전", "분 전", "시간 전", "하루 전", "리마인더"]},
+  {q:"나만 보는 일정을 만들 수 있나요?",a:"같은 방의 일정은 방 멤버 모두에게 보여요. 나만 볼 일정은 혼자 쓰는 방을 하나 만들어 그곳에 넣어 주세요. 방은 여러 개 만들 수 있어요.",k:["나만", "비공개", "안 보이게", "혼자", "개인 일정", "비밀"]},
+  {q:"반복 일정 하나만 바꾸거나 지우려면?",a:"달력에서 그 날짜의 일정을 눌러 고치거나 지우면 '이 일정만'·'이후 일정도'·'모든 일정' 중에서 고를 수 있어요.",k:["반복", "하나만", "이번만", "매주", "매달", "매년"]},
+  {q:"프리미엄에는 어떤 기능이 있나요?",a:"ECHO(말로 일정 관리), 맞춤 알림, D-day, 날짜 강조, 모든 테마·스티커·이모지·컬러 팩·글꼴, 일정 사진 5장·평생 보관, 할 일 무제한, 광고 제거가 들어 있어요. 처음이면 7일 동안 무료로 써 볼 수 있어요. 설정 › 프리미엄 구독에서 자세히 볼 수 있어요.",k:["프리미엄", "유료", "구독 기능", "구독하면", "가격", "요금", "얼마", "무료 체험", "체험"]},
+  {q:"구독을 해지하고 싶어요.",a:"구독은 앱을 내려받은 스토어의 구독 관리에서 해지할 수 있어요. 해지해도 이미 결제한 기간이 끝날 때까지는 프리미엄을 그대로 쓸 수 있어요. 환불은 스토어 정책에 따라 스토어에서 처리돼요.",k:["해지", "구독 취소", "결제 취소", "환불", "자동 결제", "갱신", "취소"]},
+  {q:"휴대폰을 바꿨더니 프리미엄이 안 보여요.",a:"구독은 계정에 연결돼 있어요. 전과 같은 방법(카카오·애플 등)으로 로그인한 뒤 설정 › 프리미엄 구독 화면 아래 '구매 복원'을 눌러 주세요.",k:["복원", "구매 복원", "기기 변경", "폰 바꿨", "휴대폰 바꿨", "프리미엄이 안", "구독이 안"]},
+  {q:"코인은 어떻게 모으고 어디에 쓰나요?",a:"코인은 스토어의 테마·스티커·이모지·컬러 팩·글꼴을 하나씩 살 때 써요. 설정 › 스토어의 코인 창에서 충전하거나, 광고를 보고 받거나(하루 10번), 친구를 초대해 받을 수 있어요(새로 가입한 친구 한 명당 30코인).",k:["코인", "충전", "광고 보고", "포인트"]},
+  {q:"테마나 스티커는 어디서 바꾸나요?",a:"설정 › 스토어에서 테마·컬러 팩·캐릭터 이모지·스티커·글꼴을 고를 수 있어요. 테마는 방마다 다르게 할 수 있어요. ECHO에게 \"테마 크리스마스로 바꿔줘\"라고 해도 돼요.",k:["테마", "스티커", "이모지", "꾸미", "글꼴", "폰트", "배경", "컬러 팩"]},
+  {q:"D-day는 어떻게 만드나요?",a:"달력에서 날짜를 누르고 꼬리표 버튼 › 'D-day' 탭에서 'D-day 만들기'를 눌러 주세요(프리미엄). 남은 날·지난 날을 세어 달력 위에 보여 줘요. ECHO에게 \"수능 디데이 11월 19일로 만들어줘\"라고 해도 돼요.",k:["디데이", "d-day", "기념일", "남은 날"]},
+  {q:"ECHO는 무엇인가요?",a:"말로 일정을 넣고 찾고 옮기고 지우는 도우미예요(프리미엄, 베타). 달력 위 파란 e 마크나 설정 › ECHO에서 열 수 있어요. 테마·글씨 크기·알림 같은 설정도 말로 바꿀 수 있어요.",k:["에코", "echo", "말로", "음성", "비서", "도우미"]},
+  {q:"글씨 크기를 바꾸고 싶어요.",a:"설정 › 고급 설정 › 글씨 크기에서 작게·보통·크게·최대로 바꿀 수 있어요. ECHO에게 \"글씨 크게 해줘\"라고 해도 돼요.",k:["글씨", "글자", "크기", "작아", "텍스트"]},
+  {q:"일정을 시간표로 볼 수 있나요?",a:"달력 위 '월·주'에서 '주'를 누른 뒤 '시간표'를 고르면 시간대별로 볼 수 있어요. 이틀 또는 하루로 볼 수 있고, 일정을 꾹 눌러 다른 시간으로 옮길 수도 있어요.",k:["시간표", "주간", "시간대", "타임"]},
+  {q:"멤버가 내 일정을 봤는지 알 수 있나요?",a:"일정 수정 창 날짜 밑에 '봤어요'와 '아직'으로 누가 봤는지 보여요. 달력 위 멤버 프로필의 숫자는 그 멤버가 새로 올린 일정 중 내가 아직 안 본 개수예요.",k:["봤는지", "봤어요", "읽음", "확인했", "숫자", "배지"]},
+  {q:"일정에 사진을 넣고 싶어요.",a:"일정 입력 창의 사진 칸을 누르면 사진을 고르거나 바로 찍을 수 있어요. 무료는 1장(30일 보관), 프리미엄은 5장까지 평생 보관돼요.",k:["사진", "첨부", "이미지", "카메라", "앨범"]},
+  {q:"음력·공휴일이 안 보여요.",a:"날짜를 누르면 날짜 창에 그날의 음력·공휴일·24절기가 보여요. 음력은 달력 화면에는 표시하지 않아요.",k:["음력", "공휴일", "절기", "명절"]},
+  {q:"방 코드를 바꾸고 싶어요.",a:"방장은 설정 탭의 방 코드 줄에서 '변경'을 눌러 새 코드로 바꿀 수 있어요. 바꾸면 예전 코드로는 더 들어올 수 없어요.",k:["코드 변경", "코드 바꾸", "코드를 바꾸", "코드 유출"]},
+  {q:"홈 화면 위젯은 어떻게 넣나요?",a:"홈 화면 빈 곳을 꾹 눌러 위젯 추가에서 '우리 캘린더'를 고르면 돼요. 일정·이번 주·D-day 위젯이 있어요. 자세한 순서는 설정 › 기능 안내 › '홈 화면 위젯'에서 볼 수 있어요.",k:["위젯", "홈 화면", "바탕화면"],app:true},
+  {q:"휴대폰 캘린더 일정을 가져올 수 있나요?",a:"방 설정 탭의 '캘린더 불러오기'에서 휴대폰에 있는 일정을 골라 이 방으로 불러올 수 있어요.",k:["휴대폰 캘린더", "구글 캘린더", "네이버 캘린더", "가져오", "불러오", "연동"],app:true},
+  {q:"회원 탈퇴는 어떻게 하나요?",a:"설정 화면 맨 아래 '로그아웃' 밑의 '회원탈퇴'를 누르면 돼요. 탈퇴하면 계정·일정·사진이 모두 지워지고 되돌릴 수 없어요.",k:["탈퇴", "계정 삭제", "계정 지우"]}
+].filter(f=>!f.app);
+function _faqRender(){
+  const box=document.getElementById('faqList'); if(!box) return;
+  const arrow='<svg class="faq-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>';
+  const push='<br><button type="button" onclick="registerPushNotification(false)" style="margin-top:12px;padding:9px 16px;border:1.5px solid var(--accent);background:transparent;color:var(--accent);border-radius:10px;font-size:calc(14px*var(--fsk,1));font-weight:700;cursor:pointer;">🔔 이 기기에서 알림 켜기</button>';
+  box.innerHTML=FAQS.map(f=>'<div class="faq-item"><button class="faq-q" onclick="toggleFaq(this)"><span>'+escapeHtml(f.q)+'</span>'+arrow+'</button><div class="faq-a">'+escapeHtml(f.a)+(f.push?push:'')+'</div></div>').join('');
+}
+/* ECHO 고객센터 — 말에 맞는 질문 고르기(낱말 길이 합, 2글자 이상) */
+function _faqMatch(text){
+  const t=String(text||'').toLowerCase().replace(/\s+/g,'');
+  if(!t) return [];
+  const exact=FAQS.find(f=>f.q.replace(/\s+/g,'')===t||f.q.replace(/[\s?.]+/g,'')===t.replace(/[?.]+/g,''));
+  if(exact) return [{f:exact,sc:99}];
+  return FAQS.map(f=>{ let sc=0; f.k.forEach(k=>{ const kk=k.toLowerCase().replace(/\s+/g,''); if(kk&&t.includes(kk)) sc+=kk.length; }); return {f,sc}; })
+    .filter(x=>x.sc>=2).sort((x,y)=>y.sc-x.sc);
+}
 function openCustomerSupport(){
   closeMainModals();
   document.getElementById('csCard').classList.add('on');
@@ -31762,6 +31949,7 @@ function openKakaoChannel(){
 
 /* 문의하기 시트 */
 function openSupport(){
+  _faqRender();
   document.getElementById('supportOverlay').classList.add('on');
   document.getElementById('supportCard').classList.add('on');
 }
