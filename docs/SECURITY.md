@@ -19,6 +19,7 @@
 | 웹 화면에 악성 코드 넣기(XSS) | DB 값은 `escapeHtml`, onclick 안 글자는 `_jsStr`, 색은 `_safeColor`, CSP 헤더, 외부 라이브러리 버전 고정 + 무결성 해시(SRI) | `index.html`, `vercel.json` |
 | 내부 화면 데이터(`hq_office`) | 쓰기 = Edge Function `hq-office-ingest` 가 GitHub Actions OIDC 토큰(공개키 서명·본부 저장소·main·작업 파일) 또는 Vercel OIDC 토큰(팀·프로젝트·production) 확인 뒤 service_role 로만, 읽기 = 관리자 id 만(`hq_office_snapshot`). 공유 비밀값 없음 | `app_private.hq_office`, 화면 `/office/`(전용 CSP·noindex) |
 | 맞춤 알림 보낸 기록(`reminder_log`) | 일정·할 일 id·회차 날짜·분·받는 사람 id 만(제목 없음). RLS 켬 + public/anon/authenticated 권한 없음 — push-cron(service_role)만 쓰고 읽음, 10일 지나면 pg_cron 이 지움. 알림 시간 값(`events/todos.reminders`)은 기존 일정 RLS 그대로 | 마이그레이션 `20261216_custom_reminders.sql` |
+| 일정 '봤어요' 기록(`event_seen`) | 일정 열쇠·방·본 사람·시각만(내용 없음). RLS: 같은 방 멤버만 읽기, 자기 줄만 넣기(그 방 멤버일 때, user_id 기본 auth.uid()), 고치기·지우기 정책 없음, anon 권한 회수. 30일 뒤 pg_cron 이 지움 | 마이그레이션 `20261217_event_seen.sql`, cron `event-seen-clean` |
 | 비밀값 유출 | 키는 Supabase 시크릿·Vault 에만. 저장소엔 없음(2026-12-01 두 저장소 확인) | — |
 | 이름 위장 | 일정 만든 사람(`created_by`)·할 일 완료한 사람(`done_by`)은 서버가 로그인한 본인으로 채움. 예외 하나(2026-12-15): 다른 사람이 만든 일정을 지운 **그 사람이 하루 안에 같은 id·같은 내용으로 다시 넣으면** 원래 만든 사람을 되살림(되돌리기) — 기록(`app_private.event_creator_keep`)은 서버 트리거만 쓰고 앱에선 읽지도 쓰지도 못함, 내용이 한 글자라도 다르면 본인으로, 일정 내용은 담지 않고 id·해시만, 하루 뒤 삭제 | 트리거 `events_created_by`·`events_keep_creator` |
 | 말로 일정 관리(ECHO)에서 모은 문장 | 본인 넣기만·읽기는 관리자만(본인도 못 읽음), 1인 하루 50줄, 200자, 90일 뒤 자동 삭제, 탈퇴 시 함께 삭제, 화면에서 끌 수 있음(2026-12-15) | `echo_misses`, 트리거 `app_private.echo_misses_cap`, pg_cron `echo-misses-purge` |

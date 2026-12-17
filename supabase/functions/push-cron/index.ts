@@ -20,6 +20,7 @@
 //   1시간 전 알림에 나오고, 반복 일정만 있는 방은 '오늘 일정 없어요' 안내까지 받았다(사용자 이탈 점검).
 //   eventsOn() = 오늘 날짜 줄 + 오늘 이전에 시작한 반복 줄 중 오늘 발생하는 것(recur.ts — 앱과 같은 규칙, 실데이터 224개·2년치 대조 일치).
 //   1시간 전 알림은 reminder_sent_at 이 '오늘(KST)'이면 보낸 것으로 본다(반복 줄은 한 줄로 날마다 보내야 해서).
+// v24(2026-12-17): 아침 요약(daily) 문구를 ECHO 말투로 — '이름님, 좋은 아침이에요! 오늘 일정 N개' + 첫 일정 시각·이어지는 일정(echoDigest).
 // v23(2026-12-16): 맞춤 알림 — events.reminders / todos.reminders(시작 몇 분 전, 최대 5개·7일). 일정은 reminders 가 null 일 때만
 //   예전 1시간 전 알림, 값이 있으면(빈 목록 = 알림 없음) 그 시간에만. 할 일은 정한 것만. pg_cron 1분마다로 바꾸고
 //   1시간 전 알림 창도 '60~50분 전, 그날 한 번'으로(늦게 돌아도 놓치지 않게). 보낸 기록 public.reminder_log(10일 뒤 지움).
@@ -161,6 +162,48 @@ async function prefOffSet(supa: any, userIds: string[], key: string): Promise<Se
   return off
 }
 
+// ── 아침 요약 ECHO 말투(2026-12-17) ──
+async function profileNames(supa: any, ids: string[]): Promise<Record<string, string>> {
+  const out: Record<string, string> = {}
+  for (let i = 0; i < ids.length; i += 200) {
+    const { data } = await supa.from('profiles').select('id, name').in('id', ids.slice(i, i + 200))
+    for (const p of data ?? []) out[p.id] = p.name ?? ''
+  }
+  return out
+}
+function cutChars(s: string, n: number): string {
+  const a = Array.from(s ?? '')
+  return a.length > n ? a.slice(0, n).join('') + '…' : a.join('')
+}
+function hm12(t: string): string {
+  const [h, m] = t.split(':').map((x) => parseInt(x, 10))
+  const ap = h < 12 ? '오전' : '오후'
+  const h12 = h % 12 === 0 ? 12 : h % 12
+  return `${ap} ${h12}:${String(m || 0).padStart(2, '0')}`
+}
+function echoDigest(name: string | undefined, evs: any[]): { title: string; body: string } {
+  const nm = (name ?? '').trim()
+  const call = nm && nm !== '나' ? `${cutChars(nm, 8)}님, ` : ''
+  const count = evs.length
+  const title = `${call}좋은 아침이에요! 오늘 일정 ${count}개`
+  const q = (e: any) => `"${cutChars(e.title ?? '', 20)}"`
+  const first = evs[0]
+  const t0 = first.time ? String(first.time).slice(0, 5) : ''
+  let body: string
+  if (count === 1) {
+    body = t0 ? `${hm12(t0)} ${q(first)} 하나 있어요.` : `${q(first)} 하나 있어요.`
+  } else if (t0) {
+    const rest = evs.slice(1, 3).map((e: any) => cutChars(e.title ?? '', 20)).join(', ')
+    const more = count > 3 ? ` 외 ${count - 3}개` : ''
+    body = `첫 일정은 ${hm12(t0)} ${q(first)}. 이어서 ${rest}${more}.`
+  } else {
+    const more = count > 3 ? ` 외 ${count - 3}개` : ''
+    body = `오늘은 ${evs.slice(0, 3).map(q).join(', ')}${more}.`
+  }
+  if (count >= 5) body += ' 바쁜 하루네요, 힘내요!'
+  return { title, body }
+}
+
 async function handleDaily(supa: any) {
   const today = kstDateStr()
 
@@ -186,6 +229,7 @@ async function handleDaily(supa: any) {
   }
 
   const off = await prefOffSet(supa, Object.keys(byUser), 'daily')
+  const names = await profileNames(supa, Object.keys(byUser).filter((u) => !off.has(u)))
 
   let totalSent = 0
   let totalFcm = 0
@@ -194,14 +238,14 @@ async function handleDaily(supa: any) {
     const evs = byUser[userId]
     const count = evs.length
     evs.sort((a: any, b: any) => (a.time || 'zz').localeCompare(b.time || 'zz'))
-    const titles = evs.slice(0, 3).map((e: any) => e.title).join(', ')
-    const more = count > 3 ? ` 외 ${count - 3}개` : ''
     const firstRoomId = evs[0].room_id
+    // ECHO 말투(2026-12-17) — '좋은 아침이에요! 오늘 일정 3개' + '첫 일정은 오전 10:00 "회의". 이어서 …' (제목 뒤 조사는 받침을 몰라 안 붙임)
+    const { title, body } = echoDigest(names[userId], evs)
 
     await supa.from('notifications').insert({
       user_id: userId,
-      title: `오늘 일정 ${count}개`,
-      body: titles + more,
+      title,
+      body,
       type: 'digest',
       room_id: firstRoomId,
       event_date: today,
@@ -210,8 +254,8 @@ async function handleDaily(supa: any) {
     })
 
     const result = await pushToUser(supa, userId, {
-      title: `오늘 일정 ${count}개`,
-      body: titles + more,
+      title,
+      body,
       url: `/?room=${firstRoomId}&date=${today}`,
       tag: `daily-${today}`,
     })

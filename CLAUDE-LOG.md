@@ -1561,3 +1561,12 @@ ChatGPT·Claude Code 가 비공개 저장소 kwon-network 로 비동기 협업(�
 - 큰 글씨 점검 도구(`tool/guide/textscale_sweep_test.dart`)에 새 화면 추가: 시간표(이틀·하루)·일정 입력 창 알림 줄·ECHO 대화.
 - 고친 것(2.0, uri-calendar-app `c8e43a5`): ① 시간표 왼쪽 시각 글자 '오전 10시'가 큰 글씨에서 잘림 → 칸에 맞춰 줄임(`FittedBox`) ② 360 화면 최대 글씨에서 월 표시줄이 4~7px 넘침(검색 옆 ECHO 마크 때문) → `echoSoloNarrow` 가 400 미만 + 글자 배율 1.1 초과면 프로필 줄 자리로, 마크 여백도 줄임 ③ 알림 줄 '시간을 정하면 고를 수 있어요'가 단어 중간에서 줄바꿈 → `keepAll`. PWA 는 시각 칸 글자가 1.15배까지만 커져 맞고 줄바꿈도 브라우저가 처리해 그대로.
 - 버전 2.0.8 로 올림(codemagic 두 워크플로 `APP_VERSION` + pubspec `2.0.8+1`).
+
+## 2026-12-17 — '더 있으면 좋을 기능' 4가지: ECHO D-day · 아침 요약 ECHO 말투 · 일정 '봤어요' 스토리 테두리 · 시간표 끌어 옮기기
+- 요청: "더 있으면 좋을 기능 전부 만들어줘 근데 참석하는지 누르는건 빼고 멤버가 일정을 봤는지만 확인할 수 있게 인스타처럼 스토리 올리면 테두리에 표시가 있다가 읽으면 없어지는것처럼".
+- **ECHO 로 D-day 만들기(2.0 + PWA)** — '수능 디데이 11월 19일로 만들어줘'(남은 날)·'사귄 날 2025년 3월 1일부터 디데이'(지난 날, 그날=1일) → 확인 카드(방 여러 개·색·세는 법 'D-12' 미리보기) → `anniversaries`(member_keys=[나], 여러 방이면 같은 group_id) + 되돌리기(내가 만든 그 줄만 지움). 예전 '아직 못 해요' 대답 삭제. 2.0 `echo_parse.dart` `EchoKind.ddayAdd`·`_parseDday`(시간 낱말을 먼저 떼고 날짜를 읽음), `echo_api.dart` `insertDdays`/`deleteDdays`, `echo_screen.dart` `_ddayAdd`·`_UndoDday` / PWA `parseDday`·`_echoDdayAdd`·`echoConfirm` dday 갈래. 공통 시험 문장 `echo_cases.txt` 에 D-day 줄. admin.html `ECHO_DONE.dday`.
+- **아침 요약 푸시 ECHO 말투(push-cron v24, 배포함)** — 제목 '○○님, 좋은 아침이에요! 오늘 일정 N개', 본문 1개='오전 10:00 "회의" 하나 있어요.' / 여럿=첫 일정 시각 + 이어서 2개 + '외 N개' / 시간 없는 것만='오늘은 "A", "B" …', 5개 이상이면 '바쁜 하루네요, 힘내요!'. 이름은 profiles.name(8자, '나'면 생략), 제목은 20자에서 자름(`Array.from` — 이모지 안 깨짐). 제목 뒤 조사는 받침을 몰라 붙이지 않음.
+- **일정 '봤어요' 스토리 테두리(DB + 2.0 + PWA)** — 새 표 `event_seen`(라이브 적용, RLS·30일 정리 cron). 멤버 탭 프로필에 무지개 테두리 = 그 멤버가 3일 안에 올린 일정 중 내가 안 본 것이 있음 → 누르면 목록 → 날짜 시트. 수정 창·날짜 시트·스토리 목록을 열면 '봤음'. 수정 창 날짜 밑 '봤어요 A · 아직 B'. 참석 버튼은 만들지 않음(사용자 지시). 개인정보처리방침 3곳(index.html·privacy.html·2.0 legal_text) '일정 확인 기록' + 30일 삭제, 시행일 2026-12-17.
+- **시간표 꾹 눌러 끌어 옮기기(2.0 + PWA)** — 0.45초 누르기 → 끌기(15분 단위, 길이 유지, 그림자에 새 시각) → 놓으면 보통 일정·함께 일정(shared_id 묶음)·보통 할 일은 바로 저장, 반복·복사·기간·밤 넘김은 수정 창(옮긴 값 채움)으로. 처음 8px 넘게 움직이면 스크롤로 봄. 자동 스크롤 없음.
+- **iOS 앱 사용 통계**: 코드 변경 없음 — Firebase 에 iOS 앱(com.lsung.uricalendar) 등록 + GoogleService-Info.plist 를 빌드에 넣으면 켜짐.
+- 검증: 2.0 전체 시험 1845 통과(새 `seen_test` 3·`timetable_drag_test` 2·ECHO D-day), `flutter analyze lib` 옛 info 4개만, PWA 문법 검사·ECHO 해석 비교(D-day 줄 일치), 헤드리스로 스토리 테두리(안 본 멤버만 → 열면 사라짐)·끌어 옮기기(치과 15:00→16:00 저장값) 그림·저장 호출 확인. 2.0 쪽은 다음 빌드(2.0.8)부터.

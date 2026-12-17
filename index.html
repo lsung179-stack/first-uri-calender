@@ -910,6 +910,16 @@ body.fs-on .r-card-name{white-space:normal;word-break:keep-all;overflow-wrap:any
 .cal-member-tab-icon.has-photo{padding:0}
 .cal-member-tab-icon.has-photo img{width:100%;height:100%;object-fit:cover;display:block}
 .cal-member-tab.on .cal-member-tab-icon{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--accent)}
+/* 새 일정 '스토리' 테두리 — 그 멤버가 올린 일정을 아직 안 봤을 때(2026-12-17) */
+.cal-st-ring{display:inline-flex;border-radius:50%;padding:4.5px;margin:-4.5px;background:conic-gradient(from 200deg,#f6b73c,#ef5a4c,#d6336c,#9b4dca,#f6b73c);flex-shrink:0}
+.cal-st-ring .cal-member-tab-icon,.cal-member-tab.on .cal-st-ring .cal-member-tab-icon{box-shadow:0 0 0 2px var(--bg)}
+.st-list{display:flex;flex-direction:column;gap:8px;padding:4px 0 12px}
+.st-item{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:11px 12px;border-radius:12px;border:0;background:var(--chip,rgba(0,0,0,.04));color:var(--ink);font:inherit;cursor:pointer}
+.st-item i{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.st-item b{display:block;font-size:calc(15px*var(--fsk,1));font-weight:600}
+.st-item span{display:block;font-size:calc(12.5px*var(--fsk,1));color:var(--ink-soft,#8a7f73);margin-top:2px}
+.ev-seen{margin-top:3px;font-size:calc(12px*var(--fsk,1));color:var(--ink-soft,#8a7f73);line-height:1.4}
+.ev-seen b{color:var(--ink);font-weight:600}
 .cal-member-tab-all{background:var(--card);border:1.5px solid var(--border);position:relative}
 .cal-member-tab-all-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:3px;width:18px;height:18px;place-items:center}
 .cal-member-tab-all-grid span{width:6px;height:6px;border-radius:50%;display:block}
@@ -4198,6 +4208,9 @@ body.has-ad .sg-tip{bottom:calc(92px + var(--ad-h) + env(safe-area-inset-bottom)
 .tt-col.today{background:rgba(139,58,42,.035)}
 .tt-blk{position:absolute;box-sizing:border-box;border-left:3px solid;border-radius:4px;padding:2px 2px 1px 6px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column}
 .tt-blk.cp{padding-left:3px}
+.tt-blk{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.tt-blk.tt-lift{opacity:.35}
+.tt-ghost{position:absolute;left:1.5px;right:1.5px;z-index:5;pointer-events:none;box-shadow:0 3px 10px rgba(0,0,0,.2)}
 .tt-bt{display:-webkit-box;-webkit-box-orient:vertical;font-size:calc(12.5px*var(--tt-fk));font-weight:600;line-height:1.2;color:var(--text);overflow:hidden;overflow-wrap:anywhere;flex-shrink:1;min-height:0}
 .tt-blk.cp .tt-bt{font-size:calc(10.5px*var(--tt-fk))}
 .tt-bm{font-size:calc(10.5px*var(--tt-fk));line-height:1.2;color:var(--sub);white-space:nowrap;overflow:hidden;font-variant-numeric:tabular-nums;flex:none}
@@ -5660,6 +5673,13 @@ try{var _cp=window.Capacitor&&window.Capacitor.getPlatform&&window.Capacitor.get
 <div class="rs-dropdown" id="roomSwitcherDropdown"></div>
 
 <!-- 날짜 시트 (그 날 일정 보기) -->
+<div class="mo-overlay" id="stOverlay" onclick="closeStory()"></div>
+<div class="dp-card" id="stCard">
+  <div class="mo-handle"></div>
+  <div class="dp-headrow"><div class="dp-head" id="stHead">새로 올린 일정</div></div>
+  <div class="dp-sub" id="stSub"></div>
+  <div class="st-list" id="stList"></div>
+</div>
 <div class="mo-overlay" id="dpOverlay" onclick="closeDateSheet()"></div>
 <div class="dp-card" id="dpCard">
   <div class="mo-handle"></div>
@@ -5688,6 +5708,7 @@ try{var _cp=window.Capacitor&&window.Capacitor.getPlatform&&window.Capacitor.get
       <div class="ev-topbar-titles">
         <div class="mo-title" id="evModalTitle">새 일정 추가</div>
         <div class="mo-sub" id="evModalDate">5월 7일 목요일</div>
+        <div class="ev-seen" id="evSeenLine" hidden></div>
       </div>
       <button type="button" class="ev-topbar-save" id="evSaveBtnTop" onclick="saveEvent()">저장</button>
     </div>
@@ -6237,13 +6258,13 @@ try{var _cp=window.Capacitor&&window.Capacitor.getPlatform&&window.Capacitor.get
   <div class="mo-handle"></div>
   <div class="mo-title">개인정보처리방침</div>
   <div class="legal-content">
-    <p class="legal-meta">시행일: 2026년 12월 15일</p>
+    <p class="legal-meta">시행일: 2026년 12월 17일</p>
 
     <p>우리 캘린더(이하 "서비스")는 회원의 개인정보를 소중히 다루며, 관련 법령(개인정보 보호법, 정보통신망법, 전자상거래법 등)을 준수합니다.</p>
 
     <h3>1. 수집하는 개인정보 항목</h3>
     <p><b>가입 시 수집</b><br>· 이메일, 비밀번호 (이메일 가입 시)<br>· 이름, 프로필 사진, 카카오 계정 식별자 (카카오 가입 시)</p>
-    <p><b>서비스 이용 중 수집</b><br>· 일정 정보 (제목, 날짜, 시간, 메모, 사진)<br>· 멤버 정보 (색상, 생일 — 선택)<br>· 이모지 반응 기록<br>· 말로 일정 관리(ECHO 베타)에 입력한 문장과 처리 결과 (알아듣는 말 개선용 — 운영자만 보며 계정을 알 수 없게 표시, ECHO 화면에서 끌 수 있음)</p>
+    <p><b>서비스 이용 중 수집</b><br>· 일정 정보 (제목, 날짜, 시간, 메모, 사진)<br>· 멤버 정보 (색상, 생일 — 선택)<br>· 이모지 반응 기록<br>· 일정 확인 기록 (같은 방 멤버가 올린 일정을 본 시각 — 같은 방 멤버에게만 보임)<br>· 말로 일정 관리(ECHO 베타)에 입력한 문장과 처리 결과 (알아듣는 말 개선용 — 운영자만 보며 계정을 알 수 없게 표시, ECHO 화면에서 끌 수 있음)</p>
     <p><b>유료 서비스 이용 시 수집</b><br>· 구독 상태 및 만료일<br>· RevenueCat 구독 식별자 (결제 처리용 ID)<br>· App Store<span class="and-only"> 또는 Google Play</span> 결제 영수증 정보 (카드번호 등 원시 결제 정보는 회사가 저장하지 않습니다)</p>
     <p><b>자동 수집</b><br>· 푸시 알림 토큰<br>· 기기 정보 (User-Agent)<br>· 접속 로그 (변조 방지 목적)<br>· 앱 이용 기록 (가입·방 만들기·일정 추가 같은 기능 사용 여부와 횟수, 앱 버전·기기 종류 — 이름·이메일·일정 내용은 포함하지 않음)<br>· 광고 식별자 (무료 이용 시 광고 표시·앱 사용 통계)</p>
 
@@ -6251,7 +6272,7 @@ try{var _cp=window.Capacitor&&window.Capacitor.getPlatform&&window.Capacitor.get
     <p>· 서비스 제공 (일정 공유, 푸시 알림 발송)<br>· 본인 확인 및 회원 관리<br>· 유료 구독 관리 및 결제 검증<br>· 부정 이용 방지 및 보안 강화<br>· 고객 문의 응대<br>· 서비스 개선을 위한 통계 분석<br>· 말로 일정 관리(ECHO) 인식 개선 (사투리·오타 사전 — 운영자가 확인 후 반영, 개인을 알 수 있는 말은 넣지 않음)</p>
 
     <h3>3. 보관 및 이용 기간</h3>
-    <p>· 회원 정보: 회원탈퇴 시 즉시 삭제<br>· 접속 로그: 1년 보관 후 삭제<br>· 인앱 알림: 30일 후 자동 삭제<br>· ECHO에 입력한 문장: 90일 후 자동 삭제<br>· <b>결제·거래 기록: 전자상거래법 제6조에 따라 5년 보관</b><br>· 단, 그 외 관련 법령에 따라 보존 의무가 있는 경우 해당 기간 동안 보관합니다.</p>
+    <p>· 회원 정보: 회원탈퇴 시 즉시 삭제<br>· 접속 로그: 1년 보관 후 삭제<br>· 인앱 알림: 30일 후 자동 삭제<br>· 일정 확인 기록: 30일 후 자동 삭제<br>· ECHO에 입력한 문장: 90일 후 자동 삭제<br>· <b>결제·거래 기록: 전자상거래법 제6조에 따라 5년 보관</b><br>· 단, 그 외 관련 법령에 따라 보존 의무가 있는 경우 해당 기간 동안 보관합니다.</p>
 
     <h3>4. 개인정보의 제3자 제공</h3>
     <p>회사는 회원의 개인정보를 외부에 제공하지 않습니다. 다만, 다음의 경우는 예외로 합니다.<br>· 회원이 사전에 동의한 경우<br>· 법령에 의거하거나 수사기관의 적법한 요청이 있는 경우</p>
@@ -7640,7 +7661,7 @@ function closeAllModals(){
 /* 메인 모달만 닫기 (memberPick, emojiPick는 부모 모달 위에 띄우는 경우라 제외) */
 function closeMainModals(keep){
   ['createOverlay','createCard','joinOverlay','joinCard','evOverlay','evCard',
-   'dpOverlay','dpCard','profileOverlay','profileCard','roomSetOverlay','roomSetCard',
+   'dpOverlay','dpCard','stOverlay','stCard','profileOverlay','profileCard','roomSetOverlay','roomSetCard',
    'storeCard','advCard','notifSetCard','annCard','guideCard','echoCard','annComposeOverlay','annComposeCard',
    'annMenuOverlay','annMenuCard','annPopupOverlay','annPopup',
    'datePickerOverlay','datePickerCard','searchOverlay','searchCard',
@@ -12029,6 +12050,7 @@ async function loadEvents(){
     let {data,error}=_pre?await _pre:await supa.from('events').select('*').eq('room_id',_currentRoom.id);
     if(_pre&&error){ ({data,error}=await supa.from('events').select('*').eq('room_id',_currentRoom.id)); }   // 선행 조회가 실패했으면 평소대로
     if(error)throw error;
+    try{ loadSeen(); }catch(_){}   // 새 일정 '스토리' 테두리용 — 내가 본 일정 목록(2026-12-17)
     (data||[]).forEach(ev=>{
       if(!_events[ev.date])_events[ev.date]=[];
       _events[ev.date].push(ev);
@@ -12434,6 +12456,7 @@ function renderMemberTabs(){
     }else{
       iconHtml=`<div class="cal-member-tab-icon" style="background:${bg}">${escapeHtml(initial)}</div>`;
     }
+    if(!m.is_virtual&&!isMe&&_storyItems(m.user_id).length) iconHtml=`<span class="cal-st-ring">${iconHtml}</span>`;
     html+=`<button class="cal-member-tab${on?' on':''}" onclick="setViewingMember('${memberKey}')">
       ${iconHtml}
       <div class="cal-member-tab-name">${escapeHtml(m.name||'')}</div>
@@ -12449,6 +12472,99 @@ function setViewingMember(uid){
   _viewingMember=uid;
   renderMemberTabs();
   renderMonthly();
+  if(uid&&uid!=='all'&&_storyItems(uid).length) openStory(uid);   // 테두리 있는 멤버 — 새로 올린 일정을 보여 주고 '봤어요'
+}
+
+/* ── 일정 '봤어요' — 인스타 스토리처럼(2026-12-17) ──
+   멤버가 새 일정을 올리면(최근 3일, 내가 방에 들어온 뒤) 그 멤버 프로필에 테두리 → 그 일정을 보면(날짜 시트·수정 창·스토리 창) 사라진다.
+   만든 사람은 수정 창 맨 위에서 누가 봤는지 본다. 기록 = event_seen(event_key, room_id, user_id, seen_at — 30일 뒤 삭제).
+   event_key = 함께 일정 shared_id → 기간 range_group_id → 일정 id (2.0 seen.dart 와 같은 규칙) */
+const SEEN_NEW_DAYS=3, SEEN_KEEP_DAYS=30;
+let _seenKeys=new Set(), _seenRoom=null;
+function _seenKey(ev){ return ev?String(ev.shared_id||ev.range_group_id||ev.id||''):''; }
+function _seenAllRows(){ const o=[]; for(const k in _events){ const a=_events[k]; if(Array.isArray(a)) for(const e of a) o.push(e); } return o; }
+function _storyItems(uid){
+  const me=_currentUser&&_currentUser.id;
+  if(!me||!uid||uid===me||!_currentRoom||_seenRoom!==_currentRoom.id) return [];
+  const myM=(_myMembers||[]).find(m=>!m.is_virtual&&m.user_id===me);
+  const since=Math.max(Date.now()-SEEN_NEW_DAYS*864e5, myM&&myM.joined_at?Date.parse(myM.joined_at)||0:0);
+  const map=new Map();
+  for(const ev of _seenAllRows()){
+    if(ev.created_by!==uid||!ev.created_at||ev.room_id&&ev.room_id!==_currentRoom.id) continue;
+    if((Date.parse(ev.created_at)||0)<since) continue;
+    const k=_seenKey(ev); if(!k||_seenKeys.has(k)) continue;
+    const prev=map.get(k);
+    if(!prev||(ev.user_id===me&&prev.user_id!==me)||(ev.user_id===prev.user_id&&ev.date<prev.date)) map.set(k,ev);   // 함께 일정은 내 줄, 기간은 첫날
+  }
+  return [...map.values()].sort((a,b)=>(b.created_at||'').localeCompare(a.created_at||''));
+}
+async function loadSeen(){
+  const room=_currentRoom&&_currentRoom.id, me=_currentUser&&_currentUser.id;
+  if(!room||!me) return;
+  try{
+    const {data,error}=await supa.from('event_seen').select('event_key').eq('room_id',room).eq('user_id',me)
+      .gte('seen_at',new Date(Date.now()-(SEEN_NEW_DAYS+1)*864e5).toISOString()).limit(1000);
+    if(error) throw error;
+    if(!_currentRoom||_currentRoom.id!==room) return;
+    const got=new Set((data||[]).map(r=>r.event_key));
+    if(_seenRoom===room) _seenKeys.forEach(k=>got.add(k));   // 방금 적어 둔 것(아직 서버에 안 들어갔을 수 있음)은 지키기
+    _seenKeys=got; _seenRoom=room;
+    renderMemberTabs();
+  }catch(e){ console.warn('봤어요 기록 불러오기 실패',e); }
+}
+/* 본 일정 적어 두기 — 남이 만든 최근 30일 일정만 */
+function _seenMark(evs){
+  const me=_currentUser&&_currentUser.id, room=_currentRoom&&_currentRoom.id;
+  if(!me||!room||_seenRoom!==room) return;
+  const cut=Date.now()-SEEN_KEEP_DAYS*864e5, rows=[];
+  for(const ev of evs||[]){
+    if(!ev||!ev.created_by||ev.created_by===me||!ev.created_at||(Date.parse(ev.created_at)||0)<cut) continue;
+    if(ev.room_id&&ev.room_id!==room) continue;
+    const k=_seenKey(ev); if(!k||_seenKeys.has(k)||rows.some(r=>r.event_key===k)) continue;
+    rows.push({event_key:k,room_id:room,user_id:me});
+  }
+  if(!rows.length) return;
+  rows.forEach(r=>_seenKeys.add(r.event_key));
+  try{ renderMemberTabs(); }catch(_){}
+  supa.from('event_seen').upsert(rows,{onConflict:'event_key,user_id',ignoreDuplicates:true}).then(({error})=>{ if(error) console.warn('봤어요 기록 실패',error); },()=>{});
+}
+function openStory(uid){
+  const items=_storyItems(uid); if(!items.length) return;
+  const m=(_myMembers||[]).find(x=>!x.is_virtual&&x.user_id===uid);
+  document.getElementById('stHead').textContent=(m&&m.name||'멤버')+'님이 새로 올린 일정';
+  document.getElementById('stSub').textContent=items.length+'개 · 눌러서 그 날짜로 가요';
+  document.getElementById('stList').innerHTML=items.map(ev=>{
+    const d=parseDateKey(ev.date), w=DOW_NAMES[d.getDay()];
+    const when=(d.getFullYear()!==new Date().getFullYear()?d.getFullYear()+'년 ':'')+(d.getMonth()+1)+'월 '+d.getDate()+'일 ('+w+')'+(ev.time?' · '+fmtTimeRange(ev.time,ev.end_time):'');
+    const rep=(ev.repeat_type&&ev.repeat_type!=='none')||ev.recurring_yearly?' · 반복':'';
+    return `<button type="button" class="st-item" onclick="storyGo('${_jsStr(ev.date)}')"><i style="background:${_safeColor(colorHex(ev.color))}"></i><div><b>${escapeHtml(ev.title||'(제목 없음)')}</b><span>${escapeHtml(when+rep)}</span></div></button>`;
+  }).join('');
+  document.getElementById('stOverlay').classList.add('on');
+  document.getElementById('stCard').classList.add('on');
+  _seenMark(items);
+  try{ _audit('seen.story',{meta:{n:items.length}}); }catch(_){}
+}
+function closeStory(){ document.getElementById('stOverlay').classList.remove('on'); document.getElementById('stCard').classList.remove('on'); }
+function storyGo(date){ closeStory(); const d=parseDateKey(date); _calYear=d.getFullYear(); _calMonth=d.getMonth(); try{ renderMonthly(); }catch(_){} openDateSheet(date); }
+window.openStory=openStory; window.closeStory=closeStory; window.storyGo=storyGo;
+/* 수정 창 맨 위 — 내가 만든 일정을 누가 봤는지 */
+async function _evSeenFill(ev){
+  const el=document.getElementById('evSeenLine'); if(!el) return;
+  el.hidden=true; el.textContent='';
+  const me=_currentUser&&_currentUser.id, room=_currentRoom&&_currentRoom.id;
+  if(!ev||!me||!room||ev.created_by!==me||!ev.created_at||(Date.parse(ev.created_at)||0)<Date.now()-SEEN_KEEP_DAYS*864e5) return;
+  const others=(_myMembers||[]).filter(m=>!m.is_virtual&&m.user_id&&m.user_id!==me);
+  if(!others.length) return;
+  const key=_seenKey(ev);
+  try{
+    const {data,error}=await supa.from('event_seen').select('user_id').eq('room_id',room).eq('event_key',key);
+    if(error) throw error;
+    if(!_editingEvent||_seenKey(_editingEvent)!==key) return;
+    const saw=new Set((data||[]).map(r=>r.user_id));
+    const yes=others.filter(m=>saw.has(m.user_id)).map(m=>m.name||'멤버'), no=others.filter(m=>!saw.has(m.user_id)).map(m=>m.name||'멤버');
+    el.innerHTML=yes.length?('<b>봤어요</b> '+escapeHtml(yes.join(', '))+(no.length?' · 아직 '+escapeHtml(no.join(', ')):'')):'아직 아무도 안 봤어요';
+    el.hidden=false;
+  }catch(e){ console.warn('봤어요 목록 실패',e); }
 }
 
 /* 기간(range)+반복 origin 투영용 — 임의 날짜 d가 이 origin의 반복 패턴과 일치하는 '사이클 시작일'인지
@@ -14489,6 +14605,7 @@ function openDateSheet(key){
     subEl.innerHTML=`${escapeHtml(headInfo)}`;
   }
   renderDateSheetList();
+  try{ _seenMark(getDayEvents(key)); }catch(_){}   // 날짜 시트에 보인 일정 = 봤어요
   _loadDsOtherRooms(key);   // 다른 방에도 있는지는 뒤이어 채워 넣는다(첫 표시를 늦추지 않게)
   document.getElementById('dpOverlay').classList.add('on');
   document.getElementById('dpCard').classList.add('on');
@@ -15858,6 +15975,7 @@ function openAddEvent(){
   if(!_selectedDate){toast('날짜를 먼저 선택해주세요');return}
   closeMainModals();
   _editingEvent=null;
+  { const _sl=document.getElementById('evSeenLine'); if(_sl){ _sl.hidden=true; _sl.textContent=''; } }
   _evDday=null; _evDdayOrig=null;
   _evRem=null; _evRemOrig=null;
   _editOrigColor=null;
@@ -15953,6 +16071,7 @@ async function openEditEvent(eventId){
   _selectedDate=_editOccurrenceScope?viewDate:(ev.date||_selectedDate);
   closeMainModals();
   _editingEvent=ev;
+  try{ _seenMark(ev.shared_id?_seenAllRows().filter(e=>e.shared_id===ev.shared_id):[ev]); _evSeenFill(ev); }catch(_){}
   _selectedColor=ev.color||'c-vintage';
   _editOrigColor=ev.color||null;   // 저장 때 '색이 바뀌었는지' 비교 기준(함께 일정 색 적용 범위)
   resetColorLabelEdit('ev');
@@ -23511,6 +23630,33 @@ const ECHO=(function(){
   const STOP_TODO=/^(완료|완료했어|완료해|완료해줘|완료로|완료처리|완료처리해줘|처리|처리해줘|체크|체크해|체크해줘|체크했어|끝냈어|끝났어|끝냄|해냈어|다|했어|했음|했다|했어요|했습니다|취소|취소해|취소해줘|해제|해제해|해제해줘|풀어|풀어줘|안|아직|목록|리스트|전부|모두)$/;
   /* 할 일 낱말 없이 '장보기 했어' · '운동했어' — 끝난 일로 짐작 */
   const RE_SOFT_DONE=/(?:다\s*)?(?:했어요|했어|했음|했다|했습니다)$/;
+  /* D-day 만들기(2026-12-17) — 2.0 _parseDday 와 같은 규칙 */
+  const RE_DDAY_WORD=/디\s*데이|d\s*-?\s*day|D데이/i, RE_DDAY_WORD_G=/디\s*데이|d\s*-?\s*day|D데이/gi;
+  const RE_DDAY_SINCE=/부터|지난\s*날|된\s*지|된지|사귄|만난|태어난|결혼한|시작한|며칠\s*째|며칠째|며칠\s*됐/;
+  function parseDday(text,today){
+    if(!RE_DDAY_WORD.test(text)) return null;
+    const make=RE_CREATE.test(text)||/세워|설정|걸어|띄워|해\s*줘|해\s*주세요|하자|할래/.test(text)||/(?:디\s*데이|d\s*-?\s*day|D데이)\s*(?:로|를|을)?\s*$/i.test(text);
+    const ask=/며칠|언제|남았|몇\s*일|\?|뭐야|알려/.test(text);
+    const hasDate=/\d+\s*월|\d{4}\s*년|\d[./]\d|내일|모레|다음\s*주|요일/.test(text);
+    if((!make&&!(hasDate&&!ask))||RE_DELETE.test(text)||RE_MOVE.test(text)) return null;
+    const since=RE_DDAY_SINCE.test(text);
+    let t=text.replace(RE_DDAY_WORD_G,' ');
+    t=t.replace(/(?:으로|로|를|을)?\s*(?:만들어|만들기|만들자|추가|등록|생성|설정|세워|걸어|띄워|넣어|잡아|해)\s*(?:줘|주세요|줄래|줄래요|할래|하자|해줘|해\s*줘|해\s*주세요)?\s*$/,' ');
+    const sc=scan(t,today,false);
+    sc.dates.sort((a,b)=>a.pos-b.pos);
+    const first=sc.dates.find(d=>d.date)||null;
+    const words=sc.words().filter(w=>!/^(?:로|으로|를|을|은|는|이|가|에|까지|부터|날짜|기준|하나|새로|새|지)$/.test(w)&&!/^(?:만들어|만들기|만들자|추가|등록|생성|설정|세워|걸어|띄워|넣어|잡아)/.test(w));
+    let title=titleOf(words).replace(/\s*(?:까지|부터)$/,'').trim();
+    if(title&&new RegExp(title.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\s*날(?![짜씨])').test(text)) title=title+' 날';
+    let date=null;
+    if(first){
+      date=since?(first.prev||first.date):forNew(first,today);
+      const yearSaid=/\d{4}\s*년|작년|올해|내년/.test(text);
+      if(!since&&!yearSaid&&date&&date<today) date=new Date(date.getFullYear()+1,date.getMonth(),date.getDate());
+    }
+    const kind=since||(date&&date<today)?'since':'down';
+    return C('ddayAdd',{title,date,what:kind,vagueDate:!!first&&first.vague});
+  }
   function parseTodo(text0,today,question){
     let text=text0;
     const hasTodo=RE_TODO_WORD.test(text);
@@ -23718,7 +23864,7 @@ const ECHO=(function(){
     if(/알림(?:을|를|은|이)?\s*(?:좀\s*)?(?:켜|꺼|끄)/.test(text)) return C('unsupported',{what:'settings'});
     const tt=parseTimetable(text,today); if(tt) return tt;
     const op=parseOpen(text,today); if(op) return op;
-    if(/디데이|d-?day|D데이/i.test(text)&&RE_CREATE.test(text)) return C('unsupported',{what:'dday'});
+    const dd=parseDday(text,today); if(dd) return dd;
     if(/(테마|글씨|글자\s*크기|글꼴|폰트|배경|위젯|다크\s*모드|프로필\s*사진|닉네임|언어)/.test(text)&&/바꿔|바꾸|변경|켜|꺼줘|끄|키워|줄여|크게|작게|설정해/.test(text)&&!RE_CREATE.test(text)) return C('unsupported',{what:'settings'});
     const td=parseTodo(text,today,q); if(td) return td;
     const ed=parseEdit(text,today); if(ed) return ed;
@@ -24444,15 +24590,16 @@ function _echoMsgHTML(m,i){
     const c=m.card, T=_echoToday(), K=c.kind;
     const row=(k,v)=>`<div class="eco-kv"><span>${k}</span><b>${escapeHtml(v)}</b></div>`;
     const when=d=>ECHO.fmtDate(ECHO.parseYmd(d),T);
-    let body=row(K==='todo'||K==='todoEdit'?'할 일':'제목',c.title);
+    let body=row(K==='todo'||K==='todoEdit'?'할 일':K==='dday'?'D-day':'제목',c.title);
     if(K==='move') body+=row('지금',when(c.row.date)+(c.row.time?' '+_echoTimeRange(c.row.time,c.row.end_time):''))+row('바꿀 날',when(c.date))+row('시간',c.time?_echoTimeRange(c.time,c.end):'시간 없음');
+    else if(K==='dday') body+=row('날짜',when(c.date))+(c.changes||[]).map(x=>row(x[0],x[1])).join('');
     else if(K==='edit'||K==='editor') body+=row('날짜',when(c.date)+(c.time?' '+_echoTimeRange(c.time,c.end):''))+(c.changes||[]).map(x=>row(x[0],x[1])).join('');
     else body+=row(c.rep?'시작':'날짜',when(c.date))+row('시간',c.time?_echoTimeRange(c.time,c.end):'시간 없음')+(c.changes||[]).map(x=>row(x[0],x[1])).join('');
     const del=K==='delete'||K==='deleteFlow';
-    const label={create:'넣기',todo:'넣기',delete:'지우기',deleteFlow:'지우기',edit:'바꾸기',todoEdit:'바꾸기',editor:c.row?'수정 창 열기':'일정 창 열기'}[K]||'옮기기';
+    const label={create:'넣기',todo:'넣기',dday:'만들기',delete:'지우기',deleteFlow:'지우기',edit:'바꾸기',todoEdit:'바꾸기',editor:c.row?'수정 창 열기':'일정 창 열기'}[K]||'옮기기';
     x+='<div class="eco-card">'+body
       +(c.groupId?row('방','여러 방 모두'):'')
-      +(K==='create'?_echoPickersHTML(c,i):'')
+      +(K==='create'||K==='dday'?_echoPickersHTML(c,i):'')
       +(c.used?`<div class="eco-done">${_echo.busy&&c.saving?'저장 중…':escapeHtml(c.doneText||'처리했어요')}</div>`
         :`<div class="eco-btns"><button class="eco-ok${del?' eco-del':''}" onclick="echoConfirm(${i})">${label}</button><button class="eco-no" onclick="echoCancel(${i})">아니요</button></div>`)
       +'</div>';
@@ -24546,7 +24693,7 @@ function _echoHandle(raw){
   switch(c.kind){
     case 'help':
       _echoOk();
-      _echoReply('이렇게 말할 수 있어요.\n· 찾기: "치과 언제야?"\n· 보기: "내일 뭐 있어?" "이번 주 일정"\n· 만들기: "금요일 저녁 7시 가족 외식 추가"\n· 반복: "매주 월요일 10시 회의 추가" "매달 25일 월급 추가"\n· 방·색까지: "가족방에 빨간색으로 저녁 약속 추가"\n· 옮기기: "치과 하루 미뤄" "그거 목요일로 옮겨" "회의 30분 늦춰" "3시 회의 4시로 옮겨"\n· 지우기: "내일 회식 지워" "오늘 만든 회식 삭제해줘"\n· 고치기: "치과 제목 정형외과로 바꿔" "회식 빨간색으로 바꿔" "치과 메모에 보험증 챙기기 적어"\n· 알림: "회의 30분 전에 알려줘" "내일 3시 회의 추가하고 5분 전, 1시간 전에 알려줘" "회의 알림 꺼줘" "장보기 할 일 10분 전에 알려줘"\n· 할 일: "우유 사기 할 일 추가" "우유 사기 완료" "오늘 할 일 뭐 있어?"\n· 화면: "설정 열어" "스토어 열어" "가족방으로 가" "다음 달로 가" "내일 시간표 보여줘"\n· 되돌리기: "방금 거 되돌려"\n· 쉬어 가기: "농담해줘"\n\n달력에서 할 수 있는 일은 ECHO도 할 수 있어요. 반복·함께·여러 날 일정은 범위를 한 번 더 물어보고, 여러 방에 넣은 일정은 모든 방에서 함께 바꿔요.',{examples:true}); return;
+      _echoReply('이렇게 말할 수 있어요.\n· 찾기: "치과 언제야?"\n· 보기: "내일 뭐 있어?" "이번 주 일정"\n· 만들기: "금요일 저녁 7시 가족 외식 추가"\n· 반복: "매주 월요일 10시 회의 추가" "매달 25일 월급 추가"\n· 방·색까지: "가족방에 빨간색으로 저녁 약속 추가"\n· 옮기기: "치과 하루 미뤄" "그거 목요일로 옮겨" "회의 30분 늦춰" "3시 회의 4시로 옮겨"\n· 지우기: "내일 회식 지워" "오늘 만든 회식 삭제해줘"\n· 고치기: "치과 제목 정형외과로 바꿔" "회식 빨간색으로 바꿔" "치과 메모에 보험증 챙기기 적어"\n· 알림: "회의 30분 전에 알려줘" "내일 3시 회의 추가하고 5분 전, 1시간 전에 알려줘" "회의 알림 꺼줘" "장보기 할 일 10분 전에 알려줘"\n· D-day: "수능 디데이 11월 19일로 만들어줘" "사귄 날 2025년 3월 1일부터 디데이"\n· 할 일: "우유 사기 할 일 추가" "우유 사기 완료" "오늘 할 일 뭐 있어?"\n· 화면: "설정 열어" "스토어 열어" "가족방으로 가" "다음 달로 가" "내일 시간표 보여줘"\n· 되돌리기: "방금 거 되돌려"\n· 쉬어 가기: "농담해줘"\n\n달력에서 할 수 있는 일은 ECHO도 할 수 있어요. 반복·함께·여러 날 일정은 범위를 한 번 더 물어보고, 여러 방에 넣은 일정은 모든 방에서 함께 바꿔요.',{examples:true}); return;
     case 'undo':
       _echoOk();
       // '취소' 한마디 — 방금 물어본 것이 있으면 그것을 취소, 없으면 마지막으로 한 일을 되돌린다
@@ -24565,7 +24712,6 @@ function _echoHandle(raw){
     case 'unsupported':
       _echoMiss('unsupported');
       _echoReply(c.what==='settings'?'설정 값은 아직 ECHO가 바꾸지 못해요. "설정 열어"라고 하면 설정 화면을 열어 드려요.'
-        :c.what==='dday'?'D-day 만들기는 아직 ECHO가 못 해요. "디데이 열어"라고 하면 D-day 화면을 열어 드려요.'
         :c.what==='todo_move'?'할 일 날짜·시간 바꾸기는 아직 ECHO가 못 해요. 할 일을 눌러서 바꿔 주세요.'
         :'그건 아직 ECHO가 못 해요. "도움말"이라고 하면 할 수 있는 말을 알려 드려요.');
       return;
@@ -24578,6 +24724,7 @@ function _echoHandle(raw){
     case 'move': return _echoMove(c,raw);
     case 'edit': return _echoEdit(c.what==='split'?_echoResolveSplit(c):c,raw);
     case 'todoAdd': return _echoTodoAdd(c);
+    case 'ddayAdd': return _echoDdayAdd(c);
     case 'todoDone': case 'todoUndone': case 'todoDelete': return _echoTodoAct(c,raw);
     case 'todoList': return _echoTodoList(c);
     case 'open': return _echoOpen(c);
@@ -24809,7 +24956,7 @@ function _echoRepeatAnswer(raw,now,startDate,stage){
 function _echoRepIsNew(c,raw){
   switch(c.kind){
     case 'create': return _ERA_RE.newCreate.test(raw);
-    case 'move': case 'delete': case 'edit': case 'todoAdd': case 'todoDone': case 'todoUndone': case 'todoDelete': case 'open': case 'help': case 'todoList': return true;
+    case 'move': case 'delete': case 'edit': case 'todoAdd': case 'ddayAdd': case 'todoDone': case 'todoUndone': case 'todoDelete': case 'open': case 'help': case 'todoList': return true;
     case 'undo': return !c.soft;
     default: return false;
   }
@@ -25167,6 +25314,21 @@ function _echoTodoAdd(c){
     card:{kind:'todo',turn:_echoTurn,date:ECHO.ymd(c.date||_echoToday()),title:_echoCut(c.title,ECHO_TITLE_MAX),time:c.time,end:c.endTime,
       reminders:rem,changes:rem?[['알림',_remSummary(rem,true)]]:[]}});
 }
+/* ── D-day 만들기(2026-12-17) — '수능 디데이 11월 19일로 만들어줘' · '사귄 날 2025년 3월 1일부터 디데이' ── */
+function _echoDdayAdd(c){
+  if(!c.title){ _echoMiss('no_title'); _echoReply('어떤 D-day를 만들까요? 이름과 날짜를 함께 말해 주세요. 예: "수능 디데이 11월 19일로 만들어줘"'); return; }
+  if(!c.date||c.vagueDate){ _echoMiss(c.date?'vague_date':'no_date'); _echoReply('"'+c.title+'" D-day는 며칠로 할까요? 예: "'+c.title+' 디데이 3월 1일로 만들어줘"'); return; }
+  _echoOk();
+  const date=ECHO.ymd(c.date), since=c.what==='since';
+  const pages=_colorPagesForRoom(null), color=effectiveDefaultColor('ev');
+  let use=pages, page=pages.findIndex(p=>p.colors.some(x=>x.key===color));
+  if(page<0){ use=_colorPagesForRoom(color); page=Math.max(0,use.findIndex(p=>p.colors.some(x=>x.key===color))); }
+  const kind=since?'since':'countdown';
+  const v=_ddVal({date,kind,repeat_yearly:false},_ddTodayKey()).v;
+  _echoSay({mine:false,text:'D-day를 만들까요?'+((_myRooms||[]).length>1||use.length?'\n방과 색은 눌러서 바꿀 수 있어요.':''),
+    card:{kind:'dday',turn:_echoTurn,date,title:_echoCut(c.title,40),ddKind:kind,rooms:[_currentRoom.id],color,pages:use,page,
+      changes:[['세는 법',(since?'지난 날 세기 · 오늘 ':'남은 날 세기 · 오늘 ')+v]]}});
+}
 /* 할 일 알림 — '장보기 할 일 30분 전에 알려줘' · '장보기 할 일 알림 꺼줘' */
 function _echoTodoRemind(c,raw){
   if(!c.keywords.length){
@@ -25353,6 +25515,24 @@ async function echoConfirm(i){
       try{ _audit('echo.done',{meta:{kind:'todo_add'}}); }catch(_){}
       c.saving=false; _echo.busy=false;
       _echoReply('할 일에 넣었어요. '+ECHO.fmtDate(ECHO.parseYmd(c.date),T)+' "'+row.title+'"',{undoable:true});
+    }else if(c.kind==='dday'){
+      const cur=_currentRoom.id, me=_currentUser.id;
+      const rooms=[].concat(c.rooms.indexOf(cur)>=0?[cur]:[],c.rooms.filter(x=>x!==cur));
+      const gid=rooms.length>1?genShared():null;
+      const rows=rooms.map(rid=>{
+        const o={room_id:rid,created_by:me,title:_echoCut(c.title,40),date:c.date,kind:c.ddKind||'countdown',repeat_yearly:false,on_cal:false,
+          color:c.color||effectiveDefaultColor('ev'),bar_style:'solid',member_keys:[me]};
+        if(gid) o.group_id=gid;
+        return o;
+      });
+      const {data,error}=await supa.from('anniversaries').insert(rows).select('id');
+      if(error) throw error;
+      const ids=(data||[]).map(d=>d.id);
+      _echo.undo.push({kind:'ddayCreate',ids,title:rows[0].title});
+      try{ await loadDdays(); }catch(_){}
+      try{ _audit('echo.done',{meta:{kind:'dday',rooms:rooms.length}}); }catch(_){}
+      c.saving=false; _echo.busy=false; c.doneText='만들었어요';
+      _echoReply('D-day를 만들었어요. 달력 위 D-day 줄에서 볼 수 있어요.'+(rooms.length>1?' ('+rooms.length+'개 방)':''),{undoable:true});
     }else if(c.kind==='todoEdit'){
       const t0=_echoTodoById(c.todoId), prev={};
       Object.keys(c.values).forEach(k=>{ prev[k]=t0&&t0[k]!==undefined?t0[k]:null; });
@@ -25494,6 +25674,12 @@ async function echoUndo(){
       _echoNotify('create',op.title,op.date,op.rows[0].time||null,op.rows[0].end_time||null);
       _echo.busy=false;
       _echoReply('되돌렸어요. "'+op.title+'" 일정을 다시 넣었어요.');
+    }else if(op.kind==='ddayCreate'){
+      const {error}=await supa.from('anniversaries').delete().in('id',op.ids).eq('created_by',_currentUser.id);
+      if(error) throw error;
+      try{ await loadDdays(); }catch(_){}
+      _echo.busy=false;
+      _echoReply('되돌렸어요. 방금 만든 "'+op.title+'" D-day를 지웠어요.');
     }else if(op.kind==='todoCreate'){
       const {error}=await supa.from('todos').delete().eq('id',op.id).eq('user_id',_currentUser.id);
       if(error) throw error;
@@ -36040,7 +36226,7 @@ function renderTimetable(){
       const h=(b.e-b.s)/60*hourH-2, cp=b.cols>1, showT=h>=(cp?34:30);
       const title=(it.kind==='todo'?(done?'☑ ':'☐ '):'')+_ttTitle(it);
       const bg=ol?'var(--card)':'linear-gradient(rgba('+rgb+',var(--tt-a)),rgba('+rgb+',var(--tt-a))),var(--card)';
-      body+='<div class="tt-blk'+(cp?' cp':'')+(done?' done':'')+'" role="button" aria-label="'+_ttHm(b.s)+'부터 '+_ttHm(b.e)+'까지 '+escapeHtml(title)+'"'
+      body+='<div class="tt-blk'+(cp?' cp':'')+(done?' done':'')+'" data-key="'+dd.key+'" data-i="'+idx(dd,it)+'" data-s="'+b.s+'" data-e="'+b.e+'" role="button" aria-label="'+_ttHm(b.s)+'부터 '+_ttHm(b.e)+'까지 '+escapeHtml(title)+'"'
         +' style="top:'+(b.s/60*hourH+1)+'px;height:'+h+'px;left:calc('+(b.col/b.cols*100)+'% + 1.5px);width:calc('+(100/b.cols)+'% - 3px);border-left-color:'+hex+';background:'+bg+'"'
         +' onclick="event.stopPropagation();_ttOpen(\''+dd.key+'\','+idx(dd,it)+')">'
         +'<div class="tt-bt" style="-webkit-line-clamp:'+(cp?3:4)+'">'+escapeHtml(title)+'</div>'
@@ -36056,7 +36242,9 @@ function renderTimetable(){
   }
   body+='</div>';
   const old=box.querySelector('.tt-scroll'), keep=old?old.scrollTop:0;
+  if(_ttDrag) return;   // 끄는 중엔 다시 그리지 않는다(1분마다 지금 시각 선)
   box.innerHTML=strip+head+all+'<div class="tt-scroll">'+body+'</div>';
+  _ttDragInit();
   const sc=box.querySelector('.tt-scroll');
   const sig=_wkKey(_ttDay)+'|'+_ttDays;
   if(_ttScrolledFor!==sig){
@@ -36068,7 +36256,107 @@ function renderTimetable(){
   }else sc.scrollTop=keep;
 }
 function _ttHead(key){ openDateSheet(key); }   // 날짜 머리 = 그 날 날짜 시트
+/* ── 꾹 눌러 끌어 옮기기(2026-12-17, 2.0 time_table.dart 와 같은 규칙) ──
+   덩어리를 0.45초 누르면 들어 올리고, 끌면 15분 단위·다른 날 칸으로 따라온다. 놓으면 그 시각으로 옮긴다.
+   반복·여러 방·밤 넘김 일정은 수정 창에 바뀐 값을 채워 범위를 묻고, 반복·여러 날 할 일은 눌러서 바꾸게 한다. */
+let _ttDrag=null, _ttNoClick=0;
+function _ttDragStartAt(m0,dur,dy,hourH){ const s=Math.round((m0+dy/hourH*60)/15)*15; return Math.max(0,Math.min(dur>=1440?0:1440-dur,s)); }
+function _ttHHMM(m){ m=Math.max(0,Math.min(1439,m)); return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0'); }
+function _ttOvernight(a,b){ const s=_ttMin(a), e=_ttMin(b); return s!=null&&e!=null&&e<=s; }
+function _ttRealDur(a,b,fb){ const s=_ttMin(a), e=_ttMin(b); return (s!=null&&e!=null&&e>s)?e-s:fb; }
+function _ttMoveLabel(key,m,dayChanged){
+  const d=parseDateKey(key), h=Math.floor(m/60), t=(h<12?'오전 ':'오후 ')+(h%12===0?12:h%12)+':'+String(m%60).padStart(2,'0');
+  return dayChanged?(d.getMonth()+1)+'월 '+d.getDate()+'일 '+t:t;
+}
+function _ttDragInit(){
+  const box=document.getElementById('calTimeTable'); if(!box||box._ttDragOn) return; box._ttDragOn=true;
+  const hourH=58;
+  const cancel=function(){ if(!_ttDrag) return; clearTimeout(_ttDrag.timer); if(_ttDrag.ghost) _ttDrag.ghost.remove(); if(_ttDrag.blk) _ttDrag.blk.classList.remove('tt-lift'); _ttDrag=null; };
+  box.addEventListener('pointerdown',function(e){
+    const blk=e.target.closest&&e.target.closest('.tt-blk'); if(!blk||(e.button!=null&&e.button!==0)) return;
+    cancel();
+    const it=(_ttItems[blk.dataset.key]||[])[+blk.dataset.i]; if(!it||(it.kind!=='todo'&&it.ev._isVirtual)) return;
+    const cols=[].slice.call(box.querySelectorAll('.tt-col'));
+    const d={blk,it,cols,fromKey:blk.dataset.key,fromIdx:cols.findIndex(c=>c.dataset.key===blk.dataset.key),s:+blk.dataset.s,dur:(+blk.dataset.e)-(+blk.dataset.s),x:e.clientX,y:e.clientY,pid:e.pointerId,on:false};
+    d.toIdx=d.fromIdx; d.toS=d.s;
+    d.timer=setTimeout(function(){
+      if(_ttDrag!==d) return;
+      d.on=true; try{ navigator.vibrate&&navigator.vibrate(12); }catch(_){}
+      blk.classList.add('tt-lift');
+      const g=blk.cloneNode(true); g.classList.remove('tt-lift','cp'); g.classList.add('tt-ghost'); g.removeAttribute('onclick');
+      g.style.left=''; g.style.width=''; d.ghost=g; cols[d.toIdx].appendChild(g);
+      _ttDragPaint(d,hourH);
+    },450);
+    _ttDrag=d;
+  });
+  box.addEventListener('pointermove',function(e){
+    const d=_ttDrag; if(!d||e.pointerId!==d.pid) return;
+    const dx=e.clientX-d.x, dy=e.clientY-d.y;
+    if(!d.on){ if(Math.abs(dx)>8||Math.abs(dy)>8) cancel(); return; }   // 누르기 전에 움직이면 그냥 스크롤
+    const w=d.cols[0]?d.cols[0].getBoundingClientRect().width:100;
+    const ns=_ttDragStartAt(d.s,d.dur,dy,hourH), ni=Math.max(0,Math.min(d.cols.length-1,d.fromIdx+Math.round(dx/w)));
+    if(ns!==d.toS||ni!==d.toIdx){ if(ns!==d.toS){ try{ navigator.vibrate&&navigator.vibrate(4); }catch(_){} } d.toS=ns; d.toIdx=ni; _ttDragPaint(d,hourH); }
+  });
+  // 들어 올린 뒤엔 화면이 따라 스크롤되지 않게
+  box.addEventListener('touchmove',function(e){ if(_ttDrag&&_ttDrag.on) e.preventDefault(); },{passive:false});
+  const end=function(e){
+    const d=_ttDrag; if(!d||(e&&e.pointerId!==d.pid)) return;
+    const on=d.on; cancel();
+    if(!on) return;
+    _ttNoClick=Date.now();
+    if(d.toIdx===d.fromIdx&&d.toS===d.s) return;
+    _ttDropMove(d.it,d.fromKey,d.cols[d.toIdx].dataset.key,d.toS,d.dur);
+  };
+  box.addEventListener('pointerup',end);
+  box.addEventListener('pointercancel',function(e){ const d=_ttDrag; if(d&&!d.on) cancel(); else end(e); });
+  box.addEventListener('contextmenu',function(e){ if(e.target.closest&&e.target.closest('.tt-blk')) e.preventDefault(); });
+}
+function _ttDragPaint(d,hourH){
+  const g=d.ghost; if(!g) return;
+  const col=d.cols[d.toIdx]; if(g.parentNode!==col) col.appendChild(g);
+  g.style.top=(d.toS/60*hourH+1)+'px';
+  const m=g.querySelector('.tt-bm'), t=_ttHm(d.toS)+' – '+_ttHm(d.toS+d.dur);
+  if(m) m.textContent=t; else g.insertAdjacentHTML('beforeend','<div class="tt-bm">'+t+'</div>');
+}
+async function _ttDropMove(it,fromKey,toKey,s,dur){
+  if(!_currentRoom) return;
+  const moved=fromKey!==toKey;
+  if(it.kind==='todo'){
+    const t=it.t;
+    const plain=(t.todo_type||'single')==='single'&&(!t.repeat_type||t.repeat_type==='none')&&!t.multi_group_id&&!_ttOvernight(t.start_time,t.end_time);
+    if(!plain){ toast('반복·여러 날 할 일은 눌러서 바꿔 주세요'); return; }
+    const real=_ttRealDur(t.start_time,t.end_time,dur);
+    try{
+      const {error}=await supa.from('todos').update({start_date:toKey,start_time:_ttHHMM(s),end_time:t.end_time?_ttHHMM(s+real):null}).eq('id',t.id);
+      if(error) throw error;
+      toast('할 일을 '+_ttMoveLabel(toKey,s,moved)+'로 옮겼어요');
+      await loadTodos(); safeRender();
+    }catch(e){ console.warn(e); toast('할 일 이동에 실패했어요'); }
+    return;
+  }
+  const ev=it.ev, hadEnd=!!ev.end_time, real=_ttRealDur(ev.time,ev.end_time,dur);
+  const nt=_ttHHMM(s), ne=hadEnd?_ttHHMM(s+real):null;
+  const rep=(ev.repeat_type&&ev.repeat_type!=='none')||ev.recurring_yearly;
+  if(rep||ev.multi_group_id||ev.range_group_id||_ttOvernight(ev.time,ev.end_time)){
+    // 반복·여러 방 일정 — 달력의 저장 흐름이 범위를 묻는다: 바뀐 값을 채워 수정 창으로
+    _selectedDate=fromKey; _editingEvent=null;
+    try{ await openEditEvent(ev.id); }catch(e){ console.warn(e); return; }
+    if(!_editingEvent||_editingEvent.id!==ev.id) return;
+    try{ setEvTimeFields(nt,ne||''); if(moved&&_dayDate) selectDayDate(toKey); }catch(_){}
+    return;
+  }
+  try{
+    const patch={date:toKey,time:nt,end_time:ne};
+    let q=supa.from('events').update(patch);
+    q=ev.shared_id?q.eq('shared_id',ev.shared_id).eq('room_id',_currentRoom.id):q.eq('id',ev.id);
+    const {error}=await q;
+    if(error) throw error;
+    toast(_ttMoveLabel(toKey,s,moved)+'로 옮겼어요');
+    await loadEvents();
+  }catch(e){ console.warn(e); toast('일정 이동에 실패했어요'); }
+}
 function _ttOpen(key,i){
+  if(Date.now()-_ttNoClick<500) return;   // 끌어 놓은 직후의 누름은 무시
   const it=(_ttItems[key]||[])[i]; if(!it) return;
   if(it.kind==='todo'){ try{ openTodoEditSheet(it.t.id,{fromDay:key,noReturn:true}); }catch(e){ console.warn(e); } return; }
   const ev=it.ev;
@@ -36077,7 +36365,7 @@ function _ttOpen(key,i){
   openEditEvent(ev.id);
 }
 function _ttTapCol(e,col){
-  if(!_currentRoom) return;
+  if(!_currentRoom||Date.now()-_ttNoClick<500) return;
   const key=col.dataset.key, hourH=58;
   const y=e.clientY-col.getBoundingClientRect().top;
   const s=Math.floor(Math.max(0,Math.min(1440-30,y/hourH*60))/30)*30;
