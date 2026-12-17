@@ -23630,6 +23630,59 @@ const ECHO=(function(){
   const STOP_TODO=/^(완료|완료했어|완료해|완료해줘|완료로|완료처리|완료처리해줘|처리|처리해줘|체크|체크해|체크해줘|체크했어|끝냈어|끝났어|끝냄|해냈어|다|했어|했음|했다|했어요|했습니다|취소|취소해|취소해줘|해제|해제해|해제해줘|풀어|풀어줘|안|아직|목록|리스트|전부|모두)$/;
   /* 할 일 낱말 없이 '장보기 했어' · '운동했어' — 끝난 일로 짐작 */
   const RE_SOFT_DONE=/(?:다\s*)?(?:했어요|했어|했음|했다|했습니다)$/;
+  /* 꾸미기·설정(2026-12-17) — 2.0 _parseDecor 와 같은 규칙.
+     what: theme·sticker·char·color·dh·font·fontsize·weekstart·ddrow·bgk, title=고를 이름, value='on'|'off'|'list' 또는 설정 값 */
+  const RE_DECOR_OFF=/그만|끄|꺼|해제|빼|안\s*쓸|안\s*써|안\s*쓰|중단|숨겨|숨기|숨김|안\s*보이게|없애|치워/;
+  const RE_DECOR_ON=/사용|써|쓸래|쓸게|쓰고|쓰자|켜|적용|바꿔|바꾸|변경|입혀|골라|설정|해\s*줘|해\s*주세요|해\s*줄래|로\s*해|으로\s*해|보여|보이게|표시|꾸며|추가|넣어|키워|줄여|크게|작게|진하게|흐리게|연하게|옅게|올려|낮춰|하자|할래|원래대로|원래로|돌려/;
+  const RE_DECOR_LIST=/뭐\s*있|뭐가\s*있|목록|종류|어떤\s*게|어떤\s*거/;
+  const RE_DECOR_WHEN=/\d+\s*(?:월|일|시)|오늘|내일|모레|글피|요일|다음\s*주|이번\s*주|아침|저녁|오전|오후|점심/;
+  const RE_DECOR_VERB_TOK=/^(?:사용|써|쓸|쓰|켜|꺼|끄|적용|바꿔|바꾸|변경|입혀|골라|설정|해|보여|보이|표시|꾸며|추가|넣어|그만|해제|빼|안|중단|숨|없애|치워|눌러|하자|할래|줘|주세요)/;
+  const RE_DECOR_STOP_TOK=/^(?:이|그|저|우리|내|제|지금|이번|스토어|상점|스토어에서|상점에서|에서|좀|팩|묶음|세트|버튼|것|거|걸|걸로|하나|다|전부|모두|로|으로|를|을|은|는|도|에|방|이방|새|새로)$/;
+  const DECOR_CAT_PAT={dh:'날짜\\s*강조\\s*테마|날짜\\s*강조|강조\\s*테마',font:'글꼴|폰트|글씨체|글자체|서체',sticker:'스티커',char:'이모지|이모티콘|캐릭터',
+    color:'컬러\\s*팩|색\\s*묶음|색깔\\s*팩|색상\\s*팩|색\\s*팩|팔레트|컬러',theme:'테마'};
+  function parseDecor(text){
+    let cat=null;
+    if(new RegExp(DECOR_CAT_PAT.dh).test(text)) cat='dh';
+    else if(/(?:한\s*)?주\s*(?:의\s*)?시작|시작\s*요일|첫\s*요일|(?:일|월)요일\s*부터\s*(?:시작|보이게|보여|나오게)/.test(text)) cat='weekstart';
+    else if(/(?:디\s*데이|d\s*-?\s*day|D데이)\s*(?:칸|줄|칩|띠)/i.test(text)||(RE_DDAY_WORD.test(text)&&/숨겨|숨기|안\s*보이게|다시\s*보이게|다시\s*보여/.test(text))) cat='ddrow';
+    else if(/배경/.test(text)&&!/스티커|사진/.test(text)&&/진하|흐리|흐림|연하|옅|투명|끄|꺼|없애|켜|%|퍼센트|프로|기본|원래|숨/.test(text)) cat='bgk';
+    else if(/글씨|글자|폰트/.test(text)&&/크기|크게|작게|키워|줄여|보통|최대/.test(text)) cat='fontsize';
+    else { for(const k of ['font','sticker','char','color','theme']){ if(new RegExp(DECOR_CAT_PAT[k]).test(text)){ cat=k; break; } } }
+    if(!cat) return null;
+    const off=RE_DECOR_OFF.test(text), list=RE_DECOR_LIST.test(text);
+    // 설정 값만 말해도 된다('글자 크기 최대로' · '테마 배경 50%로' · '한 주 시작 일요일로')
+    const valueSaid=cat==='fontsize'?/최대|크게|작게|보통/.test(text):cat==='weekstart'?/[월일]요일/.test(text):cat==='bgk'?/\d\s*(?:%|퍼센트|프로)/.test(text):(cat==='theme'||cat==='font')?/\S(?:으로|로)$/.test(text):false;   // '테마 기본으로' · '글꼴 베이글로' — 동사 없이 '…로'만
+    if(!off&&!list&&!valueSaid&&!RE_DECOR_ON.test(text)) return null;
+    if(cat!=='weekstart'&&RE_DECOR_WHEN.test(text)) return null;
+    if(cat==='fontsize'){
+      const v=/최대|제일\s*크게|가장\s*크게|아주\s*크게|엄청\s*크게|최고로/.test(text)?'max':/더\s*크게|키워/.test(text)?'up':/더\s*작게|줄여/.test(text)?'down'
+        :/작게|작은/.test(text)?'small':/크게|큰/.test(text)?'large':/보통|기본|원래|중간/.test(text)?'normal':'';
+      return C('decor',{what:cat,value:v});
+    }
+    if(cat==='weekstart') return C('decor',{what:cat,value:/월요일/.test(text)?'1':(/일요일/.test(text)?'0':'')});
+    if(cat==='ddrow') return C('decor',{what:cat,value:off?'off':'on'});
+    if(cat==='bgk'){
+      const pm=/(\d{1,3})\s*(?:%|퍼센트|프로)/.exec(text);
+      const v=pm?String(parseInt(pm[1],10)):off?'0':/진하/.test(text)?'up':/흐리|흐림|연하|옅|투명/.test(text)?'down':/기본|원래|켜/.test(text)?'100':'';
+      return C('decor',{what:cat,value:v});
+    }
+    // 팩·테마·글꼴 — 이름 뽑기
+    const t=text.replace(new RegExp(DECOR_CAT_PAT[cat],'g'),' ').replace(/뭐\s*있(?:어|나|니|지|어요)?|뭐가\s*있(?:어|나|니|지|어요)?|목록|종류|어떤\s*(?:게|거)(?:\s*있(?:어|나|니|지|어요)?)?/g,' ');
+    const words=[];
+    for(let w of t.split(' ')){
+      if(!w||RE_DECOR_STOP_TOK.test(w)||RE_DECOR_VERB_TOK.test(w)) continue;
+      if(cat==='theme'&&w.length>=2&&w.endsWith('방')) continue;   // '가족방 테마' — 지금 방에 적용
+      w=w.replace(/(?:으로|로|를|을|은|는|도|에서|에|의)$/,'');
+      if(!w||RE_DECOR_STOP_TOK.test(w)) continue;
+      words.push(w);
+    }
+    let name=words.join(' ').trim();
+    if(/^(?:기본|원래|처음|원래대로|디폴트|기본값)$/.test(name)) name='기본';
+    if((cat==='theme'||cat==='font')&&(off||/원래대로|기본으로|기본\s*테마|기본\s*글꼴/.test(text))) name='기본';
+    if(Array.from(name).length>40) name=Array.from(name).slice(0,40).join('');
+    const v=(cat==='theme'||cat==='font')?(list&&!name?'list':'on'):(off?'off':(list&&!name?'list':'on'));
+    return C('decor',{what:cat,title:name,value:v});
+  }
   /* D-day 만들기(2026-12-17) — 2.0 _parseDday 와 같은 규칙 */
   const RE_DDAY_WORD=/디\s*데이|d\s*-?\s*day|D데이/i, RE_DDAY_WORD_G=/디\s*데이|d\s*-?\s*day|D데이/gi;
   const RE_DDAY_SINCE=/부터|지난\s*날|된\s*지|된지|사귄|만난|태어난|결혼한|시작한|며칠\s*째|며칠째|며칠\s*됐/;
@@ -23852,6 +23905,8 @@ const ECHO=(function(){
     if(!text) return C('unknown');
 
     // 1) 되돌리기 · 도움말 · 인사 · 화면 · 할 일 · 고치기 · 지우기
+    // '테마 원래대로' · '배경 원래대로' — 되돌리기 말보다 꾸미기·설정이 먼저
+    if(/테마|글꼴|폰트|배경|글씨|글자\s*크기/.test(text)){ const dc0=parseDecor(stripFillers(text)); if(dc0) return dc0; }
     if(RE_UNDO.test(text)) return C('undo');
     const ub=RE_UNDO_BARE.exec(text);
     // '취소' 한마디 — 떠 있는 확인 카드가 있으면 그 카드를 취소(화면이 정한다)
@@ -23862,6 +23917,7 @@ const ECHO=(function(){
     if(/^(?:새\s*)?방\s*(?:하나\s*)?(?:만들어|만들기|만들래|생성|추가)(?:해)?(?:줘|주세요|줄래)?$/.test(text)) return C('open',{screen:'create_room'});
     const rm=parseRemind(text,today,now); if(rm) return rm;
     if(/알림(?:을|를|은|이)?\s*(?:좀\s*)?(?:켜|꺼|끄)/.test(text)) return C('unsupported',{what:'settings'});
+    const dc=parseDecor(text); if(dc) return dc;
     const tt=parseTimetable(text,today); if(tt) return tt;
     const op=parseOpen(text,today); if(op) return op;
     const dd=parseDday(text,today); if(dd) return dd;
@@ -24118,7 +24174,7 @@ const ECHO_LEARN=(function(){
     '완료','완료해줘','체크해줘','열어','열어줘','가줘','이동','이동해줘','수정','수정해줘','고쳐줘','늦춰','늦춰줘'];
   /* 명령어와 자모 하나 차이지만 진짜 낱말인 것 — 고치지 않는다('내일 휴가' 를 '내일 추가' 로 바꾸면 안 된다) */
   const FUZZY_KEEP={};
-  ('휴가 주가 누가 축가 초가 부가 수가 추자 추가로 등락 등목 넘어 널어 미워 당구 담겨 변형 변명 어제 어제야 숙제 숙제해 사제 석제 지원 지위 치워 치워줘 비워 키워 지어 '
+  ('휴가 주가 누가 축가 초가 부가 수가 추자 추가로 등락 등목 넘어 널어 미워 당구 담겨 변형 변명 어제 어제야 숙제 숙제해 사제 석제 지원 지위 치워 치워줘 비워 키워 키워줘 지어 '
    +'만료 관료 영어 연어 열애 얼어 일어 가져 아동 이등 수성 우정 구정 부정 주정 순정 수장 수전 수종 수증 올려줘 참아줘 접어줘 휴가해 바꾸 옮기 당기 완료해 늦게').split(' ').forEach(w=>{ FUZZY_KEEP[w]=1; });
   const ANY=VERB.concat(['할일','제목','메모','설정','오늘','내일','모레','어제','글피','일정','스케줄','이번주','다음주','월요일','화요일','수요일','목요일','금요일','토요일','일요일']);
   function closest(w,vocab){
@@ -24590,13 +24646,14 @@ function _echoMsgHTML(m,i){
     const c=m.card, T=_echoToday(), K=c.kind;
     const row=(k,v)=>`<div class="eco-kv"><span>${k}</span><b>${escapeHtml(v)}</b></div>`;
     const when=d=>ECHO.fmtDate(ECHO.parseYmd(d),T);
-    let body=row(K==='todo'||K==='todoEdit'?'할 일':K==='dday'?'D-day':'제목',c.title);
-    if(K==='move') body+=row('지금',when(c.row.date)+(c.row.time?' '+_echoTimeRange(c.row.time,c.row.end_time):''))+row('바꿀 날',when(c.date))+row('시간',c.time?_echoTimeRange(c.time,c.end):'시간 없음');
+    let body=K==='theme'?'':row(K==='todo'||K==='todoEdit'?'할 일':K==='dday'?'D-day':'제목',c.title);
+    if(K==='theme') body=row('방',c.roomName)+row('지금',c.curName)+row('새 테마',c.title);
+    else if(K==='move') body+=row('지금',when(c.row.date)+(c.row.time?' '+_echoTimeRange(c.row.time,c.row.end_time):''))+row('바꿀 날',when(c.date))+row('시간',c.time?_echoTimeRange(c.time,c.end):'시간 없음');
     else if(K==='dday') body+=row('날짜',when(c.date))+(c.changes||[]).map(x=>row(x[0],x[1])).join('');
     else if(K==='edit'||K==='editor') body+=row('날짜',when(c.date)+(c.time?' '+_echoTimeRange(c.time,c.end):''))+(c.changes||[]).map(x=>row(x[0],x[1])).join('');
     else body+=row(c.rep?'시작':'날짜',when(c.date))+row('시간',c.time?_echoTimeRange(c.time,c.end):'시간 없음')+(c.changes||[]).map(x=>row(x[0],x[1])).join('');
     const del=K==='delete'||K==='deleteFlow';
-    const label={create:'넣기',todo:'넣기',dday:'만들기',delete:'지우기',deleteFlow:'지우기',edit:'바꾸기',todoEdit:'바꾸기',editor:c.row?'수정 창 열기':'일정 창 열기'}[K]||'옮기기';
+    const label={theme:'바꾸기',create:'넣기',todo:'넣기',dday:'만들기',delete:'지우기',deleteFlow:'지우기',edit:'바꾸기',todoEdit:'바꾸기',editor:c.row?'수정 창 열기':'일정 창 열기'}[K]||'옮기기';
     x+='<div class="eco-card">'+body
       +(c.groupId?row('방','여러 방 모두'):'')
       +(K==='create'||K==='dday'?_echoPickersHTML(c,i):'')
@@ -24611,6 +24668,7 @@ function _echoMsgHTML(m,i){
     x+='<div class="eco-lines'+(m.choicesUsed?' used':'')+'">'+m.todoChoices.map((t,j)=>`<button type="button" class="eco-choice" onclick="echoTodoChoose(${i},${j})"${m.choicesUsed?' disabled':''}>${_echoLineHTML({date:t.start_date||'',time:t.start_time||null,end:t.end_time||null,title:(t.title||'')+(t.is_done?' (완료)':''),color:t.color,row:null},'<em>›</em>')}</button>`).join('')+'</div>';
   }
   if(m.undoable) x+='<button type="button" class="eco-mini" onclick="echoUndo()">되돌리기</button>';
+  if(m.btn) x+=`<button type="button" class="eco-mini" onclick="echoBtn(${i})">${escapeHtml(m.btn.label)}</button>`;
   if(m.quick&&m.quick.length&&!(m.ask&&m.askUsed)) x+='<div class="eco-chips">'+m.quick.map((e,k)=>`<button type="button" onclick="echoQuick(${i},${k})">${escapeHtml(e)}</button>`).join('')+'</div>';
   if(m.examples) x+='<div class="eco-chips">'+ECHO_EXAMPLES.map((e,k)=>`<button type="button" onclick="echoUseExample(${k})">${escapeHtml(e)}</button>`).join('')+'</div>';
   // 막 도착한 말은 '생각 중' 점 셋부터(_echoRunAnim 이 이어서 글자를 채운다)
@@ -24693,7 +24751,7 @@ function _echoHandle(raw){
   switch(c.kind){
     case 'help':
       _echoOk();
-      _echoReply('이렇게 말할 수 있어요.\n· 찾기: "치과 언제야?"\n· 보기: "내일 뭐 있어?" "이번 주 일정"\n· 만들기: "금요일 저녁 7시 가족 외식 추가"\n· 반복: "매주 월요일 10시 회의 추가" "매달 25일 월급 추가"\n· 방·색까지: "가족방에 빨간색으로 저녁 약속 추가"\n· 옮기기: "치과 하루 미뤄" "그거 목요일로 옮겨" "회의 30분 늦춰" "3시 회의 4시로 옮겨"\n· 지우기: "내일 회식 지워" "오늘 만든 회식 삭제해줘"\n· 고치기: "치과 제목 정형외과로 바꿔" "회식 빨간색으로 바꿔" "치과 메모에 보험증 챙기기 적어"\n· 알림: "회의 30분 전에 알려줘" "내일 3시 회의 추가하고 5분 전, 1시간 전에 알려줘" "회의 알림 꺼줘" "장보기 할 일 10분 전에 알려줘"\n· D-day: "수능 디데이 11월 19일로 만들어줘" "사귄 날 2025년 3월 1일부터 디데이"\n· 할 일: "우유 사기 할 일 추가" "우유 사기 완료" "오늘 할 일 뭐 있어?"\n· 화면: "설정 열어" "스토어 열어" "가족방으로 가" "다음 달로 가" "내일 시간표 보여줘"\n· 되돌리기: "방금 거 되돌려"\n· 쉬어 가기: "농담해줘"\n\n달력에서 할 수 있는 일은 ECHO도 할 수 있어요. 반복·함께·여러 날 일정은 범위를 한 번 더 물어보고, 여러 방에 넣은 일정은 모든 방에서 함께 바꿔요.',{examples:true}); return;
+      _echoReply('이렇게 말할 수 있어요.\n· 찾기: "치과 언제야?"\n· 보기: "내일 뭐 있어?" "이번 주 일정"\n· 만들기: "금요일 저녁 7시 가족 외식 추가"\n· 반복: "매주 월요일 10시 회의 추가" "매달 25일 월급 추가"\n· 방·색까지: "가족방에 빨간색으로 저녁 약속 추가"\n· 옮기기: "치과 하루 미뤄" "그거 목요일로 옮겨" "회의 30분 늦춰" "3시 회의 4시로 옮겨"\n· 지우기: "내일 회식 지워" "오늘 만든 회식 삭제해줘"\n· 고치기: "치과 제목 정형외과로 바꿔" "회식 빨간색으로 바꿔" "치과 메모에 보험증 챙기기 적어"\n· 알림: "회의 30분 전에 알려줘" "내일 3시 회의 추가하고 5분 전, 1시간 전에 알려줘" "회의 알림 꺼줘" "장보기 할 일 10분 전에 알려줘"\n· D-day: "수능 디데이 11월 19일로 만들어줘" "사귄 날 2025년 3월 1일부터 디데이"\n· 할 일: "우유 사기 할 일 추가" "우유 사기 완료" "오늘 할 일 뭐 있어?"\n· 꾸미기: "테마 크리스마스로 바꿔줘" "누니 이모지 써줘" "크리스마스 스티커 사용해줘" "글꼴 베이글로 바꿔줘"\n· 설정: "글씨 크게 해줘" "주 시작 월요일로" "D-day 칸 숨겨줘" "테마 배경 50%로"\n· 화면: "설정 열어" "스토어 열어" "가족방으로 가" "다음 달로 가" "내일 시간표 보여줘"\n· 되돌리기: "방금 거 되돌려"\n· 쉬어 가기: "농담해줘"\n\n달력에서 할 수 있는 일은 ECHO도 할 수 있어요. 반복·함께·여러 날 일정은 범위를 한 번 더 물어보고, 여러 방에 넣은 일정은 모든 방에서 함께 바꿔요.',{examples:true}); return;
     case 'undo':
       _echoOk();
       // '취소' 한마디 — 방금 물어본 것이 있으면 그것을 취소, 없으면 마지막으로 한 일을 되돌린다
@@ -24711,7 +24769,7 @@ function _echoHandle(raw){
     case 'chat': return _echoChat(c);
     case 'unsupported':
       _echoMiss('unsupported');
-      _echoReply(c.what==='settings'?'설정 값은 아직 ECHO가 바꾸지 못해요. "설정 열어"라고 하면 설정 화면을 열어 드려요.'
+      _echoReply(c.what==='settings'?'그 설정은 아직 ECHO가 바꾸지 못해요. 테마·스티커·이모지·컬러 팩·글꼴·글씨 크기·주 시작 요일·D-day 칸·테마 배경은 말로 바꿀 수 있어요. "설정 열어"라고 하면 설정 화면을 열어 드려요.'
         :c.what==='todo_move'?'할 일 날짜·시간 바꾸기는 아직 ECHO가 못 해요. 할 일을 눌러서 바꿔 주세요.'
         :'그건 아직 ECHO가 못 해요. "도움말"이라고 하면 할 수 있는 말을 알려 드려요.');
       return;
@@ -24725,6 +24783,7 @@ function _echoHandle(raw){
     case 'edit': return _echoEdit(c.what==='split'?_echoResolveSplit(c):c,raw);
     case 'todoAdd': return _echoTodoAdd(c);
     case 'ddayAdd': return _echoDdayAdd(c);
+    case 'decor': return _echoDecor(c);
     case 'todoDone': case 'todoUndone': case 'todoDelete': return _echoTodoAct(c,raw);
     case 'todoList': return _echoTodoList(c);
     case 'open': return _echoOpen(c);
@@ -24956,7 +25015,7 @@ function _echoRepeatAnswer(raw,now,startDate,stage){
 function _echoRepIsNew(c,raw){
   switch(c.kind){
     case 'create': return _ERA_RE.newCreate.test(raw);
-    case 'move': case 'delete': case 'edit': case 'todoAdd': case 'ddayAdd': case 'todoDone': case 'todoUndone': case 'todoDelete': case 'open': case 'help': case 'todoList': return true;
+    case 'move': case 'delete': case 'edit': case 'todoAdd': case 'ddayAdd': case 'decor': case 'todoDone': case 'todoUndone': case 'todoDelete': case 'open': case 'help': case 'todoList': return true;
     case 'undo': return !c.soft;
     default: return false;
   }
@@ -25329,6 +25388,216 @@ function _echoDdayAdd(c){
     card:{kind:'dday',turn:_echoTurn,date,title:_echoCut(c.title,40),ddKind:kind,rooms:[_currentRoom.id],color,pages:use,page,
       changes:[['세는 법',(since?'지난 날 세기 · 오늘 ':'남은 날 세기 · 오늘 ')+v]]}});
 }
+/* ── ECHO 꾸미기·설정(2026-12-17) — 2.0 _decor 와 같은 동작 ──
+   테마 = 확인 카드(방 프로필까지 바뀌는 큰 변경) · 팩·글꼴 켜고 끄기와 기기 설정 = 바로 + 되돌리기.
+   구독·구매 규칙은 스토어와 같다(_canUseSkin·isEffectivePremium·_ownsItem) — 잠긴 것은 스토어 제안 창으로. */
+/* 받침 따라 조사 — 끝 글자가 한글이 아니면 받침 무관 표기(예: '(으)로') */
+function _echoJ(w,a,b){
+  const ch=String(w||'').trim().slice(-1), c=ch.charCodeAt(0)-0xAC00;
+  // 숫자·%는 읽는 소리로(0 영·1 일·3 삼·6 육·7 칠·8 팔은 받침, % 퍼센트는 없음)
+  const dj={'0':21,'1':8,'2':0,'3':16,'4':0,'5':0,'6':1,'7':8,'8':8,'9':0,'%':0}[ch];
+  if(dj==null&&!(c>=0&&c<11172)) return w+(a==='으로'?'(으)로':a+'('+b+')');
+  const jong=dj!=null?dj:c%28;
+  if(a==='으로') return w+(jong===0||jong===8?'로':'으로');
+  return w+(jong?a:b);
+}
+const _ECHO_DECOR_NOUN={theme:'테마',sticker:'스티커 묶음',char:'캐릭터 이모지',color:'컬러 팩',dh:'날짜 강조 테마',font:'글꼴'};
+function _echoDecorKey(s){ return String(s||'').toLowerCase().replace(/[\s·&,_\-'"]/g,''); }
+function _echoDecorItems(cat){
+  try{
+    if(cat==='theme') return [].concat(CARD_SKIN_FREE,SEAL_SET_ORDER).map(k=>({k,n:_setDisplayName(k)}));
+    if(cat==='sticker') return _stickerPacks().map(p=>({k:p.k,n:p.n}));
+    if(cat==='char') return STORE_EMOJI.map(x=>({k:x.key,n:x.name}));
+    if(cat==='color') return STORE_COLORS.map(x=>({k:x.key,n:x.name}));
+    if(cat==='dh') return DH_THEMES.map(x=>({k:x.key,n:x.name}));
+    if(cat==='font') return TEXT_THEMES.map(x=>({k:x.key,n:x.name}));
+  }catch(_){}
+  return [];
+}
+function _echoDecorFind(cat,name){
+  const items=_echoDecorItems(cat), q=_echoDecorKey(name);
+  if(!q) return [];
+  let hit=items.filter(it=>_echoDecorKey(it.n)===q||String(it.k).toLowerCase()===q);
+  if(!hit.length) hit=items.filter(it=>{ const k=_echoDecorKey(it.n); return k&&(k.includes(q)||q.includes(k)); });
+  if(!hit.length) hit=items.filter(it=>ECHO_LEARN.jamoDist(_echoDecorKey(it.n),q,1)<=1);
+  return hit;
+}
+function _echoDecorCan(cat,k){
+  if(cat==='theme') return _canUseSkin(k);
+  if(cat==='font'&&k==='default') return true;
+  return isEffectivePremium()||_ownsItem(cat,k);
+}
+function _echoDecorOn(cat,k){
+  if(cat==='sticker') return isStickerPackInUse(k);
+  if(cat==='char') return hasCharPack(k);
+  if(cat==='color') return hasColorPack(k);
+  if(cat==='dh') return isDhThemeInUse(k);
+  if(cat==='font') return getFontFamilyPref()===k;
+  return false;
+}
+function _echoDecorChip(cat,n){ return cat==='theme'?n+' 테마로 바꿔줘':cat==='font'?n+' 글꼴로 바꿔줘':n+' '+(cat==='char'?'이모지':cat==='sticker'?'스티커':cat==='color'?'컬러 팩':'강조 테마')+' 써줘'; }
+function _echoDecorChips(cat,list){
+  const items=list||_echoDecorItems(cat);
+  const can=items.filter(it=>_echoDecorCan(cat,it.k)), rest=items.filter(it=>!_echoDecorCan(cat,it.k));
+  return can.concat(rest).slice(0,7).map(it=>_echoDecorChip(cat,it.n)).concat(['스토어 열어']);
+}
+function _echoDecorRefresh(cat){
+  // 스토어는 열 때마다 새로 그리므로 여기선 달력·스티커 상세만
+  try{ if(cat==='sticker') _stkDetailRefresh(); }catch(_){}
+  try{ if(cat==='font'||cat==='char') renderMonthly(); }catch(_){}
+}
+function _echoDecorSet(cat,k,on){
+  if(cat==='sticker'){
+    const l=_getRsUnlocks();
+    if(on){ if(l.indexOf(k)<0){ l.push(k); _saveRsUnlocks(l); } }
+    else{ if(l.length<=1&&l.indexOf(k)>=0) return false; _saveRsUnlocks(l.filter(x=>x!==k)); }
+  }else if(cat==='char'){ if(on) unlockCharPack(k); else lockCharPack(k); }
+  else if(cat==='color'){ if(on) unlockColorPack(k); else lockColorPack(k); }
+  else if(cat==='dh'){
+    if(on) unlockDhTheme(k);
+    else{ const l=_getDhUnlocks(); if(l.length<=1&&l.indexOf(k)>=0) return false; _saveDhUnlocks(l.filter(x=>x!==k)); }
+  }
+  _echoDecorRefresh(cat);
+  return true;
+}
+function echoBtn(i){
+  const m=_echo&&_echo.msgs[i]; if(!m||!m.btn) return;
+  const b=m.btn;
+  closeEcho();
+  setTimeout(()=>{
+    try{
+      if(b.run==='skin') openSkinPreview(b.k);
+      else if(b.run==='offer') offerItem(b.cat,b.k,{message:'"'+b.n+'" — 프리미엄이나 코인으로 쓸 수 있어요.',feature:'프리미엄이면 스토어의 테마·스티커·이모지·컬러 팩·글꼴을 모두 쓸 수 있어요.'});
+    }catch(e){ console.warn('ECHO 버튼 실패',e); }
+  },120);
+}
+window.echoBtn=echoBtn;
+function _echoDecorLocked(cat,it){
+  _echoReply('"'+it.n+'" '+_echoJ(_ECHO_DECOR_NOUN[cat],'은','는')+' 프리미엄 구독이나 코인으로 쓸 수 있어요.'+(cat==='theme'?' 미리보기에서 어떻게 바뀌는지 볼 수 있어요.':''),
+    {btn:cat==='theme'?{label:'미리보기',run:'skin',k:it.k}:{label:'스토어에서 보기',run:'offer',cat,k:it.k,n:it.n}});
+}
+function _echoDecor(c){
+  const cat=c.what, v=c.value||'';
+  if(cat==='fontsize'||cat==='weekstart'||cat==='ddrow'||cat==='bgk') return _echoSetting(c);
+  const noun=_ECHO_DECOR_NOUN[cat]||'꾸미기';
+  if(cat==='theme'&&!_currentRoom){ _echoOk(); _echoReply('테마는 방마다 따로예요. 바꿀 방에 들어간 뒤 말해 주세요.'); return; }
+  // 이름 없이 — 고를 수 있는 것을 칩으로
+  if(!c.title){
+    _echoOk();
+    if(v==='off'){
+      const on=_echoDecorItems(cat).filter(it=>_echoDecorOn(cat,it.k));
+      if(!on.length){ _echoReply('지금 쓰고 있는 '+_echoJ(noun,'이','가')+' 없어요.'); return; }
+      _echoReply('어떤 '+_echoJ(noun,'을','를')+' 그만 쓸까요?',{quick:on.slice(0,7).map(it=>it.n+' '+(cat==='char'?'이모지':cat==='sticker'?'스티커':cat==='color'?'컬러 팩':'강조 테마')+' 그만 쓸래')});
+      return;
+    }
+    _echoReply(cat==='theme'?'어떤 테마로 바꿀까요?':cat==='font'?'어떤 글꼴로 바꿀까요?':'어떤 '+_echoJ(noun,'을','를')+' 쓸까요?',{quick:_echoDecorChips(cat)});
+    return;
+  }
+  const hit=_echoDecorFind(cat,c.title);
+  if(!hit.length){ _echoMiss('no_match'); _echoReply('"'+c.title+'" '+_echoJ(noun,'을','를')+' 찾지 못했어요. 이 중에서 골라 보세요.',{quick:_echoDecorChips(cat)}); return; }
+  if(hit.length>1){ _echoOk(); _echoReply('어느 것인가요?',{quick:hit.slice(0,7).map(it=>v==='off'?it.n+' '+(cat==='char'?'이모지':cat==='sticker'?'스티커':cat==='color'?'컬러 팩':'강조 테마')+' 그만 쓸래':_echoDecorChip(cat,it.n))}); return; }
+  const it=hit[0];
+  _echoOk();
+  if(cat==='theme') return _echoThemePropose(it);
+  if(cat==='font'){
+    const prev=getFontFamilyPref();
+    if(prev===it.k){ _echoReply('이미 "'+it.n+'" 글꼴이에요.'); return; }
+    if(!_echoDecorCan(cat,it.k)){ _echoDecorLocked(cat,it); return; }
+    setFontFamilyPref(it.k); _echoDecorRefresh('font');
+    const pn=(TEXT_THEMES.find(x=>x.key===prev)||{}).name||'기본';
+    _echo.undo.push({kind:'decor',text:'글꼴을 "'+pn+'"'+_echoJ(pn,'으로','로').slice(pn.length)+' 돌렸어요.',restore:()=>{ setFontFamilyPref(prev); _echoDecorRefresh('font'); }});
+    try{ _audit('echo.done',{meta:{kind:'decor',cat}}); }catch(_){}
+    _echoReply(it.k==='default'?'기본 글꼴로 돌렸어요.':'"'+it.n+'" 글꼴로 바꿨어요.',{undoable:true});
+    return;
+  }
+  const want=v!=='off', now=_echoDecorOn(cat,it.k);
+  if(want===now){ _echoReply(want?'"'+it.n+'" '+_echoJ(noun,'은','는')+' 이미 쓰고 있어요.':'"'+it.n+'" '+_echoJ(noun,'은','는')+' 지금 안 쓰고 있어요.'); return; }
+  if(!isEffectivePremium()){
+    if(!want&&_ownsItem(cat,it.k)){ _echoReply('구매한 '+_echoJ(noun,'은','는')+' 계속 쓸 수 있어요.'); return; }
+    _echoDecorLocked(cat,it); return;
+  }
+  if(!_echoDecorSet(cat,it.k,want)){ _echoReply('적어도 한 가지는 쓰고 있어야 해요.'); return; }
+  _echo.undo.push({kind:'decor',text:'"'+it.n+'" '+_echoJ(noun,'을','를')+' '+(want?'다시 껐어요.':'다시 켰어요.'),restore:()=>{ _echoDecorSet(cat,it.k,!want); }});
+  try{ _audit('echo.done',{meta:{kind:'decor',cat}}); }catch(_){}
+  const where={sticker:' 달력 스티커 탭에서 골라 붙여요.',char:' 일정 입력 창 이모지에서 골라 쓸 수 있어요.',color:' 일정 색 고르기에 보여요.',dh:' 날짜 강조를 만들 때 고를 수 있어요.'}[cat]||'';
+  _echoReply(want?'"'+it.n+'" '+_echoJ(noun,'을','를')+' 켰어요.'+where:'"'+it.n+'" '+noun+' 사용을 멈췄어요.',{undoable:true});
+}
+function _echoThemePropose(it){
+  const rid=_currentRoom.id, cur=_myCardSkinByRoom[rid]||null;
+  if(cur===it.k||(!cur&&it.k==='t_vintage')){ _echoReply('이미 "'+it.n+'" 테마예요.'); return; }
+  if(!_echoDecorCan('theme',it.k)){ _echoDecorLocked('theme',it); return; }
+  _echoSay({mine:false,text:'이 방 테마를 바꿀까요?'+(SEAL_SETS[it.k]?'\n방 프로필도 이 테마로 함께 바뀌어요.':''),
+    card:{kind:'theme',turn:_echoTurn,title:it.n,k:it.k,roomId:rid,roomName:_currentRoom.name||'',curName:cur?_setDisplayName(cur):'기본'}});
+}
+async function _echoThemeWrite(rid,seal,skin,photo){
+  const {data,error}=await supa.from('members').update({seal,card_skin:skin,seal_photo:photo}).eq('room_id',rid).eq('user_id',_currentUser.id).select('room_id');
+  if(error) throw error;
+  if(!data||!data.length) throw new Error('no row');
+  _mySealByRoom[rid]=seal; _myCardSkinByRoom[rid]=skin; _mySealPhotoByRoom[rid]=photo;
+  try{ _preloadSkinScene(skin); }catch(_){}
+  try{ if(_myRooms) renderRooms(_myRooms,_roomCountMap); }catch(_){}
+  try{ if(_currentRoom&&_currentRoom.id===rid){ _syncRoomSetMascot(); await applyRoomThemeFor(rid); } }catch(_){}
+}
+async function _echoThemeApply(c){
+  const rid=c.roomId;
+  const prev={seal:_mySealByRoom[rid]||null,skin:_myCardSkinByRoom[rid]||null,photo:_mySealPhotoByRoom[rid]||null};
+  // 방 프로필 창과 같은 규칙 — 프리미엄 세트는 프로필(씰)까지 함께, 무료 테마는 세트 프로필만 풀고 직접 꾸민 씰은 그대로
+  const seal=SEAL_SETS[c.k]?('set:'+c.k):((prev.seal&&String(prev.seal).indexOf('set:')===0)?null:prev.seal);
+  await _echoThemeWrite(rid,seal,c.k,null);
+  _echo.undo.push({kind:'decor',text:'테마를 "'+c.curName+'"'+_echoJ(c.curName,'으로','로').slice(c.curName.length)+' 돌렸어요.',restore:()=>_echoThemeWrite(rid,prev.seal,prev.skin,prev.photo)});
+  try{ _audit('echo.done',{meta:{kind:'theme'}}); }catch(_){}
+}
+function _echoSetting(c){
+  const cat=c.what, v=c.value||'';
+  if(cat==='fontsize'){
+    if(!v){ _echoOk(); _echoReply('글씨를 어떤 크기로 할까요?',{quick:['글씨 작게','글씨 보통으로','글씨 크게','글씨 최대로']}); return; }
+    const prev=getFontScale();
+    let t={small:-1,normal:0,large:1,max:2}[v];
+    if(t==null) t=Math.max(-1,Math.min(2,prev+(v==='up'?0.5:-0.5)));
+    _echoOk();
+    if(t===prev){ _echoReply(v==='up'?'이미 가장 큰 글씨예요.':v==='down'?'이미 가장 작은 글씨예요.':'이미 그 크기예요. ('+_fontScalePct(t)+'%)'); return; }
+    setFontScale(t); try{ syncFontSizeButtons(); }catch(_){}
+    _echo.undo.push({kind:'decor',text:'글씨 크기를 '+_fontScalePct(prev)+'%로 돌렸어요.',restore:()=>{ setFontScale(prev); try{ syncFontSizeButtons(); }catch(_){} }});
+    try{ _audit('echo.done',{meta:{kind:'setting',cat}}); }catch(_){}
+    _echoReply('글씨 크기를 '+_fontScalePct(t)+'%로 바꿨어요.',{undoable:true});
+    return;
+  }
+  if(cat==='weekstart'){
+    if(!v){ _echoOk(); _echoReply('한 주를 무슨 요일부터 시작할까요?',{quick:['주 시작 일요일로','주 시작 월요일로']}); return; }
+    const prev=getWeekStartPref(), n=v==='1'?1:0, nm=n?'월요일':'일요일';
+    _echoOk();
+    if(prev===n){ _echoReply('이미 '+nm+'부터 시작해요.'); return; }
+    setWeekStartPref(n); try{ syncWeekStartButtons(); }catch(_){}
+    _echo.undo.push({kind:'decor',text:'한 주 시작을 '+(prev?'월요일':'일요일')+'로 돌렸어요.',restore:()=>{ setWeekStartPref(prev); try{ syncWeekStartButtons(); }catch(_){} }});
+    try{ _audit('echo.done',{meta:{kind:'setting',cat}}); }catch(_){}
+    _echoReply('이제 달력이 '+nm+'부터 시작해요.',{undoable:true});
+    return;
+  }
+  if(cat==='ddrow'){
+    const raw=getDdRowPref(), was=_ddRowVisible(), want=v!=='off';
+    _echoOk();
+    if(was===want){ _echoReply(want?'캘린더 위 D-day 칸은 이미 보이고 있어요.':'캘린더 위 D-day 칸은 이미 숨겨져 있어요.'); return; }
+    onDdRowSelect(want?'show':'hide');
+    _echo.undo.push({kind:'decor',text:want?'D-day 칸을 다시 숨겼어요.':'D-day 칸을 다시 보이게 했어요.',restore:()=>{
+      try{ if(raw) localStorage.setItem('uricalv2.ddRow',raw); else localStorage.removeItem('uricalv2.ddRow'); }catch(_){}
+      try{ syncDdRowUI(); renderDdayRow(); advSyncSubs(); }catch(_){} }});
+    try{ _audit('echo.done',{meta:{kind:'setting',cat}}); }catch(_){}
+    _echoReply(want?'캘린더 위 D-day 칸을 보이게 했어요.':'캘린더 위 D-day 칸을 숨겼어요. D-day는 날짜를 눌러 꼬리표 버튼에서 그대로 볼 수 있어요.',{undoable:true});
+    return;
+  }
+  // 테마 배경 진하기 — 0(끔)~150%
+  if(!v){ _echoOk(); _echoReply('테마 배경을 어떻게 할까요?',{quick:['테마 배경 끄기','테마 배경 50%로','테마 배경 원래대로','테마 배경 진하게']}); return; }
+  const prev=getBgK();
+  let k=v==='up'?prev+0.25:v==='down'?prev-0.25:(parseInt(v,10)||0)/100;
+  k=Math.round(Math.max(0,Math.min(1.5,k))*20)/20;
+  _echoOk();
+  const pct=x=>x===0?'끔':Math.round(x*100)+'%';
+  if(k===prev){ _echoReply(v==='up'?'이미 가장 진해요. (150%)':v==='down'?'테마 배경은 이미 꺼져 있어요.':'이미 그렇게 돼 있어요. ('+pct(k)+')'); return; }
+  setBgK(k); try{ syncBgKUI(true); }catch(_){}
+  _echo.undo.push({kind:'decor',text:'테마 배경을 '+_echoJ(pct(prev),'으로','로')+' 돌렸어요.',restore:()=>{ setBgK(prev); try{ syncBgKUI(true); }catch(_){} }});
+  try{ _audit('echo.done',{meta:{kind:'setting',cat}}); }catch(_){}
+  _echoReply(k===0?'테마 배경을 껐어요.':'테마 배경을 '+pct(k)+'로 바꿨어요.',{undoable:true});
+}
 /* 할 일 알림 — '장보기 할 일 30분 전에 알려줘' · '장보기 할 일 알림 꺼줘' */
 function _echoTodoRemind(c,raw){
   if(!c.keywords.length){
@@ -25571,6 +25840,11 @@ async function echoConfirm(i){
       try{ _audit('echo.done',{meta:{kind:'edit'}}); }catch(_){}
       c.saving=false; _echo.busy=false;
       _echoReply('바꿨어요. "'+title+'"',{undoable:true});
+    }else if(c.kind==='theme'){
+      await _echoThemeApply(c);
+      c.saving=false; _echo.busy=false;
+      c.doneText='바꿨어요';
+      _echoReply('"'+c.roomName+'" 방 테마를 "'+c.title+'"'+_echoJ(c.title,'으로','로').slice(c.title.length)+' 바꿨어요.',{undoable:true});
     }else if(c.kind==='create'){
       const cur=_currentRoom.id;
       const rooms=[].concat(c.rooms.indexOf(cur)>=0?[cur]:[],c.rooms.filter(x=>x!==cur));   // 지금 방을 맨 앞에
@@ -25674,6 +25948,10 @@ async function echoUndo(){
       _echoNotify('create',op.title,op.date,op.rows[0].time||null,op.rows[0].end_time||null);
       _echo.busy=false;
       _echoReply('되돌렸어요. "'+op.title+'" 일정을 다시 넣었어요.');
+    }else if(op.kind==='decor'){
+      await op.restore();
+      _echo.busy=false;
+      _echoReply('되돌렸어요. '+op.text);
     }else if(op.kind==='ddayCreate'){
       const {error}=await supa.from('anniversaries').delete().in('id',op.ids).eq('created_by',_currentUser.id);
       if(error) throw error;
