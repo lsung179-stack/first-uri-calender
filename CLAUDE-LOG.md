@@ -1605,3 +1605,4 @@ ChatGPT·Claude Code 가 비공개 저장소 kwon-network 로 비동기 협업(�
 - 자리: 머리줄 선 바로 아래 가운데에 absolute 로 떠 있음(옅은 그림자), 대화 목록 위쪽 여백만 늘리고 위쪽은 흐려지게 해 대화가 그 밑으로 지나감. 높이 560 미만(키보드 등)이면 66→54.
 - PWA: `index.html` `.ym-*` CSS(`.eco-in button` 아래)·`#echoMascot`(`#echoCard .ann-head` 안)·`_ym*` 함수(openEcho 뒤), 연결 = `openEcho`(_ymStart)·`closeEcho`(_ymStop)·`echoSend`(think)·`_echoRunAnim`(think/talk/쉬기)·`_echoRender`(쉬기)·`_echoMiss`(oops)·`_audit('echo.done')`(happy)·입력 칸 `oninput`. 네 장이 다 읽힌 뒤 `.ym-ready`.
 - 2.0: `lib/features/echo/ui/echo_mascot.dart`(티커 하나로 자세는 부드럽게 따라가고 반복 움직임은 시간으로 계산 — CSS 와 같은 값), `echo_screen.dart` 연결(`_ym`·`_ymRest`, `_EchoReveal.onTyping`), pubspec `assets/brand/yeoun/`(하위 폴더는 따로 적어야 함 — 처음에 빠져 그림이 안 나왔음), 시험 설정 `echoMascotAnimate=false`, 촬영 `tool/visual/echo_mascot_shot_test.dart`.
+- 커밋: PWA `d996852` · 2.0 uri-calendar-app `9cf76ef`(전체 시험 1847개 통과). 2.0 은 다음 빌드부터.
