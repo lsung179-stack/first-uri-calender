@@ -3239,6 +3239,25 @@ body.align-right .cal-evbar{text-align:right}
 .eco-done{margin-top:12px;font-size:calc(12.5px*var(--fsk,1));color:var(--mute)}
 .eco-mini{margin-top:10px;padding:6px 12px;border-radius:99px;border:0;background:var(--bg);color:var(--text);font-size:calc(12.5px*var(--fsk,1));font-weight:700;font-family:inherit;cursor:pointer;white-space:nowrap}
 .eco-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+/* 스토어 그림 타일 — 옆으로 넘김(2026-12-17) */
+.eco-bub.wide{width:100%;max-width:100%;box-sizing:border-box}
+.eco-tiles{display:flex;gap:8px;overflow-x:auto;margin:10px -4px 0;padding:2px 4px 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.eco-tiles::-webkit-scrollbar{display:none}
+.eco-tile{flex:0 0 auto;width:84px;display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:0;border:0;background:none;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;text-align:left}
+.eco-tile:active{transform:scale(.97)}
+.eco-tart{position:relative;height:52px;border-radius:12px;background:var(--bg);background-size:cover;background-position:center;background-repeat:no-repeat;box-shadow:inset 0 0 0 1px rgba(60,40,25,.1);overflow:hidden}
+.eco-tile.on .eco-tart{box-shadow:0 0 0 2px var(--accent)}
+.eco-tile.lock .eco-tart{opacity:.82}
+.eco-tsw{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:8px;align-content:center}
+.eco-tsw i{display:block;aspect-ratio:1;border-radius:50%}
+.eco-tdh{grid-template-columns:repeat(3,1fr);padding:7px 14px}
+.eco-tfont{display:flex;align-items:center;justify-content:center;font-size:calc(16px*var(--fsk,1));color:var(--text);white-space:nowrap}
+.eco-timg{display:flex;align-items:center;justify-content:center;gap:2px;padding:4px}
+.eco-timg img{width:40px;height:40px;object-fit:contain}
+.eco-tname{font-size:calc(11.5px*var(--fsk,1));font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.eco-tst{margin-top:-3px;font-size:calc(10.5px*var(--fsk,1));font-weight:600;color:var(--sub)}
+.eco-tile.on .eco-tst{color:var(--accent)}
+body[data-theme="camp"] .eco-tile.on .eco-tst{color:var(--aL)}
 .eco-chips button{padding:7px 11px;border-radius:99px;border:0;background:var(--aP);color:var(--accent);font-size:calc(12.5px*var(--fsk,1));font-weight:600;font-family:inherit;cursor:pointer;white-space:nowrap}
 body[data-theme="camp"] .eco-chips button{color:var(--aL)}
 .eco-intro{padding:10px 6px}
@@ -23713,14 +23732,14 @@ const ECHO=(function(){
      what: theme·sticker·char·color·dh·font·fontsize·weekstart·ddrow·bgk, title=고를 이름, value='on'|'off'|'list' 또는 설정 값 */
   const RE_DECOR_OFF=/그만|끄|꺼|해제|빼|안\s*쓸|안\s*써|안\s*쓰|중단|숨겨|숨기|숨김|안\s*보이게|없애|치워/;
   const RE_DECOR_ON=/사용|써|쓸래|쓸게|쓰고|쓰자|켜|적용|바꿔|바꾸|변경|입혀|골라|설정|해\s*줘|해\s*주세요|해\s*줄래|로\s*해|으로\s*해|보여|보이게|표시|꾸며|추가|넣어|키워|줄여|크게|작게|진하게|흐리게|연하게|옅게|올려|낮춰|하자|할래|원래대로|원래로|돌려/;
-  const RE_DECOR_LIST=/뭐\s*있|뭐가\s*있|목록|종류|어떤\s*게|어떤\s*거|어떤|무슨|뭐뭐|추천|구경|둘러|궁금/;
+  const RE_DECOR_LIST=/뭐\s*[있잇]|뭐가\s*[있잇]|목록|종류|어떤\s*게|어떤\s*거|어떤|무슨|뭐뭐|추천|구경|둘러|궁금/;
   /* 묻는 말 — 걸러 내기(stripFillers) 전 문장에서 본다('크리스마스 테마 있어?' · '이모지 보여줘' · '스토어에 뭐 있어') */
-  const RE_DECOR_ASK=/있(?:어|나|니|지|어요|나요|는지|을까|던가|습니까)\s*[?？]?\s*$|보여\s*(?:줘|주세요|줄래)|알려\s*(?:줘|주세요|줄래)/;
+  const RE_DECOR_ASK=/[있잇](?:어|나|니|지|어요|나요|는지|을까|던가|습니까)\s*[?？]?\s*$|보여\s*(?:줘|주세요|줄래)|알려\s*(?:줘|주세요|줄래)/;
   /* 이름을 말했어도 바꾸는 말이 있으면 바로 바꾸기('크리스마스 테마 있으면 바꿔줘') */
   const RE_DECOR_ACT=/바꿔|바꾸|변경|써|쓸|켜|꺼|끄|적용|입혀|그만|빼/;
   const RE_DECOR_WHEN=/\d+\s*(?:월|일|시)|오늘|내일|모레|글피|요일|다음\s*주|이번\s*주|아침|저녁|오전|오후|점심/;
   const RE_DECOR_VERB_TOK=/^(?:사용|써|쓸|쓰|켜|꺼|끄|적용|바꿔|바꾸|변경|입혀|골라|설정|해|보여|보이|표시|꾸며|추가|넣어|그만|해제|빼|안|중단|숨|없애|치워|눌러|하자|할래|줘|주세요)/;
-  const RE_DECOR_STOP_TOK=/^(?:이|그|저|우리|내|제|지금|이번|스토어|상점|스토어에서|상점에서|에서|좀|팩|묶음|세트|버튼|것|거|걸|걸로|하나|다|전부|모두|로|으로|를|을|은|는|도|에|방|이방|새|새로|모든|전체|마다|방마다|나머지|다른|싹|몽땅|방들|어떤|무슨|뭐|뭐가|뭐뭐|들|들이|들은|들도|있어|있지|있나|있니|있어요|있나요|있는지|있을까|추천|추천해|추천해줘|구경|알려|알려줘|요즘|인기|예쁜|이쁜|좋은|새로운|궁금해|있으면|있다면|팔아|파는)$/;
+  const RE_DECOR_STOP_TOK=/^(?:이|그|저|우리|내|제|지금|이번|스토어|상점|스토어에서|상점에서|에서|좀|팩|묶음|세트|버튼|것|거|걸|걸로|하나|다|전부|모두|로|으로|를|을|은|는|도|에|방|이방|새|새로|모든|전체|마다|방마다|나머지|다른|싹|몽땅|방들|어떤|무슨|뭐|뭐가|뭐뭐|들|들이|들은|들도|있어|있지|있나|있니|있어요|있나요|있는지|있을까|추천|추천해|추천해줘|구경|알려|알려줘|요즘|인기|예쁜|이쁜|좋은|새로운|궁금해|있으면|있다면|팔아|파는|가|이가|잇어|잇지|잇나|잇니|잇어요|잇나요|잇는지|잇을까|있음|잇음|있을까요|있는|잇는)$/;
   /* 어느 방에 — '모든 방' · '방 전부' · '다른 방도' · '가족방(이랑 회사방)'(2026-12-17, 2.0 echoRoomScope 와 같은 규칙) */
   const RE_ROOMS_ALL=/모든\s*방|방\s*(?:을|를|들|들을|들도|에|에도)?\s*(?:전부|다|모두|싹\s*다|전체|몽땅)|전체\s*방|방\s*마다|내\s*방\s*(?:전부|다|모두)/;
   const RE_ROOMS_OTHER=/다른\s*방|나머지\s*방/;
@@ -23792,7 +23811,7 @@ const ECHO=(function(){
       return C('decor',{what:cat,value:v});
     }
     // 팩·테마·글꼴 — 이름 뽑기
-    const t=text.replace(new RegExp(DECOR_CAT_PAT[cat],'g'),' ').replace(/뭐\s*있(?:어|나|니|지|어요)?|뭐가\s*있(?:어|나|니|지|어요)?|목록|종류|어떤\s*(?:게|거)(?:\s*있(?:어|나|니|지|어요)?)?/g,' ');
+    const t=text.replace(new RegExp(DECOR_CAT_PAT[cat],'g'),' ').replace(/뭐\s*[있잇](?:어|나|니|지|어요)?|뭐가\s*[있잇](?:어|나|니|지|어요)?|목록|종류|어떤\s*(?:게|거)(?:\s*[있잇](?:어|나|니|지|어요)?)?/g,' ').replace(/[?？!.~]+/g,' ');
     const words=[];
     for(let w of t.split(' ')){
       if(!w||RE_DECOR_STOP_TOK.test(w)||RE_DECOR_VERB_TOK.test(w)) continue;
@@ -24890,12 +24909,13 @@ function _echoMsgHTML(m,i){
     x+='<div class="eco-lines'+(m.choicesUsed?' used':'')+'">'+m.todoChoices.map((t,j)=>`<button type="button" class="eco-choice" onclick="echoTodoChoose(${i},${j})"${m.choicesUsed?' disabled':''}>${_echoLineHTML({date:t.start_date||'',time:t.start_time||null,end:t.end_time||null,title:(t.title||'')+(t.is_done?' (완료)':''),color:t.color,row:null},'<em>›</em>')}</button>`).join('')+'</div>';
   }
   if(m.undoable) x+='<button type="button" class="eco-mini" onclick="echoUndo()">되돌리기</button>';
+  if(m.tiles) x+=_echoTilesHTML(m,i);
   if(m.btn) x+=`<button type="button" class="eco-mini" onclick="echoBtn(${i})">${escapeHtml(m.btn.label)}</button>`;
   if(m.quick&&m.quick.length&&!(m.ask&&m.askUsed)) x+='<div class="eco-chips">'+m.quick.map((e,k)=>`<button type="button" onclick="echoQuick(${i},${k})">${escapeHtml(e)}</button>`).join('')+'</div>';
   if(m.examples) x+='<div class="eco-chips">'+ECHO_EXAMPLES.map((e,k)=>`<button type="button" onclick="echoUseExample(${k})">${escapeHtml(e)}</button>`).join('')+'</div>';
   // 막 도착한 말은 '생각 중' 점 셋부터(_echoRunAnim 이 이어서 글자를 채운다)
-  if(m.fresh) return `<div class="eco-row eco-think" data-eid="${m.eid||0}"><div class="eco-bub"><div class="eco-text"><span class="eco-dots"><i></i><i></i><i></i></span></div>${x}</div></div>`;
-  return `<div class="eco-row${m.mine?' mine':''}" data-eid="${m.eid||0}"><div class="eco-bub"><div class="eco-text">${_echoTxt(m.text)}</div>${x}</div></div>`;
+  if(m.fresh) return `<div class="eco-row eco-think" data-eid="${m.eid||0}"><div class="eco-bub${m.tiles?' wide':''}"><div class="eco-text"><span class="eco-dots"><i></i><i></i><i></i></span></div>${x}</div></div>`;
+  return `<div class="eco-row${m.mine?' mine':''}" data-eid="${m.eid||0}"><div class="eco-bub${m.tiles?' wide':''}"><div class="eco-text">${_echoTxt(m.text)}</div>${x}</div></div>`;
 }
 function _echoRender(scroll){
   const body=document.getElementById('echoBody'), foot=document.getElementById('echoFoot');
@@ -25699,11 +25719,6 @@ function _echoDecorOn(cat,k){
   return false;
 }
 function _echoDecorChip(cat,n){ return cat==='theme'?n+' 테마로 바꿔줘':cat==='font'?n+' 글꼴로 바꿔줘':n+' '+(cat==='char'?'이모지':cat==='sticker'?'스티커':cat==='color'?'컬러 팩':'강조 테마')+' 써줘'; }
-function _echoDecorChips(cat,list){
-  const items=list||_echoDecorItems(cat);
-  const can=items.filter(it=>_echoDecorCan(cat,it.k)), rest=items.filter(it=>!_echoDecorCan(cat,it.k));
-  return can.concat(rest).slice(0,7).map(it=>_echoDecorChip(cat,_echoDecorShort(cat,it.n))).concat(['스토어 열어']);
-}
 function _echoDecorRefresh(cat){
   // 스토어는 열 때마다 새로 그리므로 여기선 달력·스티커 상세만
   try{ if(cat==='sticker') _stkDetailRefresh(); }catch(_){}
@@ -25758,33 +25773,70 @@ function _echoDecorShort(cat,n){
   const w=t.split(/\s+/);
   return w.length>=3&&!/(?:함|움|음)$/.test(w[w.length-1])?w[w.length-1]:t;
 }
-function _echoDecorGroups(cat,items){
-  const order=['이 방에서 쓰는 중','쓰는 중','무료','쓸 수 있어요','프리미엄·코인'], g={};
-  items.forEach(it=>{ const st=_echoDecorState(cat,it.k); (g[st]=g[st]||[]).push(_echoDecorShort(cat,it.n)); });
-  return order.filter(k=>g[k]).map(k=>'· '+k+': '+g[k].join(', ')).join('\n');
+/* 스토어 목록은 글 대신 작은 그림 타일로(2026-12-17 사용자 "테마 이미지도 함께 작게 보여주면서 … 컬러나 폰트 이모지도 동일하게")
+   쓰는 중 → 무료 → 쓸 수 있어요 → 프리미엄·코인 순서. 누르면 쓸 수 있는 건 그 말을 보내고, 잠긴 건 미리보기/스토어에서 보기 */
+const _ECHO_ST_ORDER=['이 방에서 쓰는 중','쓰는 중','무료','쓸 수 있어요','프리미엄·코인'];
+function _echoDecorSort(cat,items){ return items.map((it,i)=>({it,i,o:_ECHO_ST_ORDER.indexOf(_echoDecorState(cat,it.k))})).sort((a,b)=>a.o-b.o||a.i-b.i).map(x=>x.it); }
+function _echoTiles(cat,items,o){
+  o=o||{};
+  return {cat,items:_echoDecorSort(cat,items).map(it=>{ const nm=_echoDecorShort(cat,it.n); return {k:it.k,n:nm,say:o.off?nm+' '+(cat==='char'?'이모지':cat==='sticker'?'스티커':cat==='color'?'컬러 팩':'강조 테마')+' 그만 쓸래':(o.pre?o.pre+' ':'')+_echoDecorChip(cat,nm)}; })};
 }
-function _echoDecorList(cat){
+function _echoTileArt(cat,k){
+  try{
+    if(cat==='theme') return k==='t_vintage'?'<div class="eco-tart"></div>':`<div class="eco-tart${_cardSkinCls(k)}"${_cardSkinStyle(k)}></div>`;
+    if(cat==='color'){ const p=STORE_COLORS.find(x=>x.key===k); return '<div class="eco-tart eco-tsw">'+((p&&p.colors)||[]).slice(0,8).map(c=>`<i style="background:${_safeColor(c)}"></i>`).join('')+'</div>'; }
+    if(cat==='font'){ const fam=(TEXT_THEME_FONT[k]||'inherit').replace(/"/g,"'"); return `<div class="eco-tart eco-tfont" style="font-family:${fam}">약속 12</div>`; }
+    if(cat==='char'){ const p=STORE_EMOJI.find(x=>x.key===k); return '<div class="eco-tart eco-timg">'+((p&&p.preview)||[]).slice(0,2).map(svgEmoji).join('')+'</div>'; }
+    if(cat==='sticker'){ const p=_stickerPacks().find(x=>x.k===k); return '<div class="eco-tart eco-timg">'+((p&&p.items)||[]).slice(0,2).map(x=>`<img src="${escapeHtml(x.u)}" alt="" loading="lazy" decoding="async">`).join('')+'</div>'; }
+    if(cat==='dh'){ const t=DH_THEMES.find(x=>x.key===k); return '<div class="eco-tart eco-tsw eco-tdh">'+((t&&t.colors)||[]).slice(0,6).map(c=>`<i style="background:${_safeColor(_dhHexOf(k,c.key))}"></i>`).join('')+'</div>'; }
+  }catch(_){}
+  return '<div class="eco-tart"></div>';
+}
+function _echoTilesHTML(m,i){
+  const t=m.tiles; if(!t||!t.items||!t.items.length) return '';
+  if(t.cat==='font') try{ _loadTextPreviewFonts(); }catch(_){}
+  const lab={'이 방에서 쓰는 중':'쓰는 중','쓰는 중':'쓰는 중','무료':'무료','쓸 수 있어요':'','프리미엄·코인':'프리미엄'};
+  return '<div class="eco-tiles">'+t.items.map((it,j)=>{
+    const st=lab[_echoDecorState(t.cat,it.k)]||'';
+    return `<button type="button" class="eco-tile${st==='쓰는 중'?' on':''}${st==='프리미엄'?' lock':''}" onclick="echoTile(${i},${j})">${_echoTileArt(t.cat,it.k)}<span class="eco-tname">${escapeHtml(it.n)}</span>${st?`<span class="eco-tst">${st}</span>`:''}</button>`;
+  }).join('')+'</div>';
+}
+function echoTile(i,j){
+  const m=_echo&&_echo.msgs[i]; if(!m||!m.tiles||_echo.busy) return;
+  const t=m.tiles, it=t.items[j]; if(!it) return;
+  if(!_echoDecorCan(t.cat,it.k)){
+    const full=(_echoDecorItems(t.cat).find(x=>x.k===it.k)||{}).n||it.n;
+    closeEcho();
+    setTimeout(()=>{ try{ if(t.cat==='theme') openSkinPreview(it.k); else offerItem(t.cat,it.k,{message:'"'+full+'" — 프리미엄이나 코인으로 쓸 수 있어요.',feature:'프리미엄이면 스토어의 테마·스티커·이모지·컬러 팩·글꼴을 모두 쓸 수 있어요.'}); }catch(e){ console.warn('ECHO 타일 실패',e); } },120);
+    return;
+  }
+  _echoSay({mine:true,text:it.say}); _echoHandle(it.say);
+}
+window.echoTile=echoTile;
+function _echoDecorAskLine(cat){ return /^(?:color|char|sticker|dh)$/.test(cat)?'써 볼까요?':'바꿔 드릴까요?'; }
+function _echoDecorList(cat,lead){
   const items=_echoDecorItems(cat), noun=_ECHO_DECOR_NOUN[cat]||'꾸미기';
   if(!items.length){ _echoReply('지금은 보여 드릴 '+_echoJ(noun,'이','가')+' 없어요.'); return; }
-  _echoReply('스토어 '+_echoJ(noun,'은','는')+' '+items.length+'가지예요.\n'+_echoDecorGroups(cat,items)+_echoDecorPremTail(cat,items),
-    {quick:_echoDecorChips(cat)});
+  _echoReply((lead?lead+'\n':'')+'스토어에는 이런 '+noun+'들이 있어요. '+_echoDecorAskLine(cat)+_echoDecorPremTail(cat,items),
+    {tiles:_echoTiles(cat,items),quick:['스토어 열어']});
 }
 function _echoDecorAbout(cat,name){
   const noun=_ECHO_DECOR_NOUN[cat]||'꾸미기', hit=_echoDecorFind(cat,name);
-  if(!hit.length){ _echoReply('"'+name+'" '+_echoJ(noun,'은','는')+' 없어요. 이런 게 있어요.',{quick:_echoDecorChips(cat)}); return; }
+  // 못 찾으면 목록을 그대로 보여 준다(한 글자 같은 건 이름이 아니라 남은 조사 — 굳이 '못 찾았다'고 하지 않음)
+  if(!hit.length){ _echoDecorList(cat,Array.from(String(name||'')).length>=2?'"'+name+'" '+_echoJ(noun,'은','는')+' 찾지 못했어요.':''); return; }
   if(hit.length>1){
-    _echoReply('이런 '+_echoJ(noun,'이','가')+' 있어요.\n'+_echoDecorGroups(cat,hit)+_echoDecorPremTail(cat,hit),{quick:_echoDecorChips(cat,hit)});
+    _echoReply('이런 '+noun+'들이 있어요. '+_echoDecorAskLine(cat)+_echoDecorPremTail(cat,hit),{tiles:_echoTiles(cat,hit),quick:['스토어 열어']});
     return;
   }
   const it=hit[0], st=_echoDecorState(cat,it.k), nm=_echoDecorShort(cat,it.n);
-  const head='네, "'+nm+'" '+_echoJ(noun,'이','가')+' 있어요.';
+  const head='네, "'+nm+'" '+_echoJ(noun,'이','가')+' 있어요.', tiles=_echoTiles(cat,[it]);
   if(!_echoDecorCan(cat,it.k)){
     _echoReply(head+' 프리미엄 구독이나 코인으로 쓸 수 있어요.'+(cat==='theme'?' 미리보기에서 어떻게 바뀌는지 볼 수 있어요.':''),
-      {btn:cat==='theme'?{label:'미리보기',run:'skin',k:it.k}:{label:'스토어에서 보기',run:'offer',cat,k:it.k,n:it.n}});
+      {tiles,btn:cat==='theme'?{label:'미리보기',run:'skin',k:it.k}:{label:'스토어에서 보기',run:'offer',cat,k:it.k,n:it.n}});
     return;
   }
-  if(/쓰는 중/.test(st)){ _echoReply(head+' '+st+'이에요.',{quick:['스토어 열어']}); return; }
-  _echoReply(head+(st==='무료'?' 무료로 바로 쓸 수 있어요.':' 바로 쓸 수 있어요.'),{quick:[_echoDecorChip(cat,nm),'스토어 열어']});
+  if(/쓰는 중/.test(st)){ _echoReply(head+' '+st+'이에요.',{tiles,quick:['스토어 열어']}); return; }
+  _echoReply(head+(st==='무료'?' 무료로 바로 쓸 수 있어요.':' 바로 쓸 수 있어요.')+' '+_echoDecorAskLine(cat),{tiles,quick:[_echoDecorChip(cat,nm),'스토어 열어']});
 }
 function _echoStoreList(){
   const cats=['theme','color','char','sticker','dh','font'];
@@ -25811,17 +25863,17 @@ function _echoDecor(c){
     if(v==='off'){
       const on=_echoDecorItems(cat).filter(it=>_echoDecorOn(cat,it.k));
       if(!on.length){ _echoReply('지금 쓰고 있는 '+_echoJ(noun,'이','가')+' 없어요.'); return; }
-      _echoReply('어떤 '+_echoJ(noun,'을','를')+' 그만 쓸까요?',{quick:on.slice(0,7).map(it=>it.n+' '+(cat==='char'?'이모지':cat==='sticker'?'스티커':cat==='color'?'컬러 팩':'강조 테마')+' 그만 쓸래')});
+      _echoReply('어떤 '+_echoJ(noun,'을','를')+' 그만 쓸까요?',{tiles:_echoTiles(cat,on,{off:true})});
       return;
     }
     // 테마는 말한 방을 칩에도 붙여 둔다('모든 방 크리스마스 테마로 바꿔줘')
     const pre=cat==='theme'?_echoScopeWord(c):'';
     _echoReply(cat==='theme'?(pre?_echoScopeLabel(c)+' 테마를 어떤 테마로 바꿀까요?':'어떤 테마로 바꿀까요?'):cat==='font'?'어떤 글꼴로 바꿀까요?':'어떤 '+_echoJ(noun,'을','를')+' 쓸까요?',
-      {quick:_echoDecorChips(cat).map(x=>pre&&x!=='스토어 열어'?pre+' '+x:x)});
+      {tiles:_echoTiles(cat,_echoDecorItems(cat),{pre}),quick:['스토어 열어']});
     return;
   }
   const hit=_echoDecorFind(cat,c.title);
-  if(!hit.length){ _echoMiss('no_match'); _echoReply('"'+c.title+'" '+_echoJ(noun,'을','를')+' 찾지 못했어요. 이 중에서 골라 보세요.',{quick:_echoDecorChips(cat)}); return; }
+  if(!hit.length){ _echoMiss('no_match'); _echoReply('"'+c.title+'" '+_echoJ(noun,'을','를')+' 찾지 못했어요. 이 중에서 골라 보세요.',{tiles:_echoTiles(cat,_echoDecorItems(cat),{pre:cat==='theme'?_echoScopeWord(c):''}),quick:['스토어 열어']}); return; }
   if(hit.length>1){ _echoOk(); _echoReply('어느 것인가요?',{quick:hit.slice(0,7).map(it=>v==='off'?it.n+' '+(cat==='char'?'이모지':cat==='sticker'?'스티커':cat==='color'?'컬러 팩':'강조 테마')+' 그만 쓸래':_echoDecorChip(cat,it.n))}); return; }
   const it=hit[0];
   _echoOk();
