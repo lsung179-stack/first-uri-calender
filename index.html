@@ -25085,6 +25085,36 @@ function _echoList(c){
   const note=_echoListComment(lines,from,to,new Date());
   _echoReply(_echoRangeLabel(from,to)+' 일정이에요.'+(note?'\n'+note:''),{lines:lines.slice(0,30)});
 }
+/* 이 방에 없을 때 — 내 다른 방에서 찾아 '❤️방에는 없지만 가족방에 있어요'(2026-12-17, 2.0 echo_elsewhere 와 같은 규칙)
+   act: find(보기)·move·delete·edit — 보기는 그 방으로 가는 단추, 바꾸는 말은 그 방으로 가서 같은 말을 입력 칸에 채워 둔다 */
+const _echoRoomWord=n=>{ n=String(n||'').trim()||'다른'; return /방$/.test(n)?n:n+'방'; };
+async function _echoElsewhere(c,raw,act){
+  const kws=(c.keywords||[]).filter(Boolean);
+  const here=_currentRoom, others=(_myRooms||[]).filter(r=>r&&here&&r.id!==here.id);
+  if(!kws.length||!others.length) return false;
+  const key=kws.slice().sort((a,b)=>b.length-a.length)[0].replace(/[%_\\]/g,m=>'\\'+m);
+  let rows=[];
+  try{
+    const {data,error}=await supa.from('events').select('*').in('room_id',others.map(r=>r.id)).ilike('title','%'+key+'%').limit(300);
+    if(error) return false; rows=data||[];
+  }catch(_){ return false; }
+  if(!_echo||_echo.roomId!==here.id) return false;   // 그 사이 방을 옮겼으면 그만
+  let hit=_echoSearch(kws,c.hints,rows);
+  const d0=act==='find'||act==='delete'?c.date:c.sourceDate, d1=act==='find'||act==='delete'?(c.dateTo||c.date):c.sourceDate;
+  if(d0){ const a=ECHO.ymd(d0), b=ECHO.ymd(d1||d0); hit=hit.filter(r=>_echoIsRepeat(r)||(r.date>=a&&r.date<=b)); }
+  if(!hit.length) return false;
+  const byId=new Map(others.map(r=>[r.id,r])), order=[];
+  hit.forEach(r=>{ if(!order.includes(r.room_id)) order.push(r.room_id); });
+  const names=order.map(id=>_echoRoomWord(byId.get(id)&&byId.get(id).name)), first=byId.get(order[0]);
+  const many=order.length>1;
+  const lines=hit.slice(0,10).map(r=>Object.assign(_echoLineOf(r),{title:(r.title||'')+(many?' · '+_echoRoomWord(byId.get(r.room_id)&&byId.get(r.room_id).name):''),row:null}));
+  const kw=kws.join(' ');
+  _echoOk();
+  const head='"'+kw+'" 일정은 '+_echoRoomWord(here.name)+'에는 없지만 '+names.join('·')+'에 있어요.';
+  if(act==='find') _echoReply(head,{lines,btn:{label:names[0]+'으로 가기',run:'room',id:first.id}});
+  else _echoReply(head+'\n'+names[0]+'에서 '+({move:'옮길',delete:'지울',edit:'고칠'}[act]||'바꿀')+' 수 있어요.',{lines,btn:{label:names[0]+'으로 가서 하기',run:'room',id:first.id,raw:raw||''}});
+  return true;
+}
 function _echoFind(c,raw){
   if(!c.keywords.length&&c.refersLast){
     const r=_echoRowById(_echo.lastId);
@@ -25102,11 +25132,15 @@ function _echoFind(c,raw){
   // '내일 저녁 약속 있어?' — '약속'이라는 일정은 없어도 그날 일정을 보여 준다
   if(!lines.length&&c.what==='generic'&&c.date){ _echoList(c); return; }
   if(!lines.length){
-    _echoMiss(c.soft?'unknown':'no_match');   // 낱말이 일정 이름이 아니라 못 알아들은 말일 수도 있다(예: '안녕')
-    const where=c.date?_echoRangeLabel(c.date,c.dateTo||c.date)+'에 ':'';
-    const kw=c.keywords.join(' ');
-    // 동사 없이 낱말만 말했을 때 — 넣으려던 말일 수도 있다
-    _echoReply(c.soft?'"'+kw+'" 일정을 찾지 못했어요.\n새로 넣으려면 "내일 '+kw+' 추가"처럼 말해 주세요.':where+'"'+kw+'" 일정을 찾지 못했어요.'); return;
+    const none=()=>{
+      _echoMiss(c.soft?'unknown':'no_match');   // 낱말이 일정 이름이 아니라 못 알아들은 말일 수도 있다(예: '안녕')
+      const where=c.date?_echoRangeLabel(c.date,c.dateTo||c.date)+'에 ':'';
+      const kw=c.keywords.join(' ');
+      // 동사 없이 낱말만 말했을 때 — 넣으려던 말일 수도 있다
+      _echoReply(c.soft?'"'+kw+'" 일정을 찾지 못했어요.\n새로 넣으려면 "내일 '+kw+' 추가"처럼 말해 주세요.':where+'"'+kw+'" 일정을 찾지 못했어요.');
+    };
+    _echoElsewhere(c,raw,'find').then(ok=>{ if(!ok) none(); });   // 다른 방에 있으면 그렇게 알려 준다
+    return;
   }
   _echoOk();
   if(lines[0].row) _echo.lastId=lines[0].row.id;
@@ -25269,7 +25303,7 @@ function _echoMove(c,raw){
     _echoProposeMove(r,c,raw); return;
   }
   const cands=_echoMoveCands(c);
-  if(!cands.length){ _echoMiss('no_match'); _echoReply('"'+kw+'" 일정을 찾지 못했어요.'); return; }
+  if(!cands.length){ _echoElsewhere(c,raw,'move').then(ok=>{ if(!ok){ _echoMiss('no_match'); _echoReply('"'+kw+'" 일정을 찾지 못했어요.'); } }); return; }
   if(cands.length===1){ _echoProposeMove(cands[0],c,raw); return; }
   _echoOk();
   _echoSay({mine:false,text:'어떤 일정을 옮길까요?',choices:cands.slice(0,5),choiceCmd:c,choiceRaw:raw});
@@ -25368,10 +25402,13 @@ function _echoDelete(c,raw){
   }
   const cands=_echoDeleteCands(c);
   if(!cands.length){
-    _echoMiss('no_match');
-    const made=c.createdOn?_echoMadeLabel(c.createdOn)+' 만든 ':'';
-    const where=c.date?_echoRangeLabel(c.date,c.dateTo||c.date)+'에 ':'';
-    _echoReply(kw?where+made+'"'+kw+'" 일정을 찾지 못했어요.':where+made+'일정이 없어요.');
+    const none=()=>{
+      _echoMiss('no_match');
+      const made=c.createdOn?_echoMadeLabel(c.createdOn)+' 만든 ':'';
+      const where=c.date?_echoRangeLabel(c.date,c.dateTo||c.date)+'에 ':'';
+      _echoReply(kw?where+made+'"'+kw+'" 일정을 찾지 못했어요.':where+made+'일정이 없어요.');
+    };
+    if(kw&&!c.createdOn) _echoElsewhere(c,raw,'delete').then(ok=>{ if(!ok) none(); }); else none();
     return;
   }
   if(cands.length===1){ _echoProposeDelete(cands[0],false,c.date); return; }
@@ -25408,7 +25445,7 @@ function _echoEdit(c,raw){
   const cands=_echoMoveCands(c);
   // '장보기 30분 전에 알려줘' — 그런 일정은 없고 할 일이 있으면 할 일로
   if(!cands.length&&c.field==='remind'&&_echoTodoSearch(c.keywords,null,c.sourceDate?ECHO.ymd(c.sourceDate):null).length){ _echoTodoRemind(c,raw); return; }
-  if(!cands.length){ _echoMiss('no_match'); _echoReply('"'+c.keywords.join(' ')+'" 일정을 찾지 못했어요.'); return; }
+  if(!cands.length){ _echoElsewhere(c,raw,'edit').then(ok=>{ if(!ok){ _echoMiss('no_match'); _echoReply('"'+c.keywords.join(' ')+'" 일정을 찾지 못했어요.'); } }); return; }
   if(cands.length===1){ _echoProposeEdit(cands[0],c); return; }
   _echoOk();
   _echoSay({mine:false,text:'어떤 일정을 고칠까요?',choices:cands.slice(0,5),choiceCmd:c,choiceRaw:raw});
@@ -25635,6 +25672,11 @@ function echoBtn(i){
   setTimeout(()=>{
     try{
       if(b.run==='skin') openSkinPreview(b.k);
+      else if(b.run==='room'){
+        // 다른 방에 있던 일정 — 그 방으로 가고, 바꾸는 말이었으면 ECHO 를 다시 열어 같은 말을 채워 둔다(보내기만 누르면 됨)
+        if(!_currentRoom||_currentRoom.id!==b.id) enterRoom(b.id);
+        if(b.raw) setTimeout(()=>{ openEcho(); const inp=document.getElementById('echoInput'); if(inp){ inp.value=b.raw; try{ inp.focus(); }catch(_){} } },700);
+      }
       else if(b.run==='offer') offerItem(b.cat,b.k,{message:'"'+b.n+'" — 프리미엄이나 코인으로 쓸 수 있어요.',feature:'프리미엄이면 스토어의 테마·스티커·이모지·컬러 팩·글꼴을 모두 쓸 수 있어요.'});
     }catch(e){ console.warn('ECHO 버튼 실패',e); }
   },120);
