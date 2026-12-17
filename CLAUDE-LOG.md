@@ -1660,3 +1660,8 @@ ChatGPT·Claude Code 가 비공개 저장소 kwon-network 로 비동기 협업(�
 - 캡처 데이터 주의: 일정 시간은 `time` 칸(하네스 `ev(start:)` 은 `start_time` 이라 일정 시간이 비어 보임 — 시간 필요한 장면은 `extra: {'time': …}`), 시간표 덩어리는 `semEnd('까지 치과')` 로 찾기, '봤어요'는 진짜 지금 시각 기준(최근 3일)이라 `created_at` 을 지금으로.
 - PWA `guide/` 에 같은 그림 14장 + guides.json 같은 순서로 복사(PWA 에도 네 기능 모두 있음). 2.0 uri-calendar-app `b98ff50`.
 
+
+## 2026-12-17 — ECHO 여운이 인사·점프·꾹 눌러 복사·'확인하기' + 2.0.9 빌드
+- 사용자 "처음 에코들어갔을때 ECHO예요. 가 아니라 여운이에요로 바꿔주고 가끔 점프도 하는 모션도 넣어줘" → 첫 인사 '…여운이에요.', 'ECHO 가 뭐야'·'너 AI야' 대답도 여운이(PWA `_echoWelcomeText` 등 / 2.0 `echo_screen`·`echo_logic`). 마스코트 점프 = 기다림 상태·몸짓 없음·아래 안 볼 때 11~19초마다 1초 깡총(웅크림→뛰어오름→착지 눌림→작은 반동, 손 위로) — PWA `@keyframes ym-jump`·`_ymJumpLoop`(`_ym.jumpT`) / 2.0 `YmPulse.jump`(`_nextJump`), 같은 키프레임 값.
+- 사용자 "꾹눌러서 텍스트를 복사도 할 수 있게 해줘 그리고 에코를 이용하서 일정을 생성하면 확인하기 버튼으로 해당 방으로 바로 이동되게" → 말풍선 글자 0.5초 꾹 = 복사 + '복사했어요'(PWA `_echoCopyInit` — 움직이면 취소, clipboard 실패 시 textarea / 2.0 `_bubble` GestureDetector onLongPress → Clipboard). 만들기 대답에 '확인하기' 버튼 → 넣은 방(여러 방이면 지금 방, 아니면 첫 방)으로 들어가 그 날짜의 달 달력(PWA `echoBtn` run `see` / 2.0 `_goSee`), audit `echo.done` kind `see`(admin `ECHO_DONE` '만든 일정 확인하기').
+- 2.0.9 빌드: uri-calendar-app `3aedf72`(codemagic `APP_VERSION` 2.0.9, pubspec 2.0.9+1). 시험 1852개 통과(echo_screen 반복 일정 시험에 '확인하기'·꾹 눌러 복사 확인 추가).
