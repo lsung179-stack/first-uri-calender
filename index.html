@@ -23716,7 +23716,47 @@ const ECHO=(function(){
   const RE_DECOR_LIST=/뭐\s*있|뭐가\s*있|목록|종류|어떤\s*게|어떤\s*거/;
   const RE_DECOR_WHEN=/\d+\s*(?:월|일|시)|오늘|내일|모레|글피|요일|다음\s*주|이번\s*주|아침|저녁|오전|오후|점심/;
   const RE_DECOR_VERB_TOK=/^(?:사용|써|쓸|쓰|켜|꺼|끄|적용|바꿔|바꾸|변경|입혀|골라|설정|해|보여|보이|표시|꾸며|추가|넣어|그만|해제|빼|안|중단|숨|없애|치워|눌러|하자|할래|줘|주세요)/;
-  const RE_DECOR_STOP_TOK=/^(?:이|그|저|우리|내|제|지금|이번|스토어|상점|스토어에서|상점에서|에서|좀|팩|묶음|세트|버튼|것|거|걸|걸로|하나|다|전부|모두|로|으로|를|을|은|는|도|에|방|이방|새|새로)$/;
+  const RE_DECOR_STOP_TOK=/^(?:이|그|저|우리|내|제|지금|이번|스토어|상점|스토어에서|상점에서|에서|좀|팩|묶음|세트|버튼|것|거|걸|걸로|하나|다|전부|모두|로|으로|를|을|은|는|도|에|방|이방|새|새로|모든|전체|마다|방마다|나머지|다른|싹|몽땅|방들)$/;
+  /* 어느 방에 — '모든 방' · '방 전부' · '다른 방도' · '가족방(이랑 회사방)'(2026-12-17, 2.0 echoRoomScope 와 같은 규칙) */
+  const RE_ROOMS_ALL=/모든\s*방|방\s*(?:을|를|들|들을|들도|에|에도)?\s*(?:전부|다|모두|싹\s*다|전체|몽땅)|전체\s*방|방\s*마다|내\s*방\s*(?:전부|다|모두)/;
+  const RE_ROOMS_OTHER=/다른\s*방|나머지\s*방/;
+  const RE_ROOM_PART=/(?:이랑|랑|하고|으로|로|를|을|은|는|도|에서|에도|에|의|과|와|만|들)$/;
+  // '다른 방도' — 이 방에 더해 다른 방까지 = 모든 방
+  function roomScope(text){ return RE_ROOMS_ALL.test(text)||/(?:다른|나머지)\s*방\s*(?:들)?\s*(?:에)?\s*도/.test(text)?'all':(RE_ROOMS_OTHER.test(text)?'others':''); }
+  function roomWords(text){
+    const out=[];
+    for(const w0 of text.split(/\s+/)){
+      const w=w0.replace(RE_ROOM_PART,'');
+      if(w.length>=2&&w.endsWith('방')&&!/^(?:모든|전체|다른|나머지|이|그|저|내|제)방$/.test(w)&&!out.includes(w)) out.push(w);
+    }
+    return out;
+  }
+  /* 테마 카드 뒤 '아니 방 전부를' · '모든 방에 다 해줘' · '가족방도' · '다른 방도 바꿔줘' — 방만 말한 고쳐 말하기 */
+  const SCOPE_TOK=/^(?:모든|전부|다|모두|전체|싹|몽땅|방|방들|방마다|마다|내|제|다른|나머지|그거|그것|거기|것|걸|걸로|거로|말고|요|좀|그럼|그냥)$/;
+  const SCOPE_WIDE=/^(?:모든|전부|다|모두|전체|싹|몽땅|마다|방마다|다른|나머지)$/;
+  const SCOPE_VERB=/^(?:바꿔|바꿔줘|바꿔요|바꿔주세요|바꿔야지|바꾸라고|바꾸자|변경|변경해|변경해줘|변경해주세요|적용|적용해|적용해줘|적용해주세요|해|해줘|해요|해주세요|해야지|하라고|하자|줘|주세요|라고|말이야|말야|말이에요|할래|해줄래)$/;
+  const RE_SCOPE_NEG=/^(?:아니|아니야|아니요|아뇨|아니고|아냐|노노|ㄴㄴ)(?:\s+|$)/;
+  function parseScope(text){
+    let t=text.replace(/[?!.~,…]+/g,' ').trim();
+    const neg=RE_SCOPE_NEG.test(t);
+    t=t.replace(RE_SCOPE_NEG,'').trim();
+    if(!t) return null;
+    const sc=roomScope(t), rws=[];
+    let verb=false, also=false, wide=false;
+    for(const w0 of t.split(/\s+/)){
+      if(SCOPE_VERB.test(w0)){ verb=true; continue; }
+      if(/도$/.test(w0)) also=true;
+      const w=w0.replace(RE_ROOM_PART,'');
+      if(!w||SCOPE_TOK.test(w)){ if(SCOPE_WIDE.test(w)) wide=true; continue; }
+      if(w.length>=2&&w.endsWith('방')&&!/^(?:이|그|저)방$/.test(w)){ if(!rws.includes(w)) rws.push(w); continue; }
+      return null;
+    }
+    if(sc) return C('scope',{field:sc});
+    // '가족방도' — 앞에서 말한 방에 더한다(add) · '아니 회사방' — 그 방으로 바꾼다
+    if(rws.length&&(neg||verb||also)) return C('scope',{field:'rooms',keywords:rws,value:also?'add':''});
+    if(wide&&(neg||verb)) return C('scope',{field:'all'});
+    return null;
+  }
   const DECOR_CAT_PAT={dh:'날짜\\s*강조\\s*테마|날짜\\s*강조|강조\\s*테마',font:'글꼴|폰트|글씨체|글자체|서체',sticker:'스티커',char:'이모지|이모티콘|캐릭터',
     color:'컬러\\s*팩|색\\s*묶음|색깔\\s*팩|색상\\s*팩|색\\s*팩|팔레트|컬러',theme:'테마'};
   function parseDecor(text){
@@ -23750,7 +23790,7 @@ const ECHO=(function(){
     const words=[];
     for(let w of t.split(' ')){
       if(!w||RE_DECOR_STOP_TOK.test(w)||RE_DECOR_VERB_TOK.test(w)) continue;
-      if(cat==='theme'&&w.length>=2&&w.endsWith('방')) continue;   // '가족방 테마' — 지금 방에 적용
+      if(cat==='theme'){ const b=w.replace(RE_ROOM_PART,''); if(b.length>=2&&b.endsWith('방')) continue; }   // '가족방 테마' — 방 이름은 이름에서 뺀다(어느 방인지는 아래 field)
       w=w.replace(/(?:으로|로|를|을|은|는|도|에서|에|의)$/,'');
       if(!w||RE_DECOR_STOP_TOK.test(w)) continue;
       words.push(w);
@@ -23760,6 +23800,11 @@ const ECHO=(function(){
     if((cat==='theme'||cat==='font')&&(off||/원래대로|기본으로|기본\s*테마|기본\s*글꼴/.test(text))) name='기본';
     if(Array.from(name).length>40) name=Array.from(name).slice(0,40).join('');
     const v=(cat==='theme'||cat==='font')?(list&&!name?'list':'on'):(off?'off':(list&&!name?'list':'on'));
+    if(cat==='theme'){
+      // 어느 방에 — 모든 방(all) · 다른 방(others) · 이름을 말한 방(rooms, keywords) · 말 없으면 지금 방
+      const sc=roomScope(text), rw=sc?[]:roomWords(text);
+      if(sc||rw.length) return C('decor',{what:cat,title:name,value:v,field:sc||'rooms',keywords:rw});
+    }
     return C('decor',{what:cat,title:name,value:v});
   }
   /* D-day 만들기(2026-12-17) — 2.0 _parseDday 와 같은 규칙 */
@@ -23991,6 +24036,7 @@ const ECHO=(function(){
     // '취소' 한마디 — 떠 있는 확인 카드가 있으면 그 카드를 취소(화면이 정한다)
     if(ub) return C('undo',{soft:ub[1]==null&&ub[2]==null});
     if(RE_HELP.test(text)) return C('help');
+    const sp=parseScope(stripFillers(text)); if(sp) return sp;
     const ch=parseChat(text,today); if(ch) return ch;
     text=stripFillers(text);
     if(/^(?:새\s*)?방\s*(?:하나\s*)?(?:만들어|만들기|만들래|생성|추가)(?:해)?(?:줘|주세요|줄래)?$/.test(text)) return C('open',{screen:'create_room'});
@@ -24814,7 +24860,7 @@ function _echoMsgHTML(m,i){
     const row=(k,v)=>`<div class="eco-kv"><span>${k}</span><b>${escapeHtml(v)}</b></div>`;
     const when=d=>ECHO.fmtDate(ECHO.parseYmd(d),T);
     let body=K==='theme'?'':row(K==='todo'||K==='todoEdit'?'할 일':K==='dday'?'D-day':'제목',c.title);
-    if(K==='theme') body=row('방',c.roomName)+row('지금',c.curName)+row('새 테마',c.title);
+    if(K==='theme') body=row(c.rooms&&c.rooms.length>1?'방 '+c.rooms.length+'개':'방',c.roomName)+(c.curName?row('지금',c.curName):'')+row('새 테마',c.title);
     else if(K==='move') body+=row('지금',when(c.row.date)+(c.row.time?' '+_echoTimeRange(c.row.time,c.row.end_time):''))+row('바꿀 날',when(c.date))+row('시간',c.time?_echoTimeRange(c.time,c.end):'시간 없음');
     else if(K==='dday') body+=row('날짜',when(c.date))+(c.changes||[]).map(x=>row(x[0],x[1])).join('');
     else if(K==='edit'||K==='editor') body+=row('날짜',when(c.date)+(c.time?' '+_echoTimeRange(c.time,c.end):''))+(c.changes||[]).map(x=>row(x[0],x[1])).join('');
@@ -24916,6 +24962,8 @@ function _echoHandle(raw){
     }
     am.askUsed=true;
   }
+  // 테마 카드 바로 뒤 '아니 크리스마스로' — 테마 이름만 다시 말했으면 그 테마로
+  if(_echoThemeFollow(raw,c)) return;
   switch(c.kind){
     case 'help':
       _echoOk();
@@ -24952,6 +25000,7 @@ function _echoHandle(raw){
     case 'todoAdd': return _echoTodoAdd(c);
     case 'ddayAdd': return _echoDdayAdd(c);
     case 'decor': return _echoDecor(c);
+    case 'scope': return _echoScope(c);
     case 'todoDone': case 'todoUndone': case 'todoDelete': return _echoTodoAct(c,raw);
     case 'todoList': return _echoTodoList(c);
     case 'open': return _echoOpen(c);
@@ -25700,7 +25749,10 @@ function _echoDecor(c){
       _echoReply('어떤 '+_echoJ(noun,'을','를')+' 그만 쓸까요?',{quick:on.slice(0,7).map(it=>it.n+' '+(cat==='char'?'이모지':cat==='sticker'?'스티커':cat==='color'?'컬러 팩':'강조 테마')+' 그만 쓸래')});
       return;
     }
-    _echoReply(cat==='theme'?'어떤 테마로 바꿀까요?':cat==='font'?'어떤 글꼴로 바꿀까요?':'어떤 '+_echoJ(noun,'을','를')+' 쓸까요?',{quick:_echoDecorChips(cat)});
+    // 테마는 말한 방을 칩에도 붙여 둔다('모든 방 크리스마스 테마로 바꿔줘')
+    const pre=cat==='theme'?_echoScopeWord(c):'';
+    _echoReply(cat==='theme'?(pre?_echoScopeLabel(c)+' 테마를 어떤 테마로 바꿀까요?':'어떤 테마로 바꿀까요?'):cat==='font'?'어떤 글꼴로 바꿀까요?':'어떤 '+_echoJ(noun,'을','를')+' 쓸까요?',
+      {quick:_echoDecorChips(cat).map(x=>pre&&x!=='스토어 열어'?pre+' '+x:x)});
     return;
   }
   const hit=_echoDecorFind(cat,c.title);
@@ -25708,7 +25760,7 @@ function _echoDecor(c){
   if(hit.length>1){ _echoOk(); _echoReply('어느 것인가요?',{quick:hit.slice(0,7).map(it=>v==='off'?it.n+' '+(cat==='char'?'이모지':cat==='sticker'?'스티커':cat==='color'?'컬러 팩':'강조 테마')+' 그만 쓸래':_echoDecorChip(cat,it.n))}); return; }
   const it=hit[0];
   _echoOk();
-  if(cat==='theme') return _echoThemePropose(it);
+  if(cat==='theme') return _echoThemePropose(it,c);
   if(cat==='font'){
     const prev=getFontFamilyPref();
     if(prev===it.k){ _echoReply('이미 "'+it.n+'" 글꼴이에요.'); return; }
@@ -25732,12 +25784,74 @@ function _echoDecor(c){
   const where={sticker:' 달력 스티커 탭에서 골라 붙여요.',char:' 일정 입력 창 이모지에서 골라 쓸 수 있어요.',color:' 일정 색 고르기에 보여요.',dh:' 날짜 강조를 만들 때 고를 수 있어요.'}[cat]||'';
   _echoReply(want?'"'+it.n+'" '+_echoJ(noun,'을','를')+' 켰어요.'+where:'"'+it.n+'" '+noun+' 사용을 멈췄어요.',{undoable:true});
 }
-function _echoThemePropose(it){
-  const rid=_currentRoom.id, cur=_myCardSkinByRoom[rid]||null;
-  if(cur===it.k||(!cur&&it.k==='t_vintage')){ _echoReply('이미 "'+it.n+'" 테마예요.'); return; }
+/* 테마를 바꿀 방들 — 모든 방(all)·다른 방(others)·이름 말한 방(rooms)·말 없으면 지금 방(2026-12-17, 2.0 _themeRooms 와 같은 규칙) */
+function _echoScopeWord(c){ const f=c&&c.field; return f==='all'?'모든 방':f==='others'?'다른 방도':f==='rooms'?(c.keywords||[]).join(' '):''; }
+function _echoScopeLabel(c){ const f=c&&c.field; return f==='all'?'모든 방':f==='others'?'다른 방':f==='rooms'?(c.keywords||[]).join('·'):'이 방'; }
+function _echoThemeRooms(c){
+  const rooms=_myRooms||[], cur=_currentRoom, f=c&&c.field;
+  if(f==='all') return {rooms:rooms.slice(),miss:[]};
+  if(f==='others') return {rooms:rooms.filter(r=>!cur||r.id!==cur.id),miss:[]};
+  if(f==='ids') return {rooms:rooms.filter(r=>(c.ids||[]).includes(r.id)),miss:[]};
+  if(f==='rooms'){
+    const out=[], miss=[];
+    (c.keywords||[]).forEach(w=>{ const h=_echoRoomsNamed(w); if(h.length===1){ if(!out.includes(h[0])) out.push(h[0]); } else miss.push({w,many:h}); });
+    return {rooms:out,miss};
+  }
+  return {rooms:cur?[cur]:[],miss:[]};
+}
+const _echoSkinName=k=>k?_setDisplayName(k):'기본';
+const _echoRoomQ=n=>{ n=String(n||''); return /방$/.test(n)?'"'+n+'"':'"'+n+'" 방'; };   // '"회사방"' · '"가족" 방'
+function _echoThemePropose(it,c){
+  const t=_echoThemeRooms(c), cur=_currentRoom;
+  _echo.lastTheme={it,scope:c&&c.field?{field:c.field,keywords:(c.keywords||[]).slice(),ids:(c.ids||[]).slice()}:null,at:_echo.msgs.length};
+  if(t.miss.length){
+    const m=t.miss[0];
+    _echoMiss('no_room');
+    _echoReply(m.many.length?'"'+m.w+'"이 어느 방인가요? '+m.many.map(r=>r.name).join(', '):'"'+m.w+'"을 찾지 못했어요. 내 방: '+(_myRooms||[]).map(r=>r.name).join(', '));
+    return;
+  }
+  if(!t.rooms.length){ _echoReply('바꿀 다른 방이 없어요.'); return; }
+  const skin=rid=>_myCardSkinByRoom[rid]||null, same=rid=>{ const k=skin(rid); return k===it.k||(!k&&it.k==='t_vintage'); };
+  const todo=t.rooms.filter(r=>!same(r.id)), kept=t.rooms.length-todo.length;
+  if(!todo.length){ _echoReply(t.rooms.length>1?'모두 이미 "'+it.n+'" 테마예요.':(t.rooms[0]===cur?'이미 "'+it.n+'" 테마예요.':_echoRoomQ(t.rooms[0].name)+'은 이미 "'+it.n+'" 테마예요.')); return; }
   if(!_echoDecorCan('theme',it.k)){ _echoDecorLocked('theme',it); return; }
-  _echoSay({mine:false,text:'이 방 테마를 바꿀까요?'+(SEAL_SETS[it.k]?'\n방 프로필도 이 테마로 함께 바뀌어요.':''),
-    card:{kind:'theme',turn:_echoTurn,title:it.n,k:it.k,roomId:rid,roomName:_currentRoom.name||'',curName:cur?_setDisplayName(cur):'기본'}});
+  const one=todo.length===1;
+  const head=one?(todo[0]===cur&&t.rooms.length===1?'이 방 테마를 바꿀까요?':_echoRoomQ(todo[0].name)+' 테마를 바꿀까요?'):todo.length+'개 방 테마를 바꿀까요?';
+  const names=todo.map(r=>r.name||'');
+  _echoSay({mine:false,text:head+(kept?'\n이미 이 테마인 방 '+kept+'개는 그대로 둬요.':'')+(SEAL_SETS[it.k]?'\n방 프로필도 이 테마로 함께 바뀌어요.':''),
+    card:{kind:'theme',turn:_echoTurn,title:it.n,k:it.k,rooms:todo.map(r=>({id:r.id,name:r.name||'',cur:_echoSkinName(skin(r.id))})),
+      roomName:names.length>4?names.slice(0,4).join(', ')+' 외 '+(names.length-4)+'개':names.join(', '),curName:one?_echoSkinName(skin(todo[0].id)):''}});
+}
+/* 테마 카드 뒤 '아니 방 전부를' · '다른 방도' — 같은 테마를 그 방들로 다시 묻는다 */
+function _echoLastTheme(){ const lt=_echo&&_echo.lastTheme; return lt&&_echo.msgs.length-lt.at<=8?lt:null; }
+function _echoFoldThemeCard(){ const i=_echoPendingCardIdx(); const m=i>=0?_echo.msgs[i]:null; if(m&&m.card.kind==='theme'){ m.card.used=true; m.card.doneText='아래에서 다시 물었어요'; } }
+function _echoScope(c){
+  const lt=_echoLastTheme();
+  if(!lt){ _echoMiss('no_ctx'); _echoReply('무엇을 '+(c.field==='rooms'?(c.keywords||[]).join('·')+'에':_echoScopeLabel(c)+'에')+' 할까요? 예: "모든 방 테마 기본으로 바꿔줘"'); return; }
+  _echoOk();
+  _echoFoldThemeCard();
+  if(c.value==='add'){
+    // '가족방도' — 앞에서 고른 방에 더해서
+    const prev=_echoThemeRooms(lt.scope||{}).rooms, more=_echoThemeRooms(c);
+    if(more.miss.length) return _echoThemePropose(lt.it,c);
+    const ids=prev.concat(more.rooms).map(r=>r.id).filter((x,i,a)=>a.indexOf(x)===i);
+    return _echoThemePropose(lt.it,{field:'ids',ids});
+  }
+  _echoThemePropose(lt.it,c);
+}
+/* 테마 카드 뒤 '아니 크리스마스로' · '크리스마스로 해줘' — 테마 이름만 다시 말하면 그 테마로(방은 그대로) */
+function _echoThemeFollow(raw,c){
+  const lt=_echoLastTheme(); if(!lt) return false;
+  if(['decor','scope','yes','undo','help','open','create','delete','todoAdd','ddayAdd'].includes(c.kind)) return false;
+  let t=String(raw||'').replace(/[?!.~,…]+/g,' ').trim().replace(/^(?:아니|아니야|아니요|아뇨|아니고|아냐|노노|ㄴㄴ|그럼|그냥|말고)\s*/,'');
+  t=t.replace(/\s*(?:으로|로)?\s*(?:해|바꿔|변경|적용)?\s*(?:해)?\s*(?:줘|주세요|요|봐|볼래|줄래)?$/,'').replace(/(?:으로|로)$/,'').replace(/\s*테마$/,'').trim();
+  if(!t||Array.from(t).length>20) return false;
+  const hit=_echoDecorFind('theme',t);
+  if(hit.length!==1) return false;
+  _echoOk();
+  _echoFoldThemeCard();
+  _echoThemePropose(hit[0],lt.scope);
+  return true;
 }
 async function _echoThemeWrite(rid,seal,skin,photo){
   const {data,error}=await supa.from('members').update({seal,card_skin:skin,seal_photo:photo}).eq('room_id',rid).eq('user_id',_currentUser.id).select('room_id');
@@ -25749,13 +25863,23 @@ async function _echoThemeWrite(rid,seal,skin,photo){
   try{ if(_currentRoom&&_currentRoom.id===rid){ _syncRoomSetMascot(); await applyRoomThemeFor(rid); } }catch(_){}
 }
 async function _echoThemeApply(c){
-  const rid=c.roomId;
-  const prev={seal:_mySealByRoom[rid]||null,skin:_myCardSkinByRoom[rid]||null,photo:_mySealPhotoByRoom[rid]||null};
   // 방 프로필 창과 같은 규칙 — 프리미엄 세트는 프로필(씰)까지 함께, 무료 테마는 세트 프로필만 풀고 직접 꾸민 씰은 그대로
-  const seal=SEAL_SETS[c.k]?('set:'+c.k):((prev.seal&&String(prev.seal).indexOf('set:')===0)?null:prev.seal);
-  await _echoThemeWrite(rid,seal,c.k,null);
-  _echo.undo.push({kind:'decor',text:'테마를 "'+c.curName+'"'+_echoJ(c.curName,'으로','로').slice(c.curName.length)+' 돌렸어요.',restore:()=>_echoThemeWrite(rid,prev.seal,prev.skin,prev.photo)});
-  try{ _audit('echo.done',{meta:{kind:'theme'}}); }catch(_){}
+  const done=[];
+  try{
+    for(const r of c.rooms){
+      const rid=r.id, prev={seal:_mySealByRoom[rid]||null,skin:_myCardSkinByRoom[rid]||null,photo:_mySealPhotoByRoom[rid]||null};
+      const seal=SEAL_SETS[c.k]?('set:'+c.k):((prev.seal&&String(prev.seal).indexOf('set:')===0)?null:prev.seal);
+      await _echoThemeWrite(rid,seal,c.k,null);
+      done.push({rid,prev});
+    }
+  }finally{
+    if(done.length){
+      const one=c.rooms.length===1;
+      _echo.undo.push({kind:'decor',text:one?'테마를 "'+c.curName+'"'+_echoJ(c.curName,'으로','로').slice(c.curName.length)+' 돌렸어요.':done.length+'개 방 테마를 원래대로 돌렸어요.',
+        restore:async()=>{ for(const d of done) await _echoThemeWrite(d.rid,d.prev.seal,d.prev.skin,d.prev.photo); }});
+      try{ _audit('echo.done',{meta:{kind:'theme',n:done.length}}); }catch(_){}
+    }
+  }
 }
 function _echoSetting(c){
   const cat=c.what, v=c.value||'';
@@ -25913,13 +26037,20 @@ function _echoTodoList(c){
 
 /* ── 화면 열기 · 방 옮기기 · 달 넘기기(2026-12-15) ── */
 const _echoRoomKey=n=>String(n||'').replace(/\s+/g,'').toLowerCase().replace(/방$/,'');
+/* 방 이름으로 내 방 찾기 — 똑같은 이름 → 들어 있는 이름 → 한 글자 틀림 */
+function _echoRoomsNamed(name){
+  const want=_echoRoomKey(name), rooms=_myRooms||[];
+  if(!want) return [];
+  let hit=rooms.filter(r=>_echoRoomKey(r.name)===want);
+  if(!hit.length) hit=rooms.filter(r=>{ const k=_echoRoomKey(r.name); return k&&(k.includes(want)||want.includes(k)); });
+  if(!hit.length) hit=rooms.filter(r=>ECHO_LEARN.jamoDist(_echoRoomKey(r.name),want,1)<=1);
+  return hit;
+}
 function _echoOpen(c){
   const key=c.screen||'';
   if(key==='room'){
-    const want=_echoRoomKey(c.title), rooms=_myRooms||[];
-    let hit=rooms.filter(r=>_echoRoomKey(r.name)===want);
-    if(!hit.length) hit=rooms.filter(r=>{ const k=_echoRoomKey(r.name); return k&&(k.includes(want)||want.includes(k)); });
-    if(!hit.length) hit=rooms.filter(r=>ECHO_LEARN.jamoDist(_echoRoomKey(r.name),want,1)<=1);
+    const rooms=_myRooms||[];
+    const hit=_echoRoomsNamed(c.title);
     if(hit.length!==1){
       _echoMiss('no_room');
       _echoReply(hit.length?'어느 방인가요? '+hit.map(r=>r.name).join(', '):'"'+c.title+'" 방을 찾지 못했어요. 내 방: '+rooms.map(r=>r.name).join(', '));
@@ -26054,7 +26185,8 @@ async function echoConfirm(i){
       await _echoThemeApply(c);
       c.saving=false; _echo.busy=false;
       c.doneText='바꿨어요';
-      _echoReply('"'+c.roomName+'" 방 테마를 "'+c.title+'"'+_echoJ(c.title,'으로','로').slice(c.title.length)+' 바꿨어요.',{undoable:true});
+      const to='"'+c.title+'"'+_echoJ(c.title,'으로','로').slice(c.title.length);
+      _echoReply((c.rooms.length===1?_echoRoomQ(c.rooms[0].name)+' 테마를 ':c.rooms.length+'개 방 테마를 ')+to+' 바꿨어요.',{undoable:true});
     }else if(c.kind==='create'){
       const cur=_currentRoom.id;
       const rooms=[].concat(c.rooms.indexOf(cur)>=0?[cur]:[],c.rooms.filter(x=>x!==cur));   // 지금 방을 맨 앞에
