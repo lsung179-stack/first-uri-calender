@@ -1585,3 +1585,11 @@ ChatGPT·Claude Code 가 비공개 저장소 kwon-network 로 비동기 협업(�
 - PWA: `.cal-st-ring` → `.cal-st-wrap`(감싸기, position:relative — 아이콘이 overflow:hidden 이라 배지는 바깥 감싸기에) + `.cal-st-badge`(글씨 `calc(10px*var(--fsk,1))`), 멤버 탭 그리기에서 `_storyItems(uid).length`.
 - 2.0: `month_header.dart` `StoryRing` → `StoryBadge(count:)`(Stack + Positioned top -4 right -6, `pal.accent`/`pal.onAccent`/`pal.bg`, 숫자는 글씨 배율 안 탐), 탭의 `ring` → `story`(개수). 시험 `test/story_badge_test.dart`.
 - 검증: 배지 그림 확인(2·9+), 2.0 전체 시험, PWA 문법 확인.
+
+## 2026-12-17 · 빌드 전 점검 — 알림 시간 옮김 버그 2건 + 보안 경고 1건
+- 사용자 "또 더 필요한 부분이나 오류 버그는 없나!! 자세히 봐바". 최근 기능('봤어요' 배지·ECHO D-day·시간표 끌어 옮기기·ECHO 꾸미기)을 직접 다시 읽음.
+- **버그 1 — 1시간 전 기본 알림이 옮긴 시각에 안 감**: 시간표 끌어 옮기기(PWA `_ttDropMove`, 2.0 `time_table.dart` `_dragEnd`)와 ECHO 옮기기·고치기·되돌리기가 `reminder_sent_at` 을 그대로 둠 → 오늘 이미 알림을 보낸 일정을 같은 날 뒤 시각으로 옮기면 push-cron 이 '오늘 보냄'으로 보고 건너뜀. 날짜·시간을 바꾸는 갱신이면 `reminder_sent_at: null` 을 함께 보냄(PWA `_remReset(v)`, 2.0 `SupabaseEchoApi._remReset` — updateEvent·updateGroup). 입력 창 저장은 원래 지우고 있었음. 할 일 표엔 이 칸이 없음(맞춤 알림만).
+- **버그 2 — 맞춤 알림(N분 전)도 같은 날 시간을 옮기면 다시 안 감**: `reminder_log` 열쇠가 (종류, id, 날짜, 몇 분 전, 사람)뿐이라. 마이그레이션 `supabase/migrations/20261217_reminder_log_at_min.sql`(라이브 적용) — `at_min`(그 회차 시작 분, 옛 줄 -1) 칸 + 기본 키에 포함. push-cron **v25**: 후보에 `at_min`, 보낸 판단 = 같은 at_min 줄 또는 옛 -1 줄이 있으면 보낸 것, 기록 onConflict 6칸. 배포 뒤 1분마다 200 확인.
+- 보안 점검(advisor) 새 경고 `app_private.echo_norm` search_path 고정(같은 마이그레이션).
+- 문제없음 확인: '봤어요' 읽기·표시·배지 잘림, ECHO D-day 저장(표 칸과 맞음), 월 보기 끌어 옮기기(날짜만 바뀌어 해당 없음).
+

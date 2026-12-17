@@ -25824,12 +25824,12 @@ async function echoConfirm(i){
         const roomIds=(_myRooms||[]).map(x=>x.id);
         const {data:pv,error:e0}=await supa.from('events').select('id,'+keys.join(',')).eq('multi_group_id',c.groupId).is('shared_id',null).in('room_id',roomIds);
         if(e0) throw e0;
-        const {data:upd,error}=await supa.from('events').update(c.values).eq('multi_group_id',c.groupId).is('shared_id',null).in('room_id',roomIds).select('id');
+        const {data:upd,error}=await supa.from('events').update(_remReset(c.values)).eq('multi_group_id',c.groupId).is('shared_id',null).in('room_id',roomIds).select('id');
         if(error) throw error;
         if(!upd||!upd.length) throw new Error('no row');
         prev=pv||[];
       }else{
-        const {data:upd,error}=await supa.from('events').update(c.values).eq('id',r.id).select('id');
+        const {data:upd,error}=await supa.from('events').update(_remReset(c.values)).eq('id',r.id).select('id');
         if(error) throw error;
         if(!upd||!upd.length) throw new Error('no row');
         const o={id:r.id}; keys.forEach(k=>{ o[k]=r[k]==null?null:r[k]; }); prev=[o];
@@ -25902,12 +25902,12 @@ async function echoConfirm(i){
         const roomIds=(_myRooms||[]).map(x=>x.id);
         const {data:pv,error:e0}=await supa.from('events').select('id,date,time,end_time').eq('multi_group_id',c.groupId).is('shared_id',null).in('room_id',roomIds);
         if(e0) throw e0;
-        const {data:upd,error}=await supa.from('events').update(vals).eq('multi_group_id',c.groupId).is('shared_id',null).in('room_id',roomIds).select('id');
+        const {data:upd,error}=await supa.from('events').update(_remReset(vals)).eq('multi_group_id',c.groupId).is('shared_id',null).in('room_id',roomIds).select('id');
         if(error) throw error;
         if(!upd||!upd.length) throw new Error('no row');
         prev=pv||[];
       }else{
-        const {data:upd,error}=await supa.from('events').update(vals).eq('id',r.id).select('id');
+        const {data:upd,error}=await supa.from('events').update(_remReset(vals)).eq('id',r.id).select('id');
         if(error) throw error;
         if(!upd||!upd.length) throw new Error('no row');
         prev=[{id:r.id,date:r.date,time:r.time||null,end_time:r.end_time||null}];
@@ -25982,7 +25982,7 @@ async function echoUndo(){
     }else if(op.kind==='patch'){
       for(const p of op.prev){
         const v=Object.assign({},p); delete v.id;
-        const {error}=await supa.from('events').update(v).eq('id',p.id);
+        const {error}=await supa.from('events').update(_remReset(v)).eq('id',p.id);
         if(error) throw error;
       }
       await loadEvents();
@@ -25991,7 +25991,7 @@ async function echoUndo(){
       _echoReply('되돌렸어요. "'+op.title+'" 일정을 원래대로 돌렸어요.');
     }else{
       for(const p of op.prev){
-        const {error}=await supa.from('events').update({date:p.date,time:p.time||null,end_time:p.end_time||null}).eq('id',p.id);
+        const {error}=await supa.from('events').update({date:p.date,time:p.time||null,end_time:p.end_time||null,reminder_sent_at:null}).eq('id',p.id);
         if(error) throw error;
       }
       await loadEvents();
@@ -36598,6 +36598,8 @@ function _ttDragPaint(d,hourH){
   const m=g.querySelector('.tt-bm'), t=_ttHm(d.toS)+' – '+_ttHm(d.toS+d.dur);
   if(m) m.textContent=t; else g.insertAdjacentHTML('beforeend','<div class="tt-bm">'+t+'</div>');
 }
+// 날짜·시간을 바꾸는 일정 수정이면 '1시간 전 알림 보냄' 기록을 지운다 — 오늘 이미 보낸 뒤 시간을 옮겨도 새 시각에 다시 알림
+function _remReset(v){ return v&&('date' in v||'time' in v)?Object.assign({},v,{reminder_sent_at:null}):v; }
 async function _ttDropMove(it,fromKey,toKey,s,dur){
   if(!_currentRoom) return;
   const moved=fromKey!==toKey;
@@ -36626,7 +36628,7 @@ async function _ttDropMove(it,fromKey,toKey,s,dur){
     return;
   }
   try{
-    const patch={date:toKey,time:nt,end_time:ne};
+    const patch={date:toKey,time:nt,end_time:ne,reminder_sent_at:null};   // 오늘 보낸 1시간 전 알림 기록을 지워 새 시각에 다시 보내게
     let q=supa.from('events').update(patch);
     q=ev.shared_id?q.eq('shared_id',ev.shared_id).eq('room_id',_currentRoom.id):q.eq('id',ev.id);
     const {error}=await q;

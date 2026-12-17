@@ -20,6 +20,7 @@
 //   1시간 전 알림에 나오고, 반복 일정만 있는 방은 '오늘 일정 없어요' 안내까지 받았다(사용자 이탈 점검).
 //   eventsOn() = 오늘 날짜 줄 + 오늘 이전에 시작한 반복 줄 중 오늘 발생하는 것(recur.ts — 앱과 같은 규칙, 실데이터 224개·2년치 대조 일치).
 //   1시간 전 알림은 reminder_sent_at 이 '오늘(KST)'이면 보낸 것으로 본다(반복 줄은 한 줄로 날마다 보내야 해서).
+// v25(2026-12-17): 맞춤 알림 보낸 기록에 시작 시각(at_min)도 — 같은 날 시작 시간을 바꾸면 새 시각 알림이 다시 간다(예전 줄 at_min=-1 은 어느 시각이든 보낸 것으로).
 // v24(2026-12-17): 아침 요약(daily) 문구를 ECHO 말투로 — '이름님, 좋은 아침이에요! 오늘 일정 N개' + 첫 일정 시각·이어지는 일정(echoDigest).
 // v23(2026-12-16): 맞춤 알림 — events.reminders / todos.reminders(시작 몇 분 전, 최대 5개·7일). 일정은 reminders 가 null 일 때만
 //   예전 1시간 전 알림, 값이 있으면(빈 목록 = 알림 없음) 그 시간에만. 할 일은 정한 것만. pg_cron 1분마다로 바꾸고
@@ -592,7 +593,7 @@ function remList(v: any): number[] {
 }
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
-type RemCand = { kind: 'e' | 't'; item_id: string; occ: string; minutes: number; user_id: string; room_id: string;
+type RemCand = { kind: 'e' | 't'; item_id: string; occ: string; minutes: number; at_min: number; user_id: string; room_id: string;
   title: string; time: string; multi_group_id?: string | null }
 
 // 지금 보낼 맞춤 알림 — 오늘~7일 뒤 발생 중 '시작 - N분' 이 지금(10분 안 지난 것까지)인 것
@@ -610,7 +611,7 @@ async function remindCustom(supa: any, today: string, nowMin: number) {
       const fire = startAbs - m
       if (nowAbs >= fire && nowAbs - fire <= REM_GRACE_MIN) {
         for (const u of users) {
-          cands.push({ kind, item_id: row.id, occ: day, minutes: m, user_id: u, room_id: row.room_id,
+          cands.push({ kind, item_id: row.id, occ: day, minutes: m, at_min: st, user_id: u, room_id: row.room_id,
             title: String(row.title ?? ''), time: String(time).slice(0, 5), multi_group_id: row.multi_group_id ?? null })
         }
       }
@@ -659,10 +660,14 @@ async function remindCustom(supa: any, today: string, nowMin: number) {
 
   // 이미 보낸 것 빼기
   const ids = [...new Set(cands.map((c) => c.item_id))]
-  const { data: logged } = await supa.from('reminder_log').select('kind, item_id, occ, minutes, user_id')
+  const { data: logged } = await supa.from('reminder_log').select('kind, item_id, occ, minutes, user_id, at_min')
     .in('item_id', ids).gte('occ', today)
-  const done = new Set((logged ?? []).map((r: any) => `${r.kind}|${r.item_id}|${r.occ}|${r.minutes}|${r.user_id}`))
-  const fresh = cands.filter((c) => !done.has(`${c.kind}|${c.item_id}|${c.occ}|${c.minutes}|${c.user_id}`))
+  // 같은 시작 시각에 보낸 것만 '보냄' — 시작 시간을 바꾸면 새 시각으로 다시(예전 줄 at_min=-1 은 어느 시각이든 보냄)
+  const done = new Set((logged ?? []).map((r: any) => `${r.kind}|${r.item_id}|${r.occ}|${r.minutes}|${r.user_id}|${r.at_min ?? -1}`))
+  const fresh = cands.filter((c) => {
+    const k = `${c.kind}|${c.item_id}|${c.occ}|${c.minutes}|${c.user_id}`
+    return !done.has(`${k}|${c.at_min}`) && !done.has(`${k}|-1`)
+  })
   if (!fresh.length) return { due: cands.length, sent: 0 }
 
   // 그 방 알림을 끈 사람·'일정 알림' 을 끈 사람은 빼고(기록은 남겨 다시 보지 않게)
@@ -694,8 +699,8 @@ async function remindCustom(supa: any, today: string, nowMin: number) {
     sent += r.sent
     fcm += r.fcmSent
   }
-  const logRows = fresh.map((c) => ({ kind: c.kind, item_id: c.item_id, occ: c.occ, minutes: c.minutes, user_id: c.user_id }))
-  await supa.from('reminder_log').upsert(logRows, { onConflict: 'kind,item_id,occ,minutes,user_id', ignoreDuplicates: true })
+  const logRows = fresh.map((c) => ({ kind: c.kind, item_id: c.item_id, occ: c.occ, minutes: c.minutes, user_id: c.user_id, at_min: c.at_min }))
+  await supa.from('reminder_log').upsert(logRows, { onConflict: 'kind,item_id,occ,minutes,user_id,at_min', ignoreDuplicates: true })
   return { due: cands.length, fresh: fresh.length, reminded, sent, fcmSent: fcm }
 }
 
