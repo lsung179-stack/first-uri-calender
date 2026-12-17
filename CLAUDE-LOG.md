@@ -1555,3 +1555,9 @@ ChatGPT·Claude Code 가 비공개 저장소 kwon-network 로 비동기 협업(�
 - 고마워·아니·네·못 알아들음 문장 돌려 쓰기(처음은 늘 예전 첫 문장), 피곤해·심심해 뒤에 오늘 남은 일정 한마디.
 - 순수 규칙: 2.0 `lib/features/echo/logic/echo_persona.dart`(시험 `test/echo_persona_test.dart`), PWA `_echoGreeting`·`_echoTodayBrief`·`_echoListComment`·`_echoMissSuggest`·`_echoMoodTail` — 같은 입력 18가지 결과 일치 확인.
 - 검증: 2.0 전체 시험 1839 통과, PWA 문법·잡담 해석 38문장 일치, 헤드리스로 점 셋 → 글자 → 완료 그림 확인.
+
+## 2026-12-17 — 2.0.8 빌드 전 전체 점검
+- 확인: `flutter analyze lib`(오류·경고 0, 옛 info 4개만) · 전체 시험 1839 통과 · iOS Swift 괄호 균형 · 서버(맞춤 알림 칸·ECHO 표·RPC·cron 7종·push-cron v23·하루 실행 기록 전부 성공 — 아침 요약 `net` 5초 시간 초과 표시는 부르는 쪽만 끊긴 것, 함수는 200으로 끝남) · PWA deploy_version `2026-12-17 07:05:17`.
+- 큰 글씨 점검 도구(`tool/guide/textscale_sweep_test.dart`)에 새 화면 추가: 시간표(이틀·하루)·일정 입력 창 알림 줄·ECHO 대화.
+- 고친 것(2.0, uri-calendar-app `c8e43a5`): ① 시간표 왼쪽 시각 글자 '오전 10시'가 큰 글씨에서 잘림 → 칸에 맞춰 줄임(`FittedBox`) ② 360 화면 최대 글씨에서 월 표시줄이 4~7px 넘침(검색 옆 ECHO 마크 때문) → `echoSoloNarrow` 가 400 미만 + 글자 배율 1.1 초과면 프로필 줄 자리로, 마크 여백도 줄임 ③ 알림 줄 '시간을 정하면 고를 수 있어요'가 단어 중간에서 줄바꿈 → `keepAll`. PWA 는 시각 칸 글자가 1.15배까지만 커져 맞고 줄바꿈도 브라우저가 처리해 그대로.
+- 버전 2.0.8 로 올림(codemagic 두 워크플로 `APP_VERSION` + pubspec `2.0.8+1`).
