@@ -1597,3 +1597,11 @@ ChatGPT·Claude Code 가 비공개 저장소 kwon-network 로 비동기 협업(�
 ## 2026-12-17 · 2.0.8 빌드
 - 사용자 "이제 빌드할게". 2.0.7(12-03 다시 빌드) 뒤 첫 빌드라 버전은 이미 올려 둔 2.0.8 그대로(pubspec `2.0.8+1`, codemagic 두 워크플로 `APP_VERSION` 2.0.8) — uri-calendar-app `211d173`, 전체 시험 1847 통과.
 - 출시 자료(한국어 5종 + App Store 영문)는 채팅으로 전달. ECHO 일정 받기(녹음 앱 연동)는 녹음 앱 출시 여부를 확인하기 전이라 출시 노트에서 뺌.
+
+## 2026-12-17 · ECHO 마스코트 '여운이' (PWA + 2.0)
+- 사용자 "브랜치에 보면 에코 마스코트가 있어 그걸 에코 대화화면 상단 중간에 표시해줘 자연스럽게 마스코트가 움직이고 작업할때 고민하거나 손짓하거나 하는 모션도 만들어줘" → "상단에 공간을 아예 차지하지 말고 공중에 떠있는 느낌으로"(참고 사진) → "상단에 선에는 안 겹치게".
+- 그림: echo 저장소 `echo/claude-code-handoff` 브랜치 `brand/yeoun/ECHO-Yeoun-Mascot.png`(1254, 승인본). 손짓·깜빡임을 하려고 몸·눈·손·점 네 겹으로 나눔(눈·손 자리는 주변 색으로 메워 손이 움직여도 몸에 자국이 안 남게, 손 밖으로 나온 부분은 몸 윤곽을 이어 그려 투명 처리) → 420 캔버스 webp 4장(합 21KB), 같은 자리라 겹치기만 하면 원본 그대로.
+- 동작: 기다림(숨쉬기 4.6초·2.4~5.6초마다 깜빡임(가끔 두 번)·5~9초마다 두리번·입력 칸에 쓰는 동안 아래 봄) / 고민(보내자마자 — 손을 볼에, 고개 갸웃갸웃, 눈 위로, 점이 머리 옆을 맴돎, 최소 0.7초) / 손짓(대답 글자가 차는 동안 손을 들었다 내렸다, 최소 0.52초) / 가리키기(확인 카드가 기다리면 손을 아래로·눈도 아래) / 인사(열 때 손 흔들기 1.9초) / 깡총(`echo.done` — 실제로 처리했을 때) / 갸웃(못 알아들음). 몸짓은 대답 중이면 끝난 뒤에 이어서.
+- 자리: 머리줄 선 바로 아래 가운데에 absolute 로 떠 있음(옅은 그림자), 대화 목록 위쪽 여백만 늘리고 위쪽은 흐려지게 해 대화가 그 밑으로 지나감. 높이 560 미만(키보드 등)이면 66→54.
+- PWA: `index.html` `.ym-*` CSS(`.eco-in button` 아래)·`#echoMascot`(`#echoCard .ann-head` 안)·`_ym*` 함수(openEcho 뒤), 연결 = `openEcho`(_ymStart)·`closeEcho`(_ymStop)·`echoSend`(think)·`_echoRunAnim`(think/talk/쉬기)·`_echoRender`(쉬기)·`_echoMiss`(oops)·`_audit('echo.done')`(happy)·입력 칸 `oninput`. 네 장이 다 읽힌 뒤 `.ym-ready`.
+- 2.0: `lib/features/echo/ui/echo_mascot.dart`(티커 하나로 자세는 부드럽게 따라가고 반복 움직임은 시간으로 계산 — CSS 와 같은 값), `echo_screen.dart` 연결(`_ym`·`_ymRest`, `_EchoReveal.onTyping`), pubspec `assets/brand/yeoun/`(하위 폴더는 따로 적어야 함 — 처음에 빠져 그림이 안 나왔음), 시험 설정 `echoMascotAnimate=false`, 촬영 `tool/visual/echo_mascot_shot_test.dart`.

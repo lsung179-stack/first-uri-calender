@@ -3251,6 +3251,72 @@ body[data-theme="camp"] .eco-chips button{color:var(--aL)}
 .eco-in input{flex:1;min-width:0;height:48px;padding:0 14px;border-radius:12px;border:0;background:var(--card);color:var(--text);font-size:calc(16px*var(--fsk,1));font-family:inherit;outline:none}
 .eco-in input:focus{box-shadow:inset 0 0 0 1.5px var(--accent)}
 .eco-in button{width:48px;height:48px;flex-shrink:0;border-radius:12px;border:0;background:var(--accent);color:#fff;font-size:calc(20px*var(--fsk,1));font-weight:700;cursor:pointer}
+/* ECHO 마스코트 '여운이'(2026-12-17) — 몸·눈·손·점 네 겹을 따로 움직인다. 그림 brand/yeoun/ym-*.webp(420 캔버스, 같은 자리) */
+.ym-slot{--ym:66px;position:absolute;left:50%;top:100%;width:var(--ym);height:var(--ym);transform:translate(-50%,9px);pointer-events:none;z-index:3;filter:drop-shadow(0 6px 9px rgba(0,0,0,.16))}
+@media (max-height:560px){ .ym-slot{--ym:54px} }
+/* 공중에 뜬 여운이(2026-12-17 사용자 "상단에 공간을 아예 차지하지 말고 공중에 떠있는 느낌으로") — 머리줄 선 바로 아래 공중에 뜨고(선과 겹치지 않게 — 사용자 "상단에 선에는 안 겹치게"), 대화는 그 밑으로 스크롤(위쪽이 흐려짐) */
+#echoCard .ann-head{position:relative;z-index:2}
+#echoBody{padding-top:84px;-webkit-mask-image:linear-gradient(to bottom,transparent 18px,#000 88px);mask-image:linear-gradient(to bottom,transparent 18px,#000 88px)}
+@media (max-height:560px){ #echoBody{padding-top:72px;-webkit-mask-image:linear-gradient(to bottom,transparent 18px,#000 76px);mask-image:linear-gradient(to bottom,transparent 18px,#000 76px)} }
+.ym-stage,.ym-tilt,.ym-art,.ym-l,.ym-l>img{position:absolute;inset:0;width:100%;height:100%}
+.ym-stage{position:relative;width:var(--ym);height:var(--ym);transition:opacity .22s}
+.ym-slot:not(.ym-ready) .ym-stage{opacity:0}
+.ym-l>img{display:block;user-select:none;-webkit-user-drag:none}
+.ym-tilt{transform-origin:47% 92%;transition:transform .5s cubic-bezier(.3,.7,.3,1)}
+.ym-art{transform-origin:47% 92%}
+.ym-eyes{transition:transform .35s cubic-bezier(.3,.7,.3,1)}
+.ym-eyes>img{transform-origin:55.3% 53%;transition:transform 70ms ease}
+.ym-hand{transform-origin:71.1% 62.5%;transition:transform .45s cubic-bezier(.3,.8,.3,1.15)}
+.ym-hand>img{transform-origin:71.1% 62.5%}
+.ym-dot{transition:transform .5s cubic-bezier(.3,.8,.3,1.2)}
+.ym-dot>img{transform-origin:78.6% 44.4%}
+/* 기다림 — 숨쉬기 + 점이 둥실 */
+.ym-slot .ym-art{animation:ym-breathe 4.6s ease-in-out infinite}
+.ym-slot .ym-dot>img{animation:ym-float 3.4s ease-in-out infinite}
+.ym-slot.ym-blink .ym-eyes>img{transform:scaleY(.08)}
+.ym-slot[data-look="l"] .ym-eyes{transform:translate(-2.2%,.3%)}
+.ym-slot[data-look="r"] .ym-eyes{transform:translate(2%,-.4%)}
+.ym-slot[data-look="d"] .ym-eyes{transform:translate(-.6%,2.2%)}
+/* 고민 — 고개를 갸웃갸웃, 손은 볼에, 눈은 위로, 점은 머리 옆을 맴돈다 */
+.ym-slot[data-s="think"] .ym-tilt{animation:ym-ponder 2.6s ease-in-out infinite}
+.ym-slot[data-s="think"] .ym-hand{transform:translate(-7.5%,-6.5%) rotate(-24deg)}
+.ym-slot[data-s="think"] .ym-hand>img{animation:ym-tap 1.3s ease-in-out infinite}
+.ym-slot[data-s="think"] .ym-eyes{transform:translate(-1.6%,-2.6%)}
+.ym-slot[data-s="think"] .ym-dot>img{animation:ym-orbit 1.9s linear infinite}
+/* 대답하는 중 — 손짓하며 설명 */
+.ym-slot[data-s="talk"] .ym-art{animation:ym-speak .62s ease-in-out infinite}
+.ym-slot[data-s="talk"] .ym-hand{transform:translate(.5%,-2%) rotate(-8deg)}
+.ym-slot[data-s="talk"] .ym-hand>img{animation:ym-gesture 1.05s ease-in-out infinite}
+.ym-slot[data-s="talk"] .ym-dot>img{animation:ym-bob .62s ease-in-out infinite}
+/* 확인 기다림 — 아래 카드를 가리키고 내려다본다 */
+.ym-slot[data-s="confirm"] .ym-hand{transform:translate(.8%,1%) rotate(22deg)}
+.ym-slot[data-s="confirm"] .ym-hand>img{animation:ym-point 1.6s ease-in-out infinite}
+.ym-slot[data-s="confirm"] .ym-eyes{transform:translate(-.4%,2.4%)}
+/* 잠깐 하는 몸짓 — 인사·잘 됐어요·갸웃 */
+.ym-slot[data-p="wave"] .ym-tilt{transform:rotate(3deg)}
+.ym-slot[data-p="wave"] .ym-hand{transform:translate(2%,-7%) rotate(-82deg)}
+.ym-slot[data-p="wave"] .ym-hand>img{animation:ym-wave .36s ease-in-out .3s 4 alternate}
+.ym-slot[data-p="happy"] .ym-stage{animation:ym-hop .72s ease-out both}
+.ym-slot[data-p="happy"] .ym-hand{transform:translate(1%,-8%) rotate(-58deg)}
+.ym-slot[data-p="happy"] .ym-dot{transform:translate(1.5%,-7%)}
+.ym-slot[data-p="oops"] .ym-tilt{transform:rotate(-9deg)}
+.ym-slot[data-p="oops"] .ym-art{animation:ym-shake .5s ease-in-out both}
+.ym-slot[data-p="oops"] .ym-eyes{transform:translate(2.2%,-1.2%)}
+.ym-slot[data-p="oops"] .ym-dot{transform:translate(-1%,9%)}
+.ym-slot[data-p="oops"] .ym-hand{transform:translate(-2%,-3%) rotate(-14deg)}
+@keyframes ym-breathe{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.6%) scale(1.018,.99)}}
+@keyframes ym-float{0%,100%{transform:translate(0,0)}50%{transform:translate(.8%,-3%)}}
+@keyframes ym-ponder{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(3deg)}}
+@keyframes ym-tap{0%,100%{transform:rotate(0)}50%{transform:rotate(-9deg)}}
+@keyframes ym-orbit{from{transform:rotate(0) translateX(3%) rotate(0)}to{transform:rotate(360deg) translateX(3%) rotate(-360deg)}}
+@keyframes ym-speak{0%,100%{transform:translateY(0)}50%{transform:translateY(-1%) scale(1.012,1.022)}}
+@keyframes ym-gesture{0%,100%{transform:rotate(0)}30%{transform:rotate(-30deg)}55%{transform:rotate(-10deg)}75%{transform:rotate(-24deg)}}
+@keyframes ym-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.5%)}}
+@keyframes ym-point{0%,100%{transform:translate(0,0)}50%{transform:translate(.6%,1.4%)}}
+@keyframes ym-wave{from{transform:rotate(0)}to{transform:rotate(-26deg)}}
+@keyframes ym-hop{0%,100%{transform:translateY(0)}18%{transform:translateY(0) scale(1.06,.93)}50%{transform:translateY(-11%) scale(.98,1.03)}78%{transform:translateY(0) scale(1.04,.96)}}
+@keyframes ym-shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-2.5%)}50%{transform:translateX(2%)}75%{transform:translateX(-1%)}}
+@media (prefers-reduced-motion:reduce){ .ym-slot *{animation:none!important;transition:none!important} }
 .eco-miss{margin-top:6px;text-align:center;font-size:calc(11px*var(--fsk,1));color:var(--mute);line-height:1.5;cursor:pointer;word-break:keep-all}
 .eco-miss u{color:var(--sub)}
 .gd-bars{display:flex;gap:4px;padding:6px 18px 10px}
@@ -6977,10 +7043,11 @@ try{var _cp=window.Capacitor&&window.Capacitor.getPlatform&&window.Capacitor.get
   <div class="ann-head">
     <button class="ann-back" onclick="closeEcho()" aria-label="뒤로">‹</button>
     <div class="ann-title"><img class="eco-logo eco-logo-h" src="brand/echo-mark.png" alt="" width="26" height="26">ECHO<span class="eco-sub">말로 하는 일정 관리 · 베타</span></div>
+    <div class="ym-slot" id="echoMascot" data-s="idle" aria-hidden="true"><div class="ym-stage"><div class="ym-tilt"><div class="ym-art"><div class="ym-l"><img src="brand/yeoun/ym-body.webp" alt="" draggable="false"></div><div class="ym-l ym-eyes"><img src="brand/yeoun/ym-eyes.webp" alt="" draggable="false"></div><div class="ym-l ym-hand"><img src="brand/yeoun/ym-hand.webp" alt="" draggable="false"></div><div class="ym-l ym-dot"><img src="brand/yeoun/ym-dot.webp" alt="" draggable="false"></div></div></div></div></div>
   </div>
   <div class="ann-body" id="echoBody"></div>
   <div class="eco-foot" id="echoFoot" hidden>
-    <div class="eco-in"><input id="echoInput" type="text" maxlength="200" enterkeyhint="send" autocomplete="off" placeholder="예: 내일 오후 3시 치과 추가" onkeydown="if(event.key==='Enter'&&!event.isComposing){event.preventDefault();echoSend()}"><button type="button" onclick="echoSend()" aria-label="보내기">↑</button></div>
+    <div class="eco-in"><input id="echoInput" type="text" maxlength="200" enterkeyhint="send" autocomplete="off" placeholder="예: 내일 오후 3시 치과 추가" oninput="_ymTyping()" onkeydown="if(event.key==='Enter'&&!event.isComposing){event.preventDefault();echoSend()}"><button type="button" onclick="echoSend()" aria-label="보내기">↑</button></div>
     <div class="eco-miss" id="echoMiss" onclick="echoToggleMiss()"></div>
   </div>
 </div>
@@ -21586,6 +21653,7 @@ function _adminBypass(){
    RLS로 actor_user_id = auth.uid() 보장 → 변조 불가.
    ═══════════════════════════════════════════════════════════ */
 async function _audit(actionType, opts={}){
+  if(actionType==='echo.done'){ try{ _ymPulse('happy'); }catch(_){} }   // ECHO 가 실제로 처리했을 때 여운이가 깡총
   try{
     if(!_currentUser)return;
     await supa.from('audit_log').insert({
@@ -24454,6 +24522,7 @@ function openEcho(){
   try{ hideTabbar(); }catch(_){}
   _subScreenEnter();
   _echoEditorResult();
+  _ymStart();
   _echoRender(true);
   _echoLoadLex();
   // 사용 통계(관리자 페이지 'ECHO 학습' › 사용 현황) — 어디서 열었는지·프리미엄 여부, 2.0 과 같은 모양
@@ -24477,6 +24546,7 @@ function openEchoFromTop(){
 }
 window.openEchoFromTop=openEchoFromTop;
 function closeEcho(){
+  _ymStop();
   document.getElementById('echoCard').classList.remove('on');
   try{ showTabbar(); }catch(_){}
   _subScreenExit();
@@ -24486,6 +24556,90 @@ function echoOpenPremium(){
   openPremiumSheet('echo',{title:'ECHO 베타',sub:'말로 일정과 할 일을 다루는 프리미엄 기능이에요',key:'echo'});
 }
 window.openEcho=openEcho; window.closeEcho=closeEcho; window.echoOpenPremium=echoOpenPremium;
+
+/* ── ECHO 마스코트 '여운이'(2026-12-17 사용자 "에코 대화화면 상단 중간에 … 자연스럽게 움직이고 작업할때 고민하거나 손짓하거나") ──
+   2.0 lib/features/echo/ui/echo_mascot.dart 와 같은 상태·동작 — 바꾸면 두 곳 함께.
+   바탕 상태 data-s: idle(숨쉬기·깜빡임·두리번) · think(볼에 손·갸웃·점 맴돌기) · talk(손짓) · confirm(카드 가리키기)
+   잠깐 몸짓 data-p: wave(인사) · happy(저장·처리 성공에 깡총) · oops(못 알아들음에 갸웃) — 대답하는 중이면 끝난 뒤에 */
+const _YM_MIN={think:700,talk:520};
+const _ym={s:'idle',since:0,want:null,wantT:0,q:null,pT:0,blinkT:0,lookT:0,lookOff:0,on:false};
+function _ymEl(){ return document.getElementById('echoMascot'); }
+function _ymApply(s){
+  const el=_ymEl(); _ym.s=s; _ym.since=performance.now();
+  if(el) el.dataset.s=s;
+  if((s==='idle'||s==='confirm')&&_ym.q){ const q=_ym.q; _ym.q=null; _ymPulse(q); }
+}
+/* 바라는 바탕 상태(null = 쉬는 상태: 확인 카드가 기다리면 confirm, 아니면 idle). 고민·손짓은 최소한 잠깐은 보이게 */
+function _ymWant(s){
+  if(!_ym.on) return;
+  if(s==null) s=_ymRest();
+  _ym.want=s; clearTimeout(_ym.wantT);
+  const left=(_YM_MIN[_ym.s]||0)-(performance.now()-_ym.since);
+  if(s===_ym.s) return;
+  if(left>0&&s!=='think'){ _ym.wantT=setTimeout(()=>_ymWant(_ym.want),left); return; }
+  _ymApply(s);
+}
+function _ymRest(){
+  const m=_echo&&_echo.msgs; if(!m||!m.length) return 'idle';
+  const last=m[m.length-1];
+  return (!last.mine&&last.card&&!last.card.used)?'confirm':'idle';
+}
+function _ymPulse(p){
+  if(!_ym.on) return;
+  if(_ym.s==='think'||_ym.s==='talk'){ _ym.q=p; return; }   // 대답이 끝난 뒤에
+  const el=_ymEl(); if(!el) return;
+  clearTimeout(_ym.pT); el.dataset.p=p;
+  _ym.pT=setTimeout(()=>{ delete el.dataset.p; },{wave:1900,happy:900,oops:1300}[p]||1000);
+}
+function _ymBlinkLoop(){
+  clearTimeout(_ym.blinkT); if(!_ym.on) return;
+  _ym.blinkT=setTimeout(()=>{
+    const el=_ymEl(); if(!el||!_ym.on) return;
+    const card=document.getElementById('echoCard'); if(!card||!card.classList.contains('on')){ _ymStop(); return; }
+    el.classList.add('ym-blink');
+    setTimeout(()=>{ el.classList.remove('ym-blink');
+      if(Math.random()<.22) setTimeout(()=>{ el.classList.add('ym-blink'); setTimeout(()=>el.classList.remove('ym-blink'),120); },160);
+    },120);
+    _ymBlinkLoop();
+  },2400+Math.random()*3200);
+}
+/* 가만히 있을 땐 가끔 두리번 */
+function _ymLookLoop(){
+  clearTimeout(_ym.lookT); if(!_ym.on) return;
+  _ym.lookT=setTimeout(()=>{
+    const el=_ymEl(); if(!el||!_ym.on) return;
+    if(_ym.s==='idle'&&!el.dataset.look){
+      el.dataset.look=Math.random()<.5?'l':'r';
+      setTimeout(()=>{ if(el.dataset.look==='l'||el.dataset.look==='r') delete el.dataset.look; },1300+Math.random()*700);
+    }
+    _ymLookLoop();
+  },5200+Math.random()*4200);
+}
+/* 입력 칸에 글자를 쓰는 동안엔 아래(입력 칸)를 내려다본다 */
+function _ymTyping(){
+  const el=_ymEl(); if(!el||!_ym.on) return;
+  el.dataset.look='d'; clearTimeout(_ym.lookOff);
+  _ym.lookOff=setTimeout(()=>{ if(el.dataset.look==='d') delete el.dataset.look; },1400);
+}
+function _ymStart(){
+  const el=_ymEl(); if(!el) return;
+  // 네 겹이 모두 읽힌 뒤 한꺼번에(눈 없는 몸이 먼저 보이지 않게)
+  if(!el.classList.contains('ym-ready')){
+    const imgs=[...el.querySelectorAll('img')], chk=()=>{ if(imgs.every(i=>i.complete)) el.classList.add('ym-ready'); };
+    imgs.forEach(i=>{ if(!i.complete){ i.addEventListener('load',chk,{once:true}); i.addEventListener('error',()=>el.classList.add('ym-ready'),{once:true}); } });
+    chk();
+  }
+  _ym.on=true; _ym.q=null; clearTimeout(_ym.wantT); clearTimeout(_ym.pT);
+  delete el.dataset.p; delete el.dataset.look; el.classList.remove('ym-blink');
+  _ymApply(_ymRest());
+  _ymBlinkLoop(); _ymLookLoop();
+  _ymPulse('wave');
+}
+function _ymStop(){
+  _ym.on=false;
+  [_ym.wantT,_ym.pT,_ym.blinkT,_ym.lookT,_ym.lookOff].forEach(clearTimeout);
+}
+window._ymTyping=_ymTyping;
 
 function _echoTxt(s){ return escapeHtml(s).replace(/\n/g,'<br>'); }
 /* ── ECHO 말투 — AI 없이도 'AI 와 이야기하는 것처럼'(2026-12-16). 2.0 echo_persona.dart 와 같은 규칙 — 바꾸면 두 곳 함께 ── */
@@ -24517,6 +24671,8 @@ function _echoRunAnim(){
       if(k!==el._k){ el._k=k; txt.innerHTML=_echoTxt(ch.slice(0,k).join(''))+(k<ch.length?'<span class="eco-ghost">'+_echoTxt(ch.slice(k).join(''))+'</span>':''); }
       if(ms>=T.think+T.type) el.classList.add('eco-shown');
     }
+    // 여운이: 점 셋(생각 중)이면 고민, 글자가 차는 동안 손짓, 다 끝나면 쉬는 자세
+    _ymWant(live.some(m=>m.fresh&&now-m.t0<_echoTypeTimes(m.text).think)?'think':(more?'talk':null));
     if(more) _echo._raf=requestAnimationFrame(step);
   };
   _echo._raf=requestAnimationFrame(step);
@@ -24692,7 +24848,7 @@ function _echoRender(scroll){
   const on=_echoMissOn();
   document.getElementById('echoMiss').innerHTML=on?'ECHO 대화는 더 잘 알아듣게 고치는 데 쓰여요(90일 뒤 삭제) · <u>끄기</u>':'ECHO 대화를 저장하지 않아요 · <u>켜기</u>';
   if(scroll) requestAnimationFrame(()=>{ body.scrollTop=body.scrollHeight; });
-  if(_echo.msgs.some(m=>m.fresh)) _echoRunAnim();
+  if(_echo.msgs.some(m=>m.fresh)) _echoRunAnim(); else _ymWant(null);
 }
 function echoToggleMiss(){
   const on=_echoMissOn();
@@ -24712,13 +24868,14 @@ function _echoLog(turn,result,reason){
   try{ supa.from('echo_log').insert({text:_echoCut(String(turn.raw).trim(),200),result,kind:turn.kind||null,reason:reason||null,fixed,app_ver:'pwa'}).then(()=>{},()=>{}); }catch(_){}
 }
 function _echoOk(){ _echoLog(_echoTurn,'ok'); }
-function _echoMiss(reason){ _echoLog(_echoTurn,'miss',reason); }
+function _echoMiss(reason){ _echoLog(_echoTurn,'miss',reason); _ymPulse('oops'); }
 function echoSend(){
   const inp=document.getElementById('echoInput');
   const raw=(inp&&inp.value||'').trim();
   if(!raw||!_echo||_echo.busy) return;
   inp.value='';
   _echoSay({mine:true,text:raw});
+  _ymWant('think');
   _echoHandle(raw);
 }
 window.echoSend=echoSend;
