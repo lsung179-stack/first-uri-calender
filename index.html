@@ -3273,6 +3273,9 @@ body[data-theme="camp"] .eco-chips button{color:var(--aL)}
 /* 기다림 — 숨쉬기 + 점이 둥실 */
 .ym-slot .ym-art{animation:ym-breathe 4.6s ease-in-out infinite}
 .ym-slot .ym-dot>img{animation:ym-float 3.4s ease-in-out infinite}
+/* 공놀이(2026-12-17) — 기다릴 때 점을 손에 떨어뜨렸다가 툭 쳐 올림 */
+.ym-slot[data-s="idle"]:not([data-p]) .ym-dot>img{animation:ym-toss 4.4s infinite}
+.ym-slot[data-s="idle"]:not([data-p]) .ym-hand>img{animation:ym-toss-hand 4.4s infinite}
 .ym-slot.ym-blink .ym-eyes>img{transform:scaleY(.08)}
 .ym-slot[data-look="l"] .ym-eyes{transform:translate(-2.2%,.3%)}
 .ym-slot[data-look="r"] .ym-eyes{transform:translate(2%,-.4%)}
@@ -3299,10 +3302,12 @@ body[data-theme="camp"] .eco-chips button{color:var(--aL)}
 .ym-slot[data-p="happy"] .ym-stage{animation:ym-hop .72s ease-out both}
 .ym-slot[data-p="happy"] .ym-hand{transform:translate(1%,-8%) rotate(-58deg)}
 .ym-slot[data-p="happy"] .ym-dot{transform:translate(1.5%,-7%)}
+.ym-slot[data-p="happy"] .ym-dot>img{animation:ym-pop .9s both}
 .ym-slot[data-p="oops"] .ym-tilt{transform:rotate(-9deg)}
 .ym-slot[data-p="oops"] .ym-art{animation:ym-shake .5s ease-in-out both}
 .ym-slot[data-p="oops"] .ym-eyes{transform:translate(2.2%,-1.2%)}
 .ym-slot[data-p="oops"] .ym-dot{transform:translate(-1%,9%)}
+.ym-slot[data-p="oops"] .ym-dot>img{animation:ym-drop 1.1s ease-out both}
 .ym-slot[data-p="oops"] .ym-hand{transform:translate(-2%,-3%) rotate(-14deg)}
 @keyframes ym-breathe{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.6%) scale(1.018,.99)}}
 @keyframes ym-float{0%,100%{transform:translate(0,0)}50%{transform:translate(.8%,-3%)}}
@@ -3315,6 +3320,10 @@ body[data-theme="camp"] .eco-chips button{color:var(--aL)}
 @keyframes ym-point{0%,100%{transform:translate(0,0)}50%{transform:translate(.6%,1.4%)}}
 @keyframes ym-wave{from{transform:rotate(0)}to{transform:rotate(-26deg)}}
 @keyframes ym-hop{0%,100%{transform:translateY(0)}18%{transform:translateY(0) scale(1.06,.93)}50%{transform:translateY(-11%) scale(.98,1.03)}78%{transform:translateY(0) scale(1.04,.96)}}
+@keyframes ym-toss{0%{transform:translate(0,0);animation-timing-function:ease-in-out}12%{transform:translate(-.3%,-1.8%);animation-timing-function:cubic-bezier(.55,0,1,.6)}28%{transform:translate(-2.5%,12.7%) scale(1.12,.86);animation-timing-function:ease-out}32%{transform:translate(-2.5%,11%) scale(.92,1.1);animation-timing-function:cubic-bezier(0,.5,.45,1)}50%{transform:translate(.5%,-9%) scale(1,1);animation-timing-function:cubic-bezier(.55,0,1,.6)}63%{transform:translate(0,.8%);animation-timing-function:ease-out}72%{transform:translate(0,-.6%);animation-timing-function:ease-in-out}86%{transform:translate(.8%,-2.6%);animation-timing-function:ease-in-out}100%{transform:translate(0,0)}}
+@keyframes ym-toss-hand{0%,22%{transform:none}28%{transform:translateY(1.6%) rotate(4deg)}33%{transform:translateY(-.4%) rotate(-22deg)}46%{transform:rotate(-5deg)}58%,100%{transform:none}}
+@keyframes ym-pop{0%{transform:none}15%{transform:translateY(1%) scale(1.1,.9)}50%{transform:translateY(-16%) scale(.96,1.05)}85%{transform:translateY(1%) scale(1.06,.94)}100%{transform:none}}
+@keyframes ym-drop{0%{transform:none}30%{transform:translateY(4%) scale(1.1,.88)}50%{transform:translateY(-3%)}68%{transform:translateY(1.5%) scale(1.05,.95)}84%{transform:translateY(-1%)}100%{transform:none}}
 @keyframes ym-shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-2.5%)}50%{transform:translateX(2%)}75%{transform:translateX(-1%)}}
 @media (prefers-reduced-motion:reduce){ .ym-slot *{animation:none!important;transition:none!important} }
 .eco-miss{margin-top:6px;text-align:center;font-size:calc(11px*var(--fsk,1));color:var(--mute);line-height:1.5;cursor:pointer;word-break:keep-all}
