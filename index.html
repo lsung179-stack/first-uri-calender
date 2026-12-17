@@ -23772,8 +23772,8 @@ const ECHO=(function(){
     else if(/글씨|글자|폰트/.test(text)&&/크기|크게|작게|키워|줄여|보통|최대/.test(text)) cat='fontsize';
     else { for(const k of ['font','sticker','char','color','theme']){ if(new RegExp(DECOR_CAT_PAT[k]).test(text)){ cat=k; break; } } }
     const list=RE_DECOR_LIST.test(text)||!!ask;
-    // '스토어에 뭐 있어?' · '상점 구경할래' — 종류별로 몇 가지인지
-    if(!cat) return /스토어|상점/.test(text)&&(list||/팔|파는|살\s*수/.test(text))?C('decor',{what:'store',value:'list'}):null;
+    // '스토어에 뭐 있어?' · '상점 구경할래' — 종류별로 몇 가지인지('스토어 보여줘'는 화면 열기)
+    if(!cat) return /스토어|상점/.test(text)&&(RE_DECOR_LIST.test(text)||(ask&&!/보여|열어/.test(text))||/팔|파는|살\s*수/.test(text))?C('decor',{what:'store',value:'list'}):null;
     const off=RE_DECOR_OFF.test(text);
     // 설정 값만 말해도 된다('글자 크기 최대로' · '테마 배경 50%로' · '한 주 시작 일요일로')
     const valueSaid=cat==='fontsize'?/최대|크게|작게|보통/.test(text):cat==='weekstart'?/[월일]요일/.test(text):cat==='bgk'?/\d\s*(?:%|퍼센트|프로)/.test(text):(cat==='theme'||cat==='font')?/\S(?:으로|로)$/.test(text):false;   // '테마 기본으로' · '글꼴 베이글로' — 동사 없이 '…로'만
