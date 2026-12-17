@@ -1653,3 +1653,10 @@ ChatGPT·Claude Code 가 비공개 저장소 kwon-network 로 비동기 협업(�
 - 기능 안내: '알림 받기' 요약·문구에 ECHO 로 말하기 덧붙임(두 앱 guides.json + 2.0 캡처 도구 문구). **ECHO·시간표·맞춤 알림·봤어요 새 안내는 그림을 다시 찍어야 해서 이번엔 안 넣음**(2.0 tool/guide 캡처 + PWA guide/ 복사 필요).
 - admin.html `ECHO_DONE` 에 notice·faq.
 - 확인: 공통 시험 문장 928개 PWA·2.0 다름 0, PWA 헤드리스(설정 7종·되돌리기·공지·FAQ 4종·문의하기 창 19개), 2.0 화면 시험 2개 추가, 전체 시험 1852 통과. 2.0 uri-calendar-app `acbff15`.
+
+## 2026-12-17 — 기능 안내 4개 추가: ECHO로 말하기·시간표 보기·원하는 시간에 알림·새 일정 봤어요
+- 사용자 "넣어줘"(새 기능 안내 화면 찍기). 2.0 `tool/guide/guide_capture_test.dart` 에 echo(설정 ECHO → 말하듯 쓰기 → 확인 카드 '넣기' → '제주 여행 언제야?' 대답, 4장)·timetable(주 → 시간표 → 이틀 → 하루, 4장)·remind(일정 수정 창 '알림' → 30분 전·1일 전 고르기 → 요약, 3장)·seen(멤버 얼굴 숫자 배지 → '아빠님이 새로 올린 일정' → 내 일정 수정 창 '봤어요 아빠 · 아직 지민', 3장) 캡처. '일정 더 잘 쓰기' 묶음에 echo 맨 앞, week 뒤에 timetable·remind·seen. echo·remind 는 '프리미엄' 표시.
+- `pack.py` 에 `GUIDE_ONLY=echo,seen` — 그 안내만 새로 담고 나머지 안내의 그림·문구는 지금 assets/guide 그대로(전체 재캡처 없이 추가). guides.json 은 줄 추가만(기존 18개 변화 없음).
+- 캡처 데이터 주의: 일정 시간은 `time` 칸(하네스 `ev(start:)` 은 `start_time` 이라 일정 시간이 비어 보임 — 시간 필요한 장면은 `extra: {'time': …}`), 시간표 덩어리는 `semEnd('까지 치과')` 로 찾기, '봤어요'는 진짜 지금 시각 기준(최근 3일)이라 `created_at` 을 지금으로.
+- PWA `guide/` 에 같은 그림 14장 + guides.json 같은 순서로 복사(PWA 에도 네 기능 모두 있음). 2.0 uri-calendar-app `b98ff50`.
+
