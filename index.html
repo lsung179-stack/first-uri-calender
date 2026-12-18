@@ -3277,7 +3277,25 @@ body[data-theme="camp"] .eco-chips button{color:var(--aL)}
 @keyframes ecoMic{from{box-shadow:0 0 0 1px rgba(139,58,42,.2)}to{box-shadow:0 0 0 5px rgba(139,58,42,.28)}}
 @media (prefers-reduced-motion:reduce){ .eco-in .eco-mic.on{animation:none} }
 /* ECHO 마스코트 '여운이'(2026-12-17) — 몸·눈·손·점 네 겹을 따로 움직인다. 그림 brand/yeoun/ym-*.webp(420 캔버스, 같은 자리) */
-.ym-slot{--ym:66px;position:absolute;left:50%;top:100%;width:var(--ym);height:var(--ym);transform:translate(-50%,9px);pointer-events:none;z-index:3;filter:drop-shadow(0 6px 9px rgba(0,0,0,.16))}
+.ym-slot{--ym:66px;position:absolute;left:50%;top:100%;width:var(--ym);height:var(--ym);transform:translate(-50%,9px);transform-origin:50% 8%;transition:transform .35s cubic-bezier(.3,.8,.3,1.2);pointer-events:none;z-index:3;filter:drop-shadow(0 6px 9px rgba(0,0,0,.16))}
+/* 말로 하기 중(2026-12-18, 2.0 YmState.listen 과 같은 값) — 살짝 커지고 손을 귀 옆에, 끄덕끄덕, 점이 소리처럼 콩콩, 옆에 소리 물결 */
+.ym-slot[data-s="listen"]{transform:translate(-50%,9px) scale(1.16)}
+.ym-slot[data-s="listen"] .ym-tilt{transform:rotate(5deg)}
+.ym-slot[data-s="listen"] .ym-tilt>.ym-art{animation:ym-nod 1.8s ease-in-out infinite}
+.ym-slot[data-s="listen"] .ym-hand{transform:translate(2%,-10%) rotate(-72deg)}
+.ym-slot[data-s="listen"] .ym-hand>img{animation:ym-cup .9s ease-in-out infinite}
+.ym-slot[data-s="listen"] .ym-eyes{transform:translate(1.2%,-1.4%)}
+.ym-slot[data-s="listen"] .ym-dot{transform:translate(2%,-7.5%)}
+.ym-slot[data-s="listen"] .ym-dot>img{animation:ym-beat .55s ease-in-out infinite}
+.ym-slot[data-s="listen"] .ym-wave{opacity:1}
+.ym-wave{left:78%;top:30%;width:24%;height:24%}
+.ym-wave>span{position:absolute;inset:0;border:2.4px solid transparent;border-right-color:#4F7CFF;border-radius:50%;opacity:0;animation:ym-wv 1.3s linear infinite}
+.ym-wave>span:nth-child(2){animation-delay:-.433s}.ym-wave>span:nth-child(3){animation-delay:-.866s}
+@keyframes ym-wv{0%{transform:scale(.4);opacity:.75}100%{transform:scale(1.5);opacity:0}}
+@keyframes ym-nod{0%,100%{transform:rotate(-3deg) translateY(0)}50%{transform:rotate(3deg) translateY(-1.4%)}}
+@keyframes ym-cup{0%,100%{transform:rotate(0)}50%{transform:rotate(-7deg)}}
+@keyframes ym-beat{0%,100%{transform:scale(1)}50%{transform:scale(1.3) translateY(-1.2%)}}
+@media (prefers-reduced-motion:reduce){ .ym-slot[data-s="listen"] *{animation:none!important} }
 /* 공중에 뜬 여운이(2026-12-17 사용자 "상단에 공간을 아예 차지하지 말고 공중에 떠있는 느낌으로") — 머리줄 선 바로 아래 공중에 뜨고(선과 겹치지 않게 — 사용자 "상단에 선에는 안 겹치게"), 대화는 그 밑으로 스크롤(위쪽이 흐려짐) */
 #echoCard .ann-head{position:relative;z-index:2}
 #echoBody{padding-top:84px;-webkit-mask-image:linear-gradient(to bottom,transparent 18px,#000 88px);mask-image:linear-gradient(to bottom,transparent 18px,#000 88px)}
@@ -7091,7 +7109,7 @@ try{var _cp=window.Capacitor&&window.Capacitor.getPlatform&&window.Capacitor.get
   <div class="ann-head">
     <button class="ann-back" onclick="closeEcho()" aria-label="뒤로">‹</button>
     <div class="ann-title"><img class="eco-logo eco-logo-h" src="brand/echo-mark.png" alt="" width="26" height="26">ECHO<span class="eco-sub">말로 하는 일정 관리 · 베타</span></div>
-    <div class="ym-slot" id="echoMascot" data-s="idle" aria-hidden="true" onclick="_ymPoke()"><div class="ym-stage"><div class="ym-tilt"><div class="ym-art"><div class="ym-l"><img src="brand/yeoun/ym-body.webp" alt="" draggable="false"></div><div class="ym-l ym-eyes"><img src="brand/yeoun/ym-eyes.webp" alt="" draggable="false"></div><div class="ym-l ym-hand"><img src="brand/yeoun/ym-hand.webp" alt="" draggable="false"></div><div class="ym-l ym-dot"><img src="brand/yeoun/ym-dot.webp" alt="" draggable="false"></div><div class="ym-fx"><i class="ym-blush"></i><i class="ym-blush r"></i><i class="ym-mark"><svg viewBox="-10 -10 20 20"><g fill="none" stroke="#E5484D" stroke-width="2.6" stroke-linecap="round"><path d="M2.4 -8Q2.4 -2.4 8 -2.4"/><path d="M8 2.4Q2.4 2.4 2.4 8"/><path d="M-2.4 8Q-2.4 2.4 -8 2.4"/><path d="M-8 -2.4Q-2.4 -2.4 -2.4 -8"/></g></svg></i><b class="ym-star"><svg viewBox="0 0 20 20"><path d="M10 0L12.6 7.4L20 10L12.6 12.6L10 20L7.4 12.6L0 10L7.4 7.4Z" fill="#FFC53D"/></svg></b><b class="ym-star s2"><svg viewBox="0 0 20 20"><path d="M10 0L12.6 7.4L20 10L12.6 12.6L10 20L7.4 12.6L0 10L7.4 7.4Z" fill="#FFC53D"/></svg></b><b class="ym-star s3"><svg viewBox="0 0 20 20"><path d="M10 0L12.6 7.4L20 10L12.6 12.6L10 20L7.4 12.6L0 10L7.4 7.4Z" fill="#FFC53D"/></svg></b></div></div></div></div><div class="ym-say" id="echoMascotSay"></div></div>
+    <div class="ym-slot" id="echoMascot" data-s="idle" aria-hidden="true" onclick="_ymPoke()"><div class="ym-stage"><div class="ym-tilt"><div class="ym-art"><div class="ym-l"><img src="brand/yeoun/ym-body.webp" alt="" draggable="false"></div><div class="ym-l ym-eyes"><img src="brand/yeoun/ym-eyes.webp" alt="" draggable="false"></div><div class="ym-l ym-hand"><img src="brand/yeoun/ym-hand.webp" alt="" draggable="false"></div><div class="ym-l ym-dot"><img src="brand/yeoun/ym-dot.webp" alt="" draggable="false"></div><div class="ym-fx"><i class="ym-blush"></i><i class="ym-blush r"></i><i class="ym-wave"><span></span><span></span><span></span></i><i class="ym-mark"><svg viewBox="-10 -10 20 20"><g fill="none" stroke="#E5484D" stroke-width="2.6" stroke-linecap="round"><path d="M2.4 -8Q2.4 -2.4 8 -2.4"/><path d="M8 2.4Q2.4 2.4 2.4 8"/><path d="M-2.4 8Q-2.4 2.4 -8 2.4"/><path d="M-8 -2.4Q-2.4 -2.4 -2.4 -8"/></g></svg></i><b class="ym-star"><svg viewBox="0 0 20 20"><path d="M10 0L12.6 7.4L20 10L12.6 12.6L10 20L7.4 12.6L0 10L7.4 7.4Z" fill="#FFC53D"/></svg></b><b class="ym-star s2"><svg viewBox="0 0 20 20"><path d="M10 0L12.6 7.4L20 10L12.6 12.6L10 20L7.4 12.6L0 10L7.4 7.4Z" fill="#FFC53D"/></svg></b><b class="ym-star s3"><svg viewBox="0 0 20 20"><path d="M10 0L12.6 7.4L20 10L12.6 12.6L10 20L7.4 12.6L0 10L7.4 7.4Z" fill="#FFC53D"/></svg></b></div></div></div></div><div class="ym-say" id="echoMascotSay"></div></div>
   </div>
   <div class="ann-body" id="echoBody"></div>
   <div class="eco-foot" id="echoFoot" hidden>
@@ -25107,7 +25125,9 @@ function echoMic(){
   _echo.rec=rec;
   if(inp){ inp.value=''; inp.blur(); inp.placeholder='듣고 있어요… 말씀하세요'; }
   if(btn){ btn.classList.add('on'); btn.setAttribute('aria-label','말하기 끝내기'); }
-  _ymWant('think');
+  _ymWant('listen'); _ymPulse('jump');   // 깨어나며 깡총 → 귀 기울이기
+  const say=document.getElementById('echoMascotSay');
+  if(say&&_ym.on){ say.textContent='말씀하세요!'; say.classList.remove('angry'); say.classList.add('on'); clearTimeout(_ym.sayT); _ym.sayT=setTimeout(()=>say.classList.remove('on'),1600); }
   try{ rec.start(); }catch(_){ end(); }
 }
 window.echoMic=echoMic;
