@@ -1710,3 +1710,8 @@ ChatGPT·Claude Code 가 비공개 저장소 kwon-network 로 비동기 협업(�
 ## 2026-12-18 — 두두의 점프 퀘스트 복원 (개발 브랜치)
 - 두두의 테마·프로필·가로 배너와 이모지 6개, 스티커 6개를 저장해 둔 픽셀 원화로 복원했다. 상품명 3개와 설명도 맞췄다. 배너는 가로 전체를 쓰는 방식을 유지했다.
 - 나머지 17개 테마, 아이콘, 상품 키, 보유 기록과 결제 조건은 그대로다. Chromium에서 두두 상세 화면, 기존 디자인 비교, 18종 배너, 권한·상품 검색과 반응·스티커 연결을 검증했다. 운영 배포 없음.
+
+## 2026-12-18 — 스토어 새 그림(ChatGPT 디자인) 배포 + 2.0 적용
+- 사용자 "챗지피티로 테마·이모지·스티커 재디자인 했어 그대로 적용시켜줘" → ChatGPT 가 만든 `codex/store-themes` 5커밋(위 네 항목)을 그대로 main 에 합침(fast-forward, `2b7ed8e`). 헤드리스 Chromium 으로 스토어 테마·이모지·스티커 탭과 미리보기를 찍어 확인(오류·빠진 그림 없음) → appstore www 두 브랜치 동기화, `deploy_version` 2026-12-18 23:40:39.
+- 2.0(uri-calendar-app): 그림은 앱에 넣지 않고 같은 웹 주소를 쓴다. 카탈로그 다시 뽑기(`catalog_dump.mjs` 가 상대 주소 `themes/…` 를 웹 주소로 바꾸고 `_reactionAssets`·`_stickerAssets`·`_folioY`·`_bannerTint` 도 담게) + `gen_store_data.py`(히어로 그림, 같은 주소 변환). 화면: 반응 이모지 새 그림(`reactionSrc`, 새 그림은 고양이·쥐 크기 보정 없음), 스티커 보여 줄 그림(`displaySticker` — 저장은 원래 주소), 캐릭터 스티커 묶음 새 이름(카탈로그 `_stickerPacks`), 방 카드 가로 배너(`FolioBanner` — PWA `.uri-wide` 와 같은 왼쪽 늘리기·이름 자리 덮기, 어두운 배너면 방 코드도 크림색), 방 프로필 `/folio/` 그림은 원을 꽉 채움, 달력 배경 새 방식(`SkinSceneImage(artAlpha, artY)` — cover·위아래 물결 마스크, 위젯 배경도 같은 진하기), 미리보기 프로필 = `profileArt`, 스토어 테마 탭을 PWA 와 같은 모양(겨울 추천 카드·나만의 테마 한 줄·정사각형 그림 격자 + 팔레트 점·상태), 이모지 탭 분홍 머리·스티커 탭 머리 문구, ECHO 스토어 타일의 테마 그림. ECHO 는 옛 이름(별밤 캠핑·화이트 크리스마스 등)으로 말해도 찾는다(`previousNameOf` + 이름 속 조사 떼고 비교 — PWA `_echoDecorFind` 와 같게).
+- 그림 확인 `tool/visual/store_art_shot_test.dart`(스토어 탭 4장·방 목록 배너 2벌·달력 배경 4종). `fetch_images.py` 는 한글 파일 이름 주소를 풀어 저장소 파일로 잇게 고침.

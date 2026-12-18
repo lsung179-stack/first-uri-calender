@@ -22,14 +22,14 @@
 - 🧩 **위젯 수정은 iOS와 Android(갤럭시)를 반드시 동시에 수정한다** (사용자 지시, 2026-07-20). 위젯 관련 변경(새 기능·버그수정·UI 조정 등)은 항상 **`widget/ios/UriCalendarWidget.swift`(SwiftUI)** 와 **`widget/android/*`(RemoteViews Java + res)** 둘 다에 반영하고, appstore repo(`www/`·`widget/`)에도 동기한다. 한쪽만 고치면 안 됨. Android는 `/tmp/awstub`로 stub 컴파일 검증, iOS는 오프라인이라 브레이스 균형만 확인.
 
 
-## 테마 그림 관리 (2026-12-18, 개발 브랜치)
+## 테마 그림 관리 (2026-12-18 — ChatGPT 디자인, PWA·2.0 적용)
 - 두두는 `a_dino` 두두의 점프 퀘스트, `dino` 두두의 픽셀 플레이·두두의 게임 보드를 사용한다. 세로 배경·가로 배너·프로필과 반응·스티커 12점을 같은 픽셀 그림으로 유지한다.
 - 방 프로필·목록 18종은 `themes/folio/<키>.webp`, 가로 방 배너 18종은 `<키>_배너.webp`를 읽는다. `_folioBanner`와 `.uri-wide`는 긴 카드에서 왼쪽 60%의 풍경을 늘린다. 오른쪽 40%에 주요 캐릭터를 넣고 글자 주변의 장식은 `_bannerTint`로 조절한다.
 - 달력 17종은 `<키>_배경.jpg`를 쓰며 `_folioY`가 세로 정렬을 정한다. 심플 블랙&화이트는 흰 달력을 유지하고 방 프로필과 배너에만 개선한 고양이를 쓴다. 이전 원본 `mono-seal.png`·`mono-card.jpg`는 보존한다.
-- `_storeEdition`과 Flutter `lib/domain/catalog/collection.dart`의 이름·설명을 함께 갱신한다. 이전 이름은 검색용이다. 상품명에 날짜나 일정 명령으로 해석될 표현이 있는지 확인한다.
+- `_storeEdition`(index.html)이 테마·이모지·스티커 이름·설명의 원본이다 — 2.0 은 따로 적지 않고 카탈로그를 다시 뽑아 받는다(아래). 이전 이름은 검색용이다. 상품명에 날짜나 일정 명령으로 해석될 표현이 있는지 확인한다.
 - 반응 96점과 스티커 132점은 `themes/friends/`에서 읽는다. `_reactionSrc`는 반응 키, `_displaySticker`는 원본 주소를 받는다. 같은 원본을 공유하더라도 스티커는 흰 테두리가 있는 별도 PNG다. 사진과 직접 만든 스티커 주소는 그대로 쓴다. 저장·권한 확인에는 원본 URL을 유지한다.
 - `ROOM_CHAR_THEME.mascot`과 기존 탭·기능 아이콘을 그대로 둔다. 새 그림은 `profileArt`에 분리한다. 세트 키, 보유 내역, 구독·코인 조건을 유지한다.
-- 2.0의 `assets/themes/`와 그림을 맞춘다. 안내 캡처와 누르는 위치는 `guide/`에 함께 갱신한다.
+- **2.0 은 그림을 앱에 넣지 않고 같은 웹 주소**(`https://first-uri-calender.vercel.app/themes/folio|friends/…`, 한글 파일 이름은 인코딩)를 쓴다. 그림·이름을 바꾸면 uri-calendar-app 에서 `node tool/parity/catalog_dump.mjs` → `.catalog_run.mjs`(카탈로그 — 상대 주소 `themes/…` 를 웹 주소로 바꾸고 `_reactionAssets`·`_stickerAssets`·`_folioY`·`_bannerTint` 까지 담음) + `python3 tool/store/gen_store_data.py`(히어로 그림). 2.0 쪽: `reactionSrc`·`displaySticker`·`folioBanner`·`SkinCT.artAlpha/artY/profileArt`(store_logic), `FolioBanner`(card_skin), `SkinSceneImage(artAlpha:)`(room_backdrop), 씰 `/folio/` 는 원을 꽉 채움(seal_view), 스토어 테마 탭 `_FeatureHero`·`_CreateRow`·`_ThemeCollection`(store_screen). 그림 확인 `tool/visual/store_art_shot_test.dart`. 안내 캡처와 누르는 위치는 PWA `guide/`·2.0 `assets/guide/` 에 함께 갱신한다.
 
 ## 프로젝트 개요
 - 한국어 공유 캘린더 앱. **단일 `index.html` SPA**를 Capacitor 8(WebView)로 감싼 구조. 모든 JS/CSS/HTML이 이 한 파일 안에 있음.
