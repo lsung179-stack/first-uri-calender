@@ -4749,6 +4749,10 @@ body[data-theme="mono"] .uni-mini-btn{background:var(--accent);color:#fff}
 .rm-uset[data-set] .sealimg,.has-seal img.sealimg[src*="/folio/"]{width:100%;height:100%;object-fit:cover;border-radius:50%}
 .rm-uset[data-set]{padding:12px 14px}
 .rm-uset.on[data-set]{box-shadow:0 0 0 1px var(--accent) inset}
+/* 긴 카드에서도 오른쪽 40%의 캐릭터를 유지하고 왼쪽 풍경만 늘린다. */
+.uri-wide{position:relative;isolation:isolate}
+.uri-wide::before{content:"";position:absolute;inset:0 min(40%,132px) 0 0;z-index:-1;pointer-events:none;border-radius:inherit;border-top-right-radius:0;border-bottom-right-radius:0;background-image:inherit;background-position:left center;background-size:166.66667% 100%;background-repeat:no-repeat}
+.uri-wide::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:inherit;background-color:inherit;--veil:radial-gradient(ellipse 36% 51% at 39% 50%,#000e 0%,#000d 55%,transparent 100%);-webkit-mask-image:var(--veil);mask-image:var(--veil)}
 .rm-cardprev.uri-wide .rm-cardprev-body{flex:0 1 46%}
 .rm-cardprev.uri-wide .rm-cardprev-chev{margin-left:auto}
 .r-card.uri-wide .r-card-name{max-width:70%}
@@ -30366,7 +30370,7 @@ function renderStoreThemes(){
     const colors=[p.accent,p.aL,p.aP].map(c=>'<i style="background:'+c+'"></i>').join('');
     html+=`<button type="button" class="uri-print" data-skin="${k}" onclick="onStoreThemeItem('${k}')"
         style="--paper:${p.bg};--ink:${p.text}" aria-label="${name} ${label} 미리보기">
-      <img alt="" decoding="async" src="${k==='mono'?SEAL_SETS[k].img:CARD_SKINS[k].img}">
+      <img alt="" decoding="async" src="${CARD_SKINS[k].img}">
       <b>${name}</b><span><span class="uri-swatches" aria-hidden="true">${colors}</span>
       <strong>${price?'<i class="coin-ico"></i>'+price:label==='프리미엄'?'<span class="pack-btn-lock">🔒</span>'+label:label}</strong></span>
     </button>`;
@@ -32278,10 +32282,8 @@ const ROOM_CHAR_THEME={
   koi:{theme:'koi', cls:'rc-koi', mascot:'https://bgqzkkaslqchbovzrkao.supabase.co/storage/v1/object/public/theme-assets/bg/282ed97f997f886b.png', bgScene:'https://d8j0ntlcm91z4.cloudfront.net/user_3EyeZao5gPjop5GdbH5lUnzm1RT/hf_20260725_113410_5f9c78c2-4d14-4318-a86c-bbd425a17182_min.webp', charInScene:true}
 };
 /* 기존 키·무료/보유 판정은 유지. 새 그림이 있는 세트만 변경한다. */
-// 원래 고양이와 방 카드의 사본. mono는 기존 zoom과 plain 달력을 그대로 쓴다.
-SEAL_SETS.mono.img='themes/folio/mono-seal.png';
-CARD_SKINS.mono.img='themes/folio/mono-card.jpg';
-const _folioY={xmas:100,garden:100,camp:100,a_cat:100,a_rabbit:0,a_bear:100,a_fox:100,a_monkey:0,a_mouse:100,a_chicken:100,a_dino:100,c_gaegu:0,nabi:0,moon:0,daisy:100,star:100,koi:100};
+// mono는 프로필과 방 배너만 교체하고 달력은 원래대로 흰색이다.
+const _folioY={xmas:100,garden:100,camp:100,mono:0,a_cat:100,a_rabbit:0,a_bear:100,a_fox:100,a_monkey:0,a_mouse:100,a_chicken:100,a_dino:100,c_gaegu:0,nabi:0,moon:0,daisy:100,star:100,koi:100};
 for(const k of Object.keys(_folioY)){
   const ct=ROOM_CHAR_THEME[k], img='themes/folio/'+k+'.webp';
   ct.artY=_folioY[k]+'%';
@@ -32294,10 +32296,11 @@ for(const k of Object.keys(_folioY)){
   SEAL_SETS[k].zoom=1;
   CARD_SKINS[k].img=img;
 }
+// 가장자리 장식은 살리고 방 이름이 놓이는 부분만 같은 색으로 부드럽게 덮는다.
+const _bannerTint={xmas:'#ccdefb',garden:'#e4f6c4',mono:'#faf3ed',a_cat:'#ffedcf',a_rabbit:'#ffdee5',a_bear:'#ffef9e',a_monkey:'#dcf7cd',a_mouse:'#e9d2ff',a_chicken:'#ffdcc6',c_gaegu:'#ffd1e4',nabi:'#ffdbdc',star:'#e1d5ff'};
 function _folioBanner(k){
   if(!Object.prototype.hasOwnProperty.call(_folioY,k))return '';
-  const p=THEMES[_cardSkinTheme(k)], base=k==='moon'?'#37375b':p.bg;
-  return 'linear-gradient(90deg,'+base+' calc(100% - min(32%, 96px)),'+base+'00 calc(100% - min(24%, 72px))),url(themes/folio/'+k+'_배경.jpg) right '+_folioY[k]+'% / min(32%, 96px) auto no-repeat,'+base;
+  return 'url(themes/folio/'+k+'_배너.webp) right center / min(100%, 330px) 100% no-repeat '+(_bannerTint[k]||'transparent');
 }
 /* ── 커스텀 테마(사용자가 만든 테마) ──────────────────────────────
    저장: public.custom_themes(본인만 RLS). 방에 적용할 땐 members.card_skin='custom:<id>'.
@@ -33065,36 +33068,36 @@ const _storeEdition={
   theme:{
     xmas:["누니의 눈썰매", "누니와 루디가 첫눈 위에 썰매 자국을 남겨요."],
     garden:["잎사귀 한 정거장", "무당이와 팽이가 은방울꽃 아래서 쉬어 가요."],
-    camp:["별빛 아래 불멍", "호숫가에 텐트를 치고 너굴이와 도치가 별을 세요."],
+    camp:["별숲 레코드", "체크 담요를 나눠 덮고 너굴이와 도치가 좋아하는 곡을 들어요."],
     a_cat:["코코의 낮잠 상자", "머리에 생선을 얹고도 세상 모르게 쿨쿨."],
     a_rabbit:["달이의 행운 배송", "네잎클로버를 꼭 쥔 달이가 하늘에서 내려와요."],
     a_bear:["꿀곰이의 꿀단지", "한 입만 먹는다더니 꿀단지에 쏙 들어갔어요."],
-    a_fox:["여우비의 단풍 판화", "붉은 잉크로 찍어 낸 단풍 아래 꼬리를 말고 잠들어요."],
+    a_fox:["여우비의 빵집", "파란 차양 아래, 여우비가 갓 구운 크루아상을 안고 나와요."],
     a_monkey:["몽당이의 바나나 숲", "바나나 모자를 쓴 몽당이가 꼬리로 대롱대롱."],
     a_mouse:["콩이의 치즈달", "보랏빛 밤, 콩이가 치즈 한 조각을 안고 달에 앉았어요."],
     a_chicken:["꼬꼬의 브런치", "꼬꼬 머리 위에서 병아리가 먼저 인사해요."],
-    a_dino:["두두의 점프 퀘스트", "구름 발판을 뛰어넘어 빨간 사과까지 한 칸 더!"],
+    a_dino:["두두의 멜론소다", "톡톡 터지는 멜론소다에 두두가 퐁당! 머리엔 체리 한 알."],
     c_gaegu:["새싹이의 첫 비행", "종이비행기를 타고 블록 마을 위를 날아요."],
     nabi:["튤립 우체국", "보랏빛 나비가 꽃 사이로 소식을 전해요."],
-    moon:["은빛 항해", "달빛이 수면에 길을 내면 작은 돛단배가 떠나요."],
-    daisy:["데이지 필름", "햇살과 꽃잎 사이로 날아든 꿀벌을 한 컷에 담았어요."],
+    moon:["달에 잠든 고래", "꼬리에 보라색 리본을 맨 아기 고래가 초승달에 기대 잠들어요."],
+    daisy:["데이지 피크닉", "꽃 모자를 쓴 강아지가 딸기를 꼭 안고 소풍을 나왔어요."],
     star:["별똥별 달리기", "별 하나가 분홍빛 무지개 꼬리를 끌고 달려요."],
-    koi:["잉어의 물그림자", "먹빛 물결 사이로 비단잉어 한 쌍이 번져요."],
+    koi:["금붕어와 풍경 소리", "유리 풍경이 흔들리면 금붕어 꼬리가 나팔꽃 곁을 스쳐요."],
   },
   char:{
     nuni:["누니와 루디의 첫눈", "추워도 같이 놀자! 선물까지 챙겨 왔어."],
     mudang:["무당이와 팽이의 안부", "쑥쑥 자라라, 오늘도 푹 자라."],
-    camp:["별밤의 너굴이와 도치", "모닥불 앞에서 나누는 여섯 가지 표정."],
+    camp:["너굴이와 도치의 선곡", "레코드 한 장, 마시멜로 한 입, 잠들기 전 마지막 인사."],
     calli:["한마디면 충분해", "야호부터 인정까지, 말맛 나는 손팻말."],
     weather:["마음 일기예보", "맑음, 흐림, 가끔은 번개 치는 내 기분."],
     cat:["코코의 눈치 게임", "관심 없는 척해도 눈빛에 다 써 있어요."],
     rabbit:["달이의 두근두근", "수줍은 고백도 힘찬 응원도 두 귀가 먼저."],
     bear:["꿀곰이의 토닥토닥", "지친 날엔 따뜻한 한 잔과 포옹을 보내요."],
-    fox:["여우비의 붉은 잉크", "뾰족한 두 귀 사이에 숨겨 둔 장난기."],
+    fox:["여우비의 빵집 일기", "하얀 모자를 고쳐 쓰고 윙크부터 시치미까지."],
     monkey:["몽당이의 기분 전환", "방금까지 시무룩했는데 벌써 빵 터졌어요."],
     mouse:["콩이의 작은 용기", "치즈를 꼭 안고 살금살금 다가가요."],
     chicken:["꼬꼬의 큰소리", "어깨가 으쓱, 머리 위 병아리도 신났어요."],
-    dino:["두두의 픽셀 플레이", "화가 나도 하트를 보내도 한 칸씩 또렷하게."],
+    dino:["두두의 톡톡 리액션", "으르렁 화가 나도 머리 위 체리는 그대로예요."],
   },
   sticker:{
     xmasday:["누니의 과자 마을", "과자집 창문에 누니가 빼꼼. 트리 옆엔 코코아 한 잔."],
@@ -33108,17 +33111,17 @@ const _storeEdition={
     penguin:["뽀글이의 응원단", "작은 날개로 박수 치고 꽃을 흔들어요."],
     nuni:["누니의 선물 배달", "모자 쓴 누니와 빨간 코 루디를 겨울 약속 옆에."],
     mudang:["팽이랑 쑥쑥", "새싹에 물을 주고 단짝과 나란히 낮잠 자요."],
-    camp:["한밤의 캠핑 배지", "별이 뜨면 너굴이와 도치가 하나씩 모은 배지."],
+    camp:["별숲의 작은 음악회", "너굴이가 레코드를 꺼내면 도치가 따뜻한 차를 따라요."],
     calli:["한 줄 응원 문구", "해낸 날엔 갓생, 운 좋은 날엔 럭키비키."],
     weather:["알록달록 날씨 도장", "비 오는 날엔 빗방울, 갠 날엔 무지개를 붙여요."],
     cat:["코코의 집사 관찰기", "생선보다 좋은 날도, 눈을 흘기고 싶은 날도."],
     rabbit:["달이의 행운 부적", "떨리는 약속 곁에 클로버와 응원 꽃을 붙여요."],
     bear:["꿀곰이의 쉬는 날", "배불리 먹고 졸다가 포근하게 안아 줄게요."],
-    fox:["여우비의 단풍 도장", "주홍빛 꼬리와 잎사귀로 가을을 찍어 보세요."],
+    fox:["크루아상 한 입", "파란 줄무늬 앞치마를 두른 여우비의 장난스러운 표정들."],
     monkey:["몽당이의 바나나 모자", "바나나를 머리에 얹고 울고 웃는 몽당이."],
     mouse:["콩이의 치즈 간식", "몰래 한 입, 들키면 깜짝! 간식 시간을 표시해요."],
     chicken:["꼬꼬와 머리 위 친구", "병아리를 태우고 오늘도 당당하게 출발해요."],
-    dino:["두두의 게임 보드", "좋은 날엔 하트 충전, 힘든 날엔 다시 한 판!"],
+    dino:["체리 얹은 두두", "생크림 모자를 쓴 두두가 웃고 삐치고 응원해요."],
   },
 };
 for(const [key,[name,desc]] of Object.entries(_storeEdition.theme)){
