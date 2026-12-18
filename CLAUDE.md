@@ -23,7 +23,9 @@
 
 
 ## 테마 그림 관리 (2026-12-18, 개발 브랜치)
-- 스토어 세트 18종은 `themes/folio/<키>.webp`를 원형 프로필·목록에, `<키>_배경.jpg`를 방 배너·달력에 쓴다. `_folioY`가 그림이 있는 위·아래 방향을 정한다. mono 달력은 흰색을 유지한다.
+- 18종 중 17종은 `themes/folio/<키>.webp`를 프로필·목록에, `<키>_배경.jpg`를 배너·달력에 쓴다. `_folioY`가 세로 정렬을 정한다. 심플 블랙&화이트는 원본 `mono-seal.png`·`mono-card.jpg`, zoom 0.85, 흰색 달력을 유지한다.
+- `_storeEdition`과 Flutter `lib/domain/catalog/collection.dart`의 이름·설명을 함께 갱신한다. 이전 이름은 검색용이다. 상품명에 날짜나 일정 명령으로 해석될 표현이 있는지 확인한다.
+- 반응 96점과 스티커 132점은 `themes/friends/`에서 읽는다. `_reactionSrc`는 반응 키, `_displaySticker`는 원본 주소를 받는다. 같은 원본을 공유하더라도 스티커는 흰 테두리가 있는 별도 PNG다. 사진과 직접 만든 스티커 주소는 그대로 쓴다. 저장·권한 확인에는 원본 URL을 유지한다.
 - `ROOM_CHAR_THEME.mascot`과 기존 탭·기능 아이콘을 그대로 둔다. 새 그림은 `profileArt`에 분리한다. 세트 키, 보유 내역, 구독·코인 조건을 유지한다.
 - 2.0의 `assets/themes/`와 그림을 맞춘다. 안내 캡처와 누르는 위치는 `guide/`에 함께 갱신한다.
 

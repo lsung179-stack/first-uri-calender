@@ -673,10 +673,11 @@ body[data-theme="camp"] .store-theme-card.rcs-img:not(.rcs-dark) .stc-sub{color:
 .store-new-hero .sfh-title{color:#fff6ea;text-shadow:0 1px 6px rgba(0,0,0,.6);margin-bottom:6px;font-size:calc(18px*var(--fsk,1));line-height:1.3}
 .store-new-hero .sfh-desc{color:rgba(255,246,234,.85);text-shadow:0 1px 4px rgba(0,0,0,.6);margin-bottom:0;font-size:calc(11px*var(--fsk,1))}
 /* 동물 캐릭터 이모지 출시 히어로 (이모지 탭 상단) — 실사/일러스트 동물 사진 배경, 따뜻한 스크림 */
-.store-emoji-hero{position:relative;overflow:hidden;border-radius:18px;min-height:138px;padding:20px 40% 20px 18px;margin-bottom:22px;background:#e8b774 center right/cover no-repeat;box-shadow:0 6px 16px rgba(120,72,30,.30)}
-.store-emoji-hero::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(100deg,rgba(92,52,20,.78) 0%,rgba(118,70,28,.54) 34%,rgba(140,88,40,.12) 62%,rgba(140,88,40,0) 82%)}
-.store-emoji-hero .sfh-eyebrow{color:#ffe1a0;text-shadow:0 1px 4px rgba(60,32,10,.6)}
-.store-emoji-hero .sfh-title,.store-emoji-hero .sfh-desc{text-shadow:0 1px 5px rgba(60,32,10,.62)}
+.store-emoji-hero{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:18px;margin-bottom:22px;border-radius:18px;background:#ffe9e7;word-break:keep-all}
+.store-emoji-hero img{width:34%;max-width:104px}
+.store-emoji-hero .sfh-eyebrow{color:#a43e48}
+.store-emoji-hero .sfh-title{color:#522d37}
+.store-emoji-hero .sfh-desc{color:#764454;margin-bottom:0}
 .store-emoji-hero .sfh-chip{text-shadow:0 1px 2px rgba(60,32,10,.45)}
 .rs-mascot-thumb{width:34px;height:34px;border-radius:50%;overflow:hidden;display:none;align-items:center;justify-content:center;flex:none;margin-right:6px;position:relative}
 .rs-mascot-thumb.has-seal .seal-ini{font-size:calc(15px*var(--fsk,1))}
@@ -2147,8 +2148,7 @@ body.rc-dino .cal-import-btn[data-rci="cimport"]{background-image:url("https://b
 .rx-animal-img{width:20px;height:20px;object-fit:contain;display:inline-block;vertical-align:middle}
 /* 동물별 크기 보정 다이얼 — 원본이 캔버스를 채우는 비율이 달라 커 보이는 동물만 축소(모든 컨텍스트 공통).
    닭·곰은 통일 재생성(프레임 70%)이라 보정 불필요. 필요 시 .rx-a-<동물>로 추가 조정. */
-.rx-a-cat{transform:scale(.86);transform-origin:center}
-.rx-a-mouse{transform:scale(.9);transform-origin:center}
+
 .dp-reaction-chip-emoji .rx-animal-img{width:22px;height:22px;display:block}
 .cal-reaction-bubble .rx-animal-img{width:65px;height:65px;display:block}
 .emoji-btn .rx-animal-img{width:100%;height:100%;display:block}
@@ -5806,7 +5806,7 @@ try{var _cp=window.Capacitor&&window.Capacitor.getPlatform&&window.Capacitor.get
 <div class="mo-card" id="skpCard">
   <div class="mo-handle"></div>
   <div class="mo-title" id="skpName">테마</div>
-  <div class="mo-sub">프로필 + 테마 · 캘린더에 이렇게 적용돼요</div>
+  <div class="mo-sub" id="skpDescription">프로필 + 테마 · 캘린더에 이렇게 적용돼요</div>
   <div class="skp-phone" id="skpPhone"></div>
   <div class="skp-act" id="skpAct"></div>
   <div class="mo-actions">
@@ -25914,7 +25914,13 @@ function _echoDecorFind(cat,name){
   const items=_echoDecorItems(cat), q=_echoDecorKey(name);
   if(!q) return [];
   let hit=items.filter(it=>_echoDecorKey(it.n)===q||String(it.k).toLowerCase()===q);
+  if(!hit.length) hit=items.filter(it=>_echoDecorKey(it.n.replace(/(?:으로|로|를|을|은|는|도|에서|에|의)(?=\s|$)/g,''))===q);
+  const previous=cat==='theme'?CARD_SKINS:cat==='char'?Object.fromEntries(STORE_EMOJI.map(x=>[x.key,x])):
+    cat==='sticker'?Object.fromEntries(_stickerPacks().map(x=>[x.k,x])):{};
+  const old=it=>_echoDecorKey(previous[it.k]?.previousName||'');
+  if(!hit.length) hit=items.filter(it=>old(it)===q);
   if(!hit.length) hit=items.filter(it=>{ const k=_echoDecorKey(it.n); return k&&(k.includes(q)||q.includes(k)); });
+  if(!hit.length) hit=items.filter(it=>old(it).includes(q));
   if(!hit.length) hit=items.filter(it=>ECHO_LEARN.jamoDist(_echoDecorKey(it.n),q,1)<=1);
   return hit;
 }
@@ -25987,14 +25993,7 @@ function _echoDecorState(cat,k){
 function _echoDecorPremTail(cat,items){
   return !isEffectivePremium()&&items.some(it=>!_echoDecorCan(cat,it.k))?'\n\n프리미엄이면 모두 쓸 수 있어요(7일 무료). 하나씩 코인으로 사도 돼요.':'';
 }
-/* 캐릭터 이모지 이름은 소개 글이라 길다('눈 오는 날엔 누니와 루디') — 목록·칩엔 이름 부분만('누니와 루디' · '코코') */
-function _echoDecorShort(cat,n){
-  if(cat!=='char') return n;
-  let t=String(n||'').split(/,\s*/).pop().trim();
-  const pair=/(\S+[와과]\s+\S+)$/.exec(t); if(pair) return pair[1];
-  const w=t.split(/\s+/);
-  return w.length>=3&&!/(?:함|움|음)$/.test(w[w.length-1])?w[w.length-1]:t;
-}
+function _echoDecorShort(cat,n){return n;}
 /* 스토어 목록은 글 대신 작은 그림 타일로(2026-12-17 사용자 "테마 이미지도 함께 작게 보여주면서 … 컬러나 폰트 이모지도 동일하게")
    쓰는 중 → 무료 → 쓸 수 있어요 → 프리미엄·코인 순서. 누르면 쓸 수 있는 건 그 말을 보내고, 잠긴 건 미리보기/스토어에서 보기 */
 const _ECHO_ST_ORDER=['이 방에서 쓰는 중','쓰는 중','무료','쓸 수 있어요','프리미엄·코인'];
@@ -26010,7 +26009,7 @@ function _echoTileArt(cat,k){
     if(cat==='color'){ const p=STORE_COLORS.find(x=>x.key===k); return '<div class="eco-tart eco-tsw">'+((p&&p.colors)||[]).slice(0,8).map(c=>`<i style="background:${_safeColor(c)}"></i>`).join('')+'</div>'; }
     if(cat==='font'){ const fam=(TEXT_THEME_FONT[k]||'inherit').replace(/"/g,"'"); return `<div class="eco-tart eco-tfont" style="font-family:${fam}">약속 12</div>`; }
     if(cat==='char'){ const p=STORE_EMOJI.find(x=>x.key===k); return '<div class="eco-tart eco-timg">'+((p&&p.preview)||[]).slice(0,2).map(svgEmoji).join('')+'</div>'; }
-    if(cat==='sticker'){ const p=_stickerPacks().find(x=>x.k===k); return '<div class="eco-tart eco-timg">'+((p&&p.items)||[]).slice(0,2).map(x=>`<img src="${escapeHtml(x.u)}" alt="" loading="lazy" decoding="async">`).join('')+'</div>'; }
+    if(cat==='sticker'){ const p=_stickerPacks().find(x=>x.k===k); return '<div class="eco-tart eco-timg">'+((p&&p.items)||[]).slice(0,2).map(x=>`<img src="${escapeHtml(_displaySticker(x.u))}" alt="" loading="lazy" decoding="async">`).join('')+'</div>'; }
     if(cat==='dh'){ const t=DH_THEMES.find(x=>x.key===k); return '<div class="eco-tart eco-tsw eco-tdh">'+((t&&t.colors)||[]).slice(0,6).map(c=>`<i style="background:${_safeColor(_dhHexOf(k,c.key))}"></i>`).join('')+'</div>'; }
   }catch(_){}
   return '<div class="eco-tart"></div>';
@@ -27424,7 +27423,7 @@ var ANIMAL_STICKER={
 };
 /* 이모지 헬퍼 — 동물 키('dog:like')는 <img>, (레거시 캐릭터 SVG는 CHAR_SVG 폴백) */
 function svgEmoji(key){
-  if(ANIMAL_STICKER[key]) return '<img src="'+ANIMAL_STICKER[key]+'" class="rx-animal-img rx-a-'+key.split(':')[0]+'" alt="" loading="eager" decoding="async">';
+  if(ANIMAL_STICKER[key]) return '<img src="'+_reactionSrc(key)+'" class="rx-animal-img rx-a-'+key.split(':')[0]+'" alt="" loading="eager" decoding="async">';
   return (typeof CHAR_SVG!=='undefined' && CHAR_SVG[key])||'';
 }
 /* 스토어 이모지·배너 이미지 프리로드 — 원격 CDN 이미지라 처음 볼 때 로딩 지연. 미리 받아 캐시. */
@@ -27433,7 +27432,7 @@ function preloadStoreAssets(){
   if(_storeAssetsPreloaded)return; _storeAssetsPreloaded=true;
   try{
     var urls=[];
-    if(typeof ANIMAL_STICKER!=='undefined'){ for(var k in ANIMAL_STICKER){ if(ANIMAL_STICKER[k])urls.push(ANIMAL_STICKER[k]); } }
+    if(typeof ANIMAL_STICKER!=='undefined'){ for(var k in ANIMAL_STICKER){ if(ANIMAL_STICKER[k])urls.push(_reactionSrc(k)); } }
     if(typeof CPACK_HERO_IMG!=='undefined'&&CPACK_HERO_IMG)urls.push(CPACK_HERO_IMG);
     if(typeof EMOJI_HERO_IMG!=='undefined'&&EMOJI_HERO_IMG)urls.push(EMOJI_HERO_IMG);
     // (SEAL_HERO_IMG는 테마 탭 히어로 제거로 더 이상 화면에 안 뜸 → 프리로드 제외) [2026-08-19]
@@ -30194,9 +30193,9 @@ function renderStoreStickers(){
   const packs=_stickerPacks();
   const prem=(typeof isEffectivePremium==='function')&&isEffectivePremium();
   let html=`<div class="store-sticker-hero">
-    <div class="sfh-eyebrow">NEW &middot; STICKER</div>
-    <div class="sfh-title">배경에 붙이는 스티커</div>
-    <div class="sfh-desc">우리 방 달력 배경 위에 마음껏 꾸며보세요</div>
+    <div class="sfh-eyebrow">스티커 ${packs.length}묶음</div>
+    <div class="sfh-title" style="display:flex;align-items:center;justify-content:space-between">달력에 붙이는 하루<img width="70" height="70" src="themes/friends/campnight_camp_cuddle.png" alt=""></div>
+    <div class="sfh-desc">마음에 드는 그림을 골라 우리 방 달력을 꾸며요.</div>
     <div class="sfh-steps">
       <div class="sfh-step"><span class="sfh-num">1</span><span class="sfh-stxt"><b>묶음 고르기</b> — 아래에서 쓰고 싶은 묶음의 <b>사용하기</b>를 눌러요.</span></div>
       <div class="sfh-step"><span class="sfh-num">2</span><span class="sfh-stxt"><b>배경에 붙이기</b> — 달력에서 날짜를 열고 오른쪽 위 <b>태그 버튼</b> → <b>스티커 탭</b>에서 원하는 스티커를 탭해요.</span></div>
@@ -30209,14 +30208,14 @@ function renderStoreStickers(){
     const inUse=isStickerPackInUse(p.k);
     const rep=p.items[0]?p.items[0].u:'';
     const prev=p.items.slice(1,5).map(function(it){
-      return '<i class="rsp-mini" style="background-image:url(&quot;'+it.u+'&quot;)"></i>'; }).join('');
+      return '<i class="rsp-mini" style="background-image:url(&quot;'+_displaySticker(it.u)+'&quot;)"></i>'; }).join('');
     const btn=inUse
       ? '<button class="pack-btn pack-btn-using" onclick="event.stopPropagation();onStickerPackLock(\''+p.k+'\')">'+(prem?'사용 중':'보유')+'</button>'
       : (prem
           ? '<button class="pack-btn pack-btn-try" onclick="event.stopPropagation();useStickerPack(\''+p.k+'\')">사용하기</button>'
           : _lockedBtnHTML('sticker',p.k,'','event.stopPropagation();useStickerPack(\''+p.k+'\')'));
     return '<div class="ep-row rsp-row" onclick="openStickerPackDetail(\''+p.k+'\')">'
-      +'<div class="ep-th rsp-th"><i class="rsp-art" style="background-image:url(&quot;'+rep+'&quot;)"></i></div>'
+      +'<div class="ep-th rsp-th"><i class="rsp-art" style="background-image:url(&quot;'+_displaySticker(rep)+'&quot;)"></i></div>'
       +'<div class="ep-body">'
       +'<div class="ep-t1">'+escapeHtml(p.n)+'<span class="dh-chip">'+p.items.length+'종</span></div>'
       +'<div class="ep-t2">'+escapeHtml(p.d||'')+'</div>'
@@ -30306,7 +30305,7 @@ function _themeLabel(themeKey){
   return '기본';
 }
 function _ctbThumbStyle(c){
-  var u=c.bg_url||((Array.isArray(c.stickers)&&c.stickers[0])?c.stickers[0].url:'');
+  var u=c.bg_url||((Array.isArray(c.stickers)&&c.stickers[0])?_displaySticker(c.stickers[0].url):'');
   if(!u) return '';
   return ' style="background-image:url(&quot;'+u+'&quot;)'+(c.bg_url?'':';background-size:contain')+'"';
 }
@@ -30349,9 +30348,9 @@ function renderStoreThemes(){
   const body=document.getElementById('storeBody');
   if(!body)return;
   const prem=isEffectivePremium();
-  let html=`<button type="button" class="uri-feature" onclick="onStoreThemeItem('xmas')" aria-label="화이트 크리스마스 미리보기">
+  let html=`<button type="button" class="uri-feature" onclick="onStoreThemeItem('xmas')" aria-label="누니의 눈썰매 미리보기">
     <img src="${NEWTHEMES_HERO_IMG}" alt="">
-    <span><small>WINTER PICK</small><b>화이트<br>크리스마스</b><em>이모지·스티커·<br>컬러 팩도 함께</em></span>
+    <span><small>WINTER PICK</small><b>누니의<br>눈썰매</b><em>이모지·스티커·<br>컬러 팩도 함께</em></span>
   </button>`;
   if(_ctbVisible()) html+=`<button type="button" class="uri-create" onclick="openCustomThemeBuilder()">
     <span>나만의 테마 만들기<small>사진과 스티커로 우리 방을 꾸며요</small></span><strong>만들기</strong>
@@ -30367,7 +30366,7 @@ function renderStoreThemes(){
     const colors=[p.accent,p.aL,p.aP].map(c=>'<i style="background:'+c+'"></i>').join('');
     html+=`<button type="button" class="uri-print" data-skin="${k}" onclick="onStoreThemeItem('${k}')"
         style="--paper:${p.bg};--ink:${p.text}" aria-label="${name} ${label} 미리보기">
-      <img alt="" decoding="async" src="${CARD_SKINS[k].img}">
+      <img alt="" decoding="async" src="${k==='mono'?SEAL_SETS[k].img:CARD_SKINS[k].img}">
       <b>${name}</b><span><span class="uri-swatches" aria-hidden="true">${colors}</span>
       <strong>${price?'<i class="coin-ico"></i>'+price:label==='프리미엄'?'<span class="pack-btn-lock">🔒</span>'+label:label}</strong></span>
     </button>`;
@@ -30521,6 +30520,7 @@ function openSkinPreview(k){
   if(!k) return;
   _skpKey=k;
   var nm=document.getElementById('skpName'); if(nm) nm.textContent=_setDisplayName(k);
+  document.getElementById('skpDescription').textContent=CARD_SKINS[k]?.desc||'프로필 + 테마 · 캘린더에 이렇게 적용돼요';
   var ph=document.getElementById('skpPhone');
   if(ph){
     var _skc=(_skinCT(k)||{}).cls;
@@ -30748,14 +30748,15 @@ async function applyTextTheme(key){
 }
 
 /* ── 이모지 팩 (캐릭터 미리보기 — 곧 일정 반응에 적용) ── */
-var EMOJI_HERO_IMG='https://bgqzkkaslqchbovzrkao.supabase.co/storage/v1/object/public/theme-assets/bg/7b1e0cb3d38befbc.jpg';
+var EMOJI_HERO_IMG='themes/friends/rabbit_love.png';
 function renderStoreEmoji(){
   const body=document.getElementById('storeBody');
   if(!body)return;
-  let html=`<div class="store-emoji-hero" style="background-image:url('${EMOJI_HERO_IMG}')">
-    <div class="sfh-eyebrow">NEW · ANIMAL STICKERS</div>
-    <div class="sfh-title">동물 친구들의<br>귀여운 반응 이모지</div>
-    <div class="sfh-desc">일정에 콕 찍는 ${STORE_EMOJI.length}가지 캐릭터 팩</div>
+  let html=`<div class="store-emoji-hero">
+    <div><div class="sfh-eyebrow">오늘의 표정</div>
+    <div class="sfh-title">말 대신 하트 꾹</div>
+    <div class="sfh-desc">일정에 마음을 남기는 이모지 ${STORE_EMOJI.length}묶음</div></div>
+    <img src="${EMOJI_HERO_IMG}" alt="">
   </div>`;
   html+='<div class="store-section-title">캐릭터 이모지 <small>CHARACTER PACK</small></div>';
   // 카카오샵식 리스트: 한 팩=한 행(대표 스티커 74px + 풀 타이틀 + 부제 + 상태 pill). 행 탭=상세 시트.
@@ -31824,7 +31825,7 @@ function renderDhmStickers(){
     mine.innerHTML = (vis.length
       ? vis.map(function(i){ var st=list[i];
           return '<button type="button" class="rs-mine-cell" onclick="rsRemoveAt('+i+')" title="탭하면 뗍니다">'
-            +'<i style="background-image:url(&quot;'+st.url+'&quot;)"></i><span>떼기</span></button>'; }).join('')
+            +'<i style="background-image:url(&quot;'+_displaySticker(st.url)+'&quot;)"></i><span>떼기</span></button>'; }).join('')
       : (hid ? '' : '<div class="rs-empty">아직 붙인 스티커가 없어요</div>'))
       + (hid ? '<div class="rs-empty">구독이 끝나 스티커 '+hid+'개를 숨겨 두었어요 · 다시 구독하면 그대로 보여요</div>' : '');
   }
@@ -31841,7 +31842,7 @@ function renderDhmStickers(){
     if(!pk){ grid.innerHTML='<div class="rs-empty">스토어 &gt; 스티커에서 묶음을 골라주세요</div>'; return; }
     grid.innerHTML=(pk?pk.items:[]).map(function(it){
       return '<button type="button" class="ctb-stcell" onclick="rsAddFromSheet(&quot;'+it.u+'&quot;)">'
-        +'<i style="background-image:url(&quot;'+it.u+'&quot;)"></i><span>'+escapeHtml(it.n)+'</span></button>'; }).join('');
+        +'<i style="background-image:url(&quot;'+_displaySticker(it.u)+'&quot;)"></i><span>'+escapeHtml(it.n)+'</span></button>'; }).join('');
   }
 }
 window.setRsPack=function(k){ _rsPack=k; renderDhmStickers(); };
@@ -32041,7 +32042,7 @@ function openCharDetail(charKey){
   // 상세 타이틀=스토어 풀 타이틀(카카오식 문구), 없으면 짧은 캐릭터 이름
   const _packEntry=(typeof STORE_EMOJI!=='undefined')&&STORE_EMOJI.find(p=>p.key===charKey);
   document.getElementById('charDetailTitle').textContent=(_packEntry&&_packEntry.name)||meta.name;
-  document.getElementById('charDetailSub').textContent=`${meta.identity} · ${meta.desc}`;
+  document.getElementById('charDetailSub').textContent=(_packEntry&&_packEntry.desc)||`${meta.identity} · ${meta.desc}`;
   document.getElementById('charDetailGrid').innerHTML=cells;
   // 체험 버튼 동적 렌더링
   const btnEl=document.getElementById('charDetailUnlockBtn');
@@ -32277,7 +32278,10 @@ const ROOM_CHAR_THEME={
   koi:{theme:'koi', cls:'rc-koi', mascot:'https://bgqzkkaslqchbovzrkao.supabase.co/storage/v1/object/public/theme-assets/bg/282ed97f997f886b.png', bgScene:'https://d8j0ntlcm91z4.cloudfront.net/user_3EyeZao5gPjop5GdbH5lUnzm1RT/hf_20260725_113410_5f9c78c2-4d14-4318-a86c-bbd425a17182_min.webp', charInScene:true}
 };
 /* 기존 키·무료/보유 판정은 유지. 새 그림이 있는 세트만 변경한다. */
-const _folioY={xmas:100,garden:100,camp:100,mono:0,a_cat:100,a_rabbit:0,a_bear:100,a_fox:100,a_monkey:0,a_mouse:100,a_chicken:100,a_dino:100,c_gaegu:0,nabi:0,moon:0,daisy:100,star:100,koi:100};
+// 원래 고양이와 방 카드의 사본. mono는 기존 zoom과 plain 달력을 그대로 쓴다.
+SEAL_SETS.mono.img='themes/folio/mono-seal.png';
+CARD_SKINS.mono.img='themes/folio/mono-card.jpg';
+const _folioY={xmas:100,garden:100,camp:100,a_cat:100,a_rabbit:0,a_bear:100,a_fox:100,a_monkey:0,a_mouse:100,a_chicken:100,a_dino:100,c_gaegu:0,nabi:0,moon:0,daisy:100,star:100,koi:100};
 for(const k of Object.keys(_folioY)){
   const ct=ROOM_CHAR_THEME[k], img='themes/folio/'+k+'.webp';
   ct.artY=_folioY[k]+'%';
@@ -32413,7 +32417,7 @@ function renderRoomStickers(){
   layer.innerHTML=vis.map(function(i){
     var st=list[i];
     return '<div class="rs-sticker'+(_rsEdit&&i===_rsSel?' on':'')+'" data-i="'+i+'" style="left:'+_ctNum(st.x,50)+'%;top:'+_ctNum(st.y,50)+'%;width:'+_ctNum(st.s,20)+'%;'
-      +'transform:translate(-50%,-50%) rotate('+_ctNum(st.r,0)+'deg);background-image:url(&quot;'+st.url+'&quot;)"></div>';
+      +'transform:translate(-50%,-50%) rotate('+_ctNum(st.r,0)+'deg);background-image:url(&quot;'+_displaySticker(st.url)+'&quot;)"></div>';
   }).join('');
   _rsWire();
 }
@@ -32659,7 +32663,7 @@ function _applyRoomCharDecor(ct){
       el.style.width=_ctNum(st.s,24)+'%';
       el.style.transform='translate(-50%,-50%) rotate('+_ctNum(st.r,0)+'deg)';
       el.style.opacity=String(_ctOpacity(st.o==null?100:st.o)/100);
-      el.style.backgroundImage='url("'+st.url+'")';
+      el.style.backgroundImage='url("'+_displaySticker(st.url)+'")';
       d.appendChild(el);
     });
   }
@@ -32707,7 +32711,7 @@ async function applyRoomThemeFor(roomId){
    이미지는 저장 버튼을 눌렀을 때만 올린다(취소해도 저장소에 쓰레기가 안 남게).  */
 /* 기본 제공 스티커 — 사진을 꾸미는 데 쓰는 다이컷 스티커.
    ⚠️ CDN 직참조라 만료되면 깨진다(다른 테마 이미지와 같은 이슈). 저장 시 업로드하지 않고 이 URL 을 그대로 쓴다. */
-/* 기본 다이컷 24종 — g=스티커 묶음(하늘·축하·일상·별밤 캠핑 6종씩). 화살표는 컨셉이 안 맞아 뺐다 [2026-09-23] */
+/* 장식 스티커 36종 — g는 묶음 키, u는 기존 저장·권한 확인용 주소 */
 var CTB_STICKERS=[
   {k:'heart',g:'celebrate',n:'하트',u:'https://bgqzkkaslqchbovzrkao.supabase.co/storage/v1/object/public/theme-assets/ic/39906742cc0b2042.png'},
   {k:'star',g:'sky',n:'별',u:'https://bgqzkkaslqchbovzrkao.supabase.co/storage/v1/object/public/theme-assets/ic/d8b5e180f5bb8249.png'},
@@ -32891,7 +32895,7 @@ function ctbRenderStage(){
     el.setAttribute('data-i',String(i));
     el.style.left=s.x+'%'; el.style.top=s.y+'%'; el.style.width=s.s+'%';
     el.style.transform='translate(-50%,-50%) rotate('+s.r+'deg)';
-    el.style.backgroundImage='url("'+s.url+'")';
+    el.style.backgroundImage='url("'+_displaySticker(s.url)+'")';
     st.appendChild(el);
   });
 }
@@ -33045,7 +33049,7 @@ window.ctbOpacityInput=function(v){
 window.ctbClearBg=function(){ _ctbDraft.bg_url=''; _ctbDraft.bg_blob=null; _ctbDraft.bg_ar=0; _ctbDraft.bg_x=50; _ctbDraft.bg_y=38; _ctbDraft.bg_zoom=116; ctbRenderStage(); ctbSyncBgCtl(); };
 /* ── 파일 선택 ── */
 window.ctbPickBg=function(){ _ctbFileMode='bg'; var f=_ctbEl('ctbFile'); if(f){ f.value=''; f.click(); } };
-/* 스티커 묶음 — 다이컷 3묶음(하늘·축하·일상, 6종씩) + 앱에 이미 있는 캐릭터 팩(테마별).
+/* 스티커 묶음 — 장식 6묶음과 캐릭터 16묶음, 각각 6점.
    ⚠️ 무료 '기본 묶음' 은 없다 — 모든 묶음이 구독 또는 개별 구매(코인)여야 쓸 수 있다. [2026-09-23]
    ⚠️ 캐릭터 팩은 ANIMAL_STICKER/CHAR_META 를 그대로 빌려 쓴다(새로 만들지 않음). */
 var STICKER_BASE_PACKS=[
@@ -33056,9 +33060,95 @@ var STICKER_BASE_PACKS=[
   {k:'celebrate', n:'오늘은 축하해', d:'생일·기념일에 딱 맞는 하트·케이크·폭죽'},
   {k:'daily',     n:'소소한 일상',  d:'커피 한 잔, 음악 한 곡 — 평범해서 좋은 하루'},
 ];
+// 표시 이름과 리소스만 교체한다. 보유 판정과 저장은 기존 키·URL을 사용한다.
+const _storeEdition={
+  theme:{
+    xmas:["누니의 눈썰매", "누니와 루디가 첫눈 위에 썰매 자국을 남겨요."],
+    garden:["잎사귀 한 정거장", "무당이와 팽이가 은방울꽃 아래서 쉬어 가요."],
+    camp:["별빛 아래 불멍", "호숫가에 텐트를 치고 너굴이와 도치가 별을 세요."],
+    a_cat:["코코의 낮잠 상자", "머리에 생선을 얹고도 세상 모르게 쿨쿨."],
+    a_rabbit:["달이의 행운 배송", "네잎클로버를 꼭 쥔 달이가 하늘에서 내려와요."],
+    a_bear:["꿀곰이의 꿀단지", "한 입만 먹는다더니 꿀단지에 쏙 들어갔어요."],
+    a_fox:["여우비의 단풍 판화", "붉은 잉크로 찍어 낸 단풍 아래 꼬리를 말고 잠들어요."],
+    a_monkey:["몽당이의 바나나 숲", "바나나 모자를 쓴 몽당이가 꼬리로 대롱대롱."],
+    a_mouse:["콩이의 치즈달", "보랏빛 밤, 콩이가 치즈 한 조각을 안고 달에 앉았어요."],
+    a_chicken:["꼬꼬의 브런치", "꼬꼬 머리 위에서 병아리가 먼저 인사해요."],
+    a_dino:["두두의 점프 퀘스트", "구름 발판을 뛰어넘어 빨간 사과까지 한 칸 더!"],
+    c_gaegu:["새싹이의 첫 비행", "종이비행기를 타고 블록 마을 위를 날아요."],
+    nabi:["튤립 우체국", "보랏빛 나비가 꽃 사이로 소식을 전해요."],
+    moon:["은빛 항해", "달빛이 수면에 길을 내면 작은 돛단배가 떠나요."],
+    daisy:["데이지 필름", "햇살과 꽃잎 사이로 날아든 꿀벌을 한 컷에 담았어요."],
+    star:["별똥별 달리기", "별 하나가 분홍빛 무지개 꼬리를 끌고 달려요."],
+    koi:["잉어의 물그림자", "먹빛 물결 사이로 비단잉어 한 쌍이 번져요."],
+  },
+  char:{
+    nuni:["누니와 루디의 첫눈", "추워도 같이 놀자! 선물까지 챙겨 왔어."],
+    mudang:["무당이와 팽이의 안부", "쑥쑥 자라라, 오늘도 푹 자라."],
+    camp:["별밤의 너굴이와 도치", "모닥불 앞에서 나누는 여섯 가지 표정."],
+    calli:["한마디면 충분해", "야호부터 인정까지, 말맛 나는 손팻말."],
+    weather:["마음 일기예보", "맑음, 흐림, 가끔은 번개 치는 내 기분."],
+    cat:["코코의 눈치 게임", "관심 없는 척해도 눈빛에 다 써 있어요."],
+    rabbit:["달이의 두근두근", "수줍은 고백도 힘찬 응원도 두 귀가 먼저."],
+    bear:["꿀곰이의 토닥토닥", "지친 날엔 따뜻한 한 잔과 포옹을 보내요."],
+    fox:["여우비의 붉은 잉크", "뾰족한 두 귀 사이에 숨겨 둔 장난기."],
+    monkey:["몽당이의 기분 전환", "방금까지 시무룩했는데 벌써 빵 터졌어요."],
+    mouse:["콩이의 작은 용기", "치즈를 꼭 안고 살금살금 다가가요."],
+    chicken:["꼬꼬의 큰소리", "어깨가 으쓱, 머리 위 병아리도 신났어요."],
+    dino:["두두의 픽셀 플레이", "화가 나도 하트를 보내도 한 칸씩 또렷하게."],
+  },
+  sticker:{
+    xmasday:["누니의 과자 마을", "과자집 창문에 누니가 빼꼼. 트리 옆엔 코코아 한 잔."],
+    gardenday:["팽이의 비밀 화원", "장미 아치에서 벤치까지, 팽이의 산책길을 꾸며요."],
+    campnight:["호숫가 야영 일지", "별이 쏟아지는 밤, 텐트와 모닥불로 야영지를 꾸며요."],
+    sky:["달빛을 기다리며", "한낮의 구름부터 밤하늘의 달까지 모았어요."],
+    celebrate:["반짝반짝 축하 파티", "케이크에 초를 켜고 왕관과 폭죽으로 축하해요."],
+    daily:["취향 수집 노트", "커피 한 잔과 카메라, 좋아하는 노래 한 곡."],
+    dog:["보리의 산책 일지", "산책 갈 땐 신나서 폴짝, 돌아올 땐 헥헥."],
+    tiger:["호담이의 자신감", "왕관을 쓰고 으쓱, 아령을 들고 으쌰."],
+    penguin:["뽀글이의 응원단", "작은 날개로 박수 치고 꽃을 흔들어요."],
+    nuni:["누니의 선물 배달", "모자 쓴 누니와 빨간 코 루디를 겨울 약속 옆에."],
+    mudang:["팽이랑 쑥쑥", "새싹에 물을 주고 단짝과 나란히 낮잠 자요."],
+    camp:["한밤의 캠핑 배지", "별이 뜨면 너굴이와 도치가 하나씩 모은 배지."],
+    calli:["한 줄 응원 문구", "해낸 날엔 갓생, 운 좋은 날엔 럭키비키."],
+    weather:["알록달록 날씨 도장", "비 오는 날엔 빗방울, 갠 날엔 무지개를 붙여요."],
+    cat:["코코의 집사 관찰기", "생선보다 좋은 날도, 눈을 흘기고 싶은 날도."],
+    rabbit:["달이의 행운 부적", "떨리는 약속 곁에 클로버와 응원 꽃을 붙여요."],
+    bear:["꿀곰이의 쉬는 날", "배불리 먹고 졸다가 포근하게 안아 줄게요."],
+    fox:["여우비의 단풍 도장", "주홍빛 꼬리와 잎사귀로 가을을 찍어 보세요."],
+    monkey:["몽당이의 바나나 모자", "바나나를 머리에 얹고 울고 웃는 몽당이."],
+    mouse:["콩이의 치즈 간식", "몰래 한 입, 들키면 깜짝! 간식 시간을 표시해요."],
+    chicken:["꼬꼬와 머리 위 친구", "병아리를 태우고 오늘도 당당하게 출발해요."],
+    dino:["두두의 게임 보드", "좋은 날엔 하트 충전, 힘든 날엔 다시 한 판!"],
+  },
+};
+for(const [key,[name,desc]] of Object.entries(_storeEdition.theme)){
+  for(const row of [CARD_SKINS[key],SEAL_SETS[key]]){
+    if(row) Object.assign(row,{previousName:row.name,name,desc});
+  }
+}
+for(const row of STORE_EMOJI){
+  const copy=_storeEdition.char[row.key];
+  if(copy) Object.assign(row,{previousName:row.name,name:copy[0],desc:copy[1]});
+}
+for(const row of STICKER_BASE_PACKS){
+  const copy=_storeEdition.sticker[row.k];
+  if(copy) Object.assign(row,{previousName:row.n,n:copy[0],d:copy[1]});
+}
+const _stickerAssets=new Map(), _reactionAssets=new Map();
+for(const [key,url] of Object.entries(ANIMAL_STICKER)){
+  if(!_storeEdition.sticker[key.split(':')[0]]) continue;
+  const stem='themes/friends/'+key.replace(':','_');
+  _reactionAssets.set(key,stem+'.png');
+  _stickerAssets.set(url,stem+'_st.png');
+}
+for(const it of CTB_STICKERS){
+  if(_storeEdition.sticker[it.g]) _stickerAssets.set(it.u,'themes/friends/'+it.g+'_'+it.k+'.png');
+}
+function _displaySticker(url){return _stickerAssets.get(url)||url;}
+function _reactionSrc(key){return _reactionAssets.get(key)||ANIMAL_STICKER[key];}
 function _stickerPacks(){
   var packs=STICKER_BASE_PACKS.map(function(b){
-    return {k:b.k, n:b.n, d:b.d, items:CTB_STICKERS.filter(function(x){ return x.g===b.k; }).map(function(x){ return {u:x.u, n:x.n}; })};
+    return {k:b.k, n:b.n, d:b.d, previousName:b.previousName, items:CTB_STICKERS.filter(function(x){ return x.g===b.k; }).map(function(x){ return {u:x.u, n:x.n}; })};
   });
   try{
     Object.keys(CHAR_EXPRESSIONS||{}).forEach(function(ck){
@@ -33067,7 +33157,8 @@ function _stickerPacks(){
         var u=(ANIMAL_STICKER||{})[ck+':'+em];
         return u?{u:u, n:labels[em]||em}:null;
       }).filter(Boolean);
-      if(items.length) packs.push({k:ck, n:meta.name||ck, d:meta.identity||'', items:items});
+      var copy=_storeEdition.sticker[ck]||[meta.name||ck,meta.identity||''];
+      if(items.length) packs.push({k:ck, n:copy[0], d:copy[1], previousName:meta.name, items:items});
     });
   }catch(_){}
   return packs;
@@ -33082,7 +33173,7 @@ function _getRsUnlocks(){
         STICKER_BASE_PACKS.forEach(function(b){ if(nl.indexOf(b.k)<0) nl.push(b.k); }); u.rs=nl;
         try{ localStorage.setItem('uricalv2.unlocks',JSON.stringify(u)); }catch(e2){} }
       return u.rs; } } }catch(e){}
-  return STICKER_BASE_PACKS.map(function(b){ return b.k; });   // 구독자는 처음에 다이컷 3묶음이 켜진 채로 시작
+  return STICKER_BASE_PACKS.map(function(b){ return b.k; });   // 구독자는 처음에 장식 묶음이 켜진 채로 시작
 }
 function _saveRsUnlocks(list){
   try{ var raw=localStorage.getItem('uricalv2.unlocks');
@@ -33131,7 +33222,7 @@ window.openStickerPackDetail=function(k){
   var sb=document.getElementById('stkDetailSub'); if(sb) sb.textContent=p.items.length+'종 · '+(p.d||'');
   var g=document.getElementById('stkDetailGrid');
   if(g) g.innerHTML=p.items.map(function(it){
-    return '<div class="stk-tile"><i style="background-image:url(&quot;'+it.u+'&quot;)"></i><span>'+escapeHtml(it.n)+'</span></div>'; }).join('');
+    return '<div class="stk-tile"><i style="background-image:url(&quot;'+_displaySticker(it.u)+'&quot;)"></i><span>'+escapeHtml(it.n)+'</span></div>'; }).join('');
   _stkDetailRefresh();
   var ov=document.getElementById('stkDetailOverlay'), c=document.getElementById('stkDetailCard');
   if(ov) ov.classList.add('on'); if(c) c.classList.add('on');
@@ -33158,7 +33249,7 @@ window.openCtbStickerPick=function(){
   if(g && !g.dataset.filled){
     g.innerHTML=CTB_STICKERS.map(function(st){
       return '<button type="button" class="ctb-stcell" onclick="ctbAddBuiltinSticker(\''+st.k+'\')">'
-        +'<i style="background-image:url(&quot;'+st.u+'&quot;)"></i><span>'+escapeHtml(st.n)+'</span></button>';
+        +'<i style="background-image:url(&quot;'+_displaySticker(st.u)+'&quot;)"></i><span>'+escapeHtml(st.n)+'</span></button>';
     }).join('');
     g.dataset.filled='1';
   }
