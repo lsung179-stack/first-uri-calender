@@ -3195,12 +3195,12 @@ body.align-right .cal-evbar{text-align:right}
 .cal-echo-fix:active{opacity:.6;transform:scale(.92)}
 .eco-beta{margin-left:auto;margin-right:6px;padding:2px 8px;border-radius:99px;border:1px solid var(--accent);color:var(--accent);font-size:calc(10.5px*var(--fsk,1));font-weight:800;white-space:nowrap}
 .eco-sub{display:block;margin-top:2px;font-family:var(--ff-sans);font-size:calc(11.5px*var(--fsk,1));font-weight:600;color:var(--sub);letter-spacing:0}
-#echoBody{padding:16px 14px 18px}
+#echoBody{padding:16px 14px 18px;overscroll-behavior:contain;overflow-anchor:none}
 .eco-row{display:flex;margin-bottom:10px}
 .eco-row.mine{justify-content:flex-end}
 .eco-bub{max-width:84%;padding:11px 14px;border-radius:16px 16px 16px 4px;background:var(--card);border:0;color:var(--text)}
 .eco-row.mine .eco-bub{background:var(--accent);border-color:transparent;color:#fff;border-radius:16px 16px 4px 16px}
-.eco-text{font-size:calc(14.5px*var(--fsk,1));line-height:1.55;word-break:keep-all;overflow-wrap:anywhere;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.eco-text{font-size:calc(14.5px*var(--fsk,1));line-height:1.55;word-break:keep-all;overflow-wrap:anywhere;-webkit-touch-callout:default;-webkit-user-select:text;user-select:text}
 /* ECHO 대답 — 생각 중(점 셋) → 글자가 차례로 → 목록·버튼이 스르르(2026-12-16) */
 .eco-dots{display:inline-flex;gap:5px;align-items:center;height:22px;vertical-align:middle}
 .eco-dots i{width:7px;height:7px;border-radius:50%;background:var(--sub);opacity:.3;animation:ecoDot 1s infinite ease-in-out}
@@ -3270,13 +3270,17 @@ body[data-theme="camp"] .eco-chips button{color:var(--aL)}
 .eco-in input{flex:1;min-width:0;height:48px;padding:0 14px;border-radius:12px;border:0;background:var(--card);color:var(--text);font-size:calc(16px*var(--fsk,1));font-family:inherit;outline:none}
 .eco-in input:focus{box-shadow:inset 0 0 0 1.5px var(--accent)}
 .eco-in button{width:48px;height:48px;flex-shrink:0;border-radius:12px;border:0;background:var(--accent);color:#fff;font-size:calc(20px*var(--fsk,1));font-weight:700;cursor:pointer}
+/* 말로 하기(2026-12-18, 2.0 _MicBtn 과 같음) — 브라우저 음성 인식이 있을 때만 보임 */
+.eco-in .eco-mic{background:var(--card);color:var(--accent);display:flex;align-items:center;justify-content:center}
+.eco-in .eco-mic[hidden]{display:none}
+.eco-in .eco-mic.on{background:var(--accent);color:#fff;animation:ecoMic .9s ease-in-out infinite alternate}
+@keyframes ecoMic{from{box-shadow:0 0 0 1px rgba(139,58,42,.2)}to{box-shadow:0 0 0 5px rgba(139,58,42,.28)}}
+@media (prefers-reduced-motion:reduce){ .eco-in .eco-mic.on{animation:none} }
 /* ECHO 마스코트 '여운이'(2026-12-17) — 몸·눈·손·점 네 겹을 따로 움직인다. 그림 brand/yeoun/ym-*.webp(420 캔버스, 같은 자리) */
 .ym-slot{--ym:66px;position:absolute;left:50%;top:100%;width:var(--ym);height:var(--ym);transform:translate(-50%,9px);pointer-events:none;z-index:3;filter:drop-shadow(0 6px 9px rgba(0,0,0,.16))}
-@media (max-height:560px){ .ym-slot{--ym:54px} }
 /* 공중에 뜬 여운이(2026-12-17 사용자 "상단에 공간을 아예 차지하지 말고 공중에 떠있는 느낌으로") — 머리줄 선 바로 아래 공중에 뜨고(선과 겹치지 않게 — 사용자 "상단에 선에는 안 겹치게"), 대화는 그 밑으로 스크롤(위쪽이 흐려짐) */
 #echoCard .ann-head{position:relative;z-index:2}
 #echoBody{padding-top:84px;-webkit-mask-image:linear-gradient(to bottom,transparent 18px,#000 88px);mask-image:linear-gradient(to bottom,transparent 18px,#000 88px)}
-@media (max-height:560px){ #echoBody{padding-top:72px;-webkit-mask-image:linear-gradient(to bottom,transparent 18px,#000 76px);mask-image:linear-gradient(to bottom,transparent 18px,#000 76px)} }
 .ym-stage,.ym-tilt,.ym-art,.ym-l,.ym-l>img{position:absolute;inset:0;width:100%;height:100%}
 .ym-stage{position:relative;width:var(--ym);height:var(--ym);transition:opacity .22s}
 .ym-slot:not(.ym-ready) .ym-stage{opacity:0}
@@ -3349,6 +3353,53 @@ body[data-theme="camp"] .eco-chips button{color:var(--aL)}
 @keyframes ym-pop{0%{transform:none}15%{transform:translateY(1%) scale(1.1,.9)}50%{transform:translateY(-16%) scale(.96,1.05)}85%{transform:translateY(1%) scale(1.06,.94)}100%{transform:none}}
 @keyframes ym-drop{0%{transform:none}30%{transform:translateY(4%) scale(1.1,.88)}50%{transform:translateY(-3%)}68%{transform:translateY(1.5%) scale(1.05,.95)}84%{transform:translateY(-1%)}100%{transform:none}}
 @keyframes ym-shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-2.5%)}50%{transform:translateX(2%)}75%{transform:translateX(-1%)}}
+/* 찌르기(2026-12-18 사용자 "여운이를 클릭하면 아파하거나 부끄러워 하거나 자꾸 찌르면 화를") — 2.0 echo_mascot.dart YmPulse.ouch/shy/angry 와 같은 동작 */
+.ym-slot .ym-stage{pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ym-fx{position:absolute;inset:0;pointer-events:none}
+.ym-fx>*{position:absolute;opacity:0;transition:opacity .18s}
+.ym-blush{left:42%;top:55.5%;width:8.5%;height:4.5%;border-radius:50%;background:#FF7E8F;filter:blur(calc(var(--ym)*.018))}
+.ym-blush.r{left:61.2%;top:55.5%}
+.ym-mark{left:64.5%;top:27.5%;width:11%;height:11%}
+.ym-mark>svg,.ym-star>svg{display:block;width:100%;height:100%}
+.ym-star{inset:0;width:100%;height:100%}
+.ym-star>svg{position:absolute;left:55.6%;top:17.6%;width:8.8%;height:8.8%}
+.ym-say{position:absolute;left:86%;top:2%;white-space:nowrap;padding:5px 10px;border-radius:12px 12px 12px 3px;background:var(--card);color:var(--text);font-size:calc(12.5px*var(--fsk,1));font-weight:700;line-height:1.2;box-shadow:0 2px 6px rgba(0,0,0,.12);opacity:0;transform:scale(.7);transform-origin:0 100%;transition:opacity .15s,transform .2s cubic-bezier(.3,.8,.3,1.3);pointer-events:none}
+.ym-say.on{opacity:1;transform:scale(1)}
+.ym-say.angry{background:#FFE3E3;color:#D13438}
+.ym-slot[data-p="ouch"] .ym-stage{animation:ym-ouch 1.2s ease-out both}
+.ym-slot[data-p="ouch"] .ym-art{animation:ym-shake .55s ease-in-out both}
+.ym-slot[data-p="ouch"] .ym-tilt{transform:rotate(-6deg)}
+.ym-slot[data-p="ouch"] .ym-eyes>img{transform:scaleY(.25)}
+.ym-slot[data-p="ouch"] .ym-hand{transform:translate(-9%,-15%) rotate(-95deg)}
+.ym-slot[data-p="ouch"] .ym-hand>img{animation:ym-rub .15s ease-in-out infinite alternate}
+.ym-slot[data-p="ouch"] .ym-dot{transform:translate(2%,3%)}
+.ym-slot[data-p="ouch"] .ym-star{opacity:1;animation:ym-orb .9s linear infinite}
+.ym-slot[data-p="ouch"] .ym-star.s2{animation-delay:-.3s}
+.ym-slot[data-p="ouch"] .ym-star.s3{animation-delay:-.6s}
+.ym-slot[data-p="shy"] .ym-tilt{animation:ym-shy .75s ease-in-out infinite}
+.ym-slot[data-p="shy"] .ym-art{transform:scale(1,.975)}
+.ym-slot[data-p="shy"] .ym-eyes{transform:translate(-1.2%,2%)}
+.ym-slot[data-p="shy"] .ym-eyes>img{transform:scaleY(.55)}
+.ym-slot[data-p="shy"] .ym-hand{transform:translate(-6%,-3.5%) rotate(-48deg)}
+.ym-slot[data-p="shy"] .ym-dot{transform:translate(-1.5%,2%)}
+.ym-slot[data-p="shy"] .ym-blush{opacity:1}
+.ym-slot[data-p="angry"] .ym-stage{animation:ym-puff 1.7s ease-out both}
+.ym-slot[data-p="angry"] .ym-art{animation:ym-rage .11s linear 11}
+.ym-slot[data-p="angry"] .ym-eyes{transform:translateY(.6%)}
+.ym-slot[data-p="angry"] .ym-eyes>img{transform:scaleY(.5)}
+.ym-slot[data-p="angry"] .ym-hand{transform:translate(0,-4%) rotate(-30deg)}
+.ym-slot[data-p="angry"] .ym-hand>img{animation:ym-fist .12s ease-in-out 12 alternate}
+.ym-slot[data-p="angry"] .ym-blush{opacity:.55;background:#FF5A5F}
+.ym-slot[data-p="angry"] .ym-mark{opacity:1;animation:ym-markpop .45s cubic-bezier(.3,.8,.3,1.4) both,ym-throb .45s ease-in-out .45s infinite}
+@keyframes ym-ouch{0%{transform:none}8%{transform:translateY(3%) scale(1.12,.84)}25%{transform:translateY(-2%) scale(.96,1.04)}45%{transform:scale(1.02,.98)}60%,100%{transform:none}}
+@keyframes ym-rub{from{transform:rotate(-12deg)}to{transform:rotate(12deg)}}
+@keyframes ym-orb{0%{transform:translate(13%,0)}25%{transform:translate(0,4.5%)}50%{transform:translate(-13%,0)}75%{transform:translate(0,-4.5%)}100%{transform:translate(13%,0)}}
+@keyframes ym-shy{0%,100%{transform:rotate(3deg)}50%{transform:rotate(11deg)}}
+@keyframes ym-puff{0%{transform:none}6%{transform:translateY(-6%)}13%{transform:scale(1.06,.97)}80%{transform:scale(1.06,.97)}100%{transform:none}}
+@keyframes ym-rage{0%,100%{transform:translateX(0)}25%{transform:translateX(-1.8%)}75%{transform:translateX(1.8%)}}
+@keyframes ym-fist{from{transform:translateY(-1.5%)}to{transform:translateY(2%)}}
+@keyframes ym-markpop{0%{transform:scale(0)}55%{transform:scale(1.25)}100%{transform:scale(1)}}
+@keyframes ym-throb{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
 @media (prefers-reduced-motion:reduce){ .ym-slot *{animation:none!important;transition:none!important} }
 .eco-miss{margin-top:6px;text-align:center;font-size:calc(11px*var(--fsk,1));color:var(--mute);line-height:1.5;cursor:pointer;word-break:keep-all}
 .eco-miss u{color:var(--sub)}
@@ -4315,6 +4366,10 @@ body.has-ad .sg-tip{bottom:calc(92px + var(--ad-h) + env(safe-area-inset-bottom)
 .tt-bm{font-size:calc(10.5px*var(--tt-fk));line-height:1.2;color:var(--sub);white-space:nowrap;overflow:hidden;font-variant-numeric:tabular-nums;flex:none}
 .tt-blk.cp .tt-bm{font-size:calc(9.5px*var(--tt-fk))}
 .tt-blk.done .tt-bt{color:var(--mute);text-decoration:line-through}
+.tt-n7 .tt-blk{padding:2px 1px 1px 3px;border-left-width:2px}
+.tt-n7 .tt-blk .tt-bt{font-size:calc(9.5px*var(--tt-fk));letter-spacing:-.3px}
+.tt-n7 .tt-chip{font-size:calc(9px*var(--tt-fk));padding:2px 2px}
+.tt-n7 .tt-hd{font-size:calc(11.5px*var(--tt-fk))}
 .tt-nowl{position:absolute;left:52px;right:6px;height:1.5px;display:flex;pointer-events:none;z-index:2}
 .tt-nowl b{flex:1;background:var(--accent);opacity:.35}
 .tt-nowl b.on{opacity:1}
@@ -6317,13 +6372,13 @@ try{var _cp=window.Capacitor&&window.Capacitor.getPlatform&&window.Capacitor.get
   <div class="mo-handle"></div>
   <div class="mo-title">개인정보처리방침</div>
   <div class="legal-content">
-    <p class="legal-meta">시행일: 2026년 12월 17일</p>
+    <p class="legal-meta">시행일: 2026년 12월 18일</p>
 
     <p>우리 캘린더(이하 "서비스")는 회원의 개인정보를 소중히 다루며, 관련 법령(개인정보 보호법, 정보통신망법, 전자상거래법 등)을 준수합니다.</p>
 
     <h3>1. 수집하는 개인정보 항목</h3>
     <p><b>가입 시 수집</b><br>· 이메일, 비밀번호 (이메일 가입 시)<br>· 이름, 프로필 사진, 카카오 계정 식별자 (카카오 가입 시)</p>
-    <p><b>서비스 이용 중 수집</b><br>· 일정 정보 (제목, 날짜, 시간, 메모, 사진)<br>· 멤버 정보 (색상, 생일 — 선택)<br>· 이모지 반응 기록<br>· 일정 확인 기록 (같은 방 멤버가 올린 일정을 본 시각 — 같은 방 멤버에게만 보임)<br>· 말로 일정 관리(ECHO 베타)에 입력한 문장과 처리 결과 (알아듣는 말 개선용 — 운영자만 보며 계정을 알 수 없게 표시, ECHO 화면에서 끌 수 있음)</p>
+    <p><b>서비스 이용 중 수집</b><br>· 일정 정보 (제목, 날짜, 시간, 메모, 사진)<br>· 멤버 정보 (색상, 생일 — 선택)<br>· 이모지 반응 기록<br>· 일정 확인 기록 (같은 방 멤버가 올린 일정을 본 시각 — 같은 방 멤버에게만 보임)<br>· 말로 일정 관리(ECHO 베타)에 입력한 문장과 처리 결과 (알아듣는 말 개선용 — 운영자만 보며 계정을 알 수 없게 표시, ECHO 화면에서 끌 수 있음)<br>· ECHO 말로 하기(마이크): 목소리는 휴대폰·브라우저의 음성 인식이 글자로 바꾸며, 소리는 저장하거나 우리 서버로 보내지 않습니다. 바뀐 글자는 위 ECHO 문장과 같이 처리합니다.</p>
     <p><b>유료 서비스 이용 시 수집</b><br>· 구독 상태 및 만료일<br>· RevenueCat 구독 식별자 (결제 처리용 ID)<br>· App Store<span class="and-only"> 또는 Google Play</span> 결제 영수증 정보 (카드번호 등 원시 결제 정보는 회사가 저장하지 않습니다)</p>
     <p><b>자동 수집</b><br>· 푸시 알림 토큰<br>· 기기 정보 (User-Agent)<br>· 접속 로그 (변조 방지 목적)<br>· 앱 이용 기록 (가입·방 만들기·일정 추가 같은 기능 사용 여부와 횟수, 앱 버전·기기 종류 — 이름·이메일·일정 내용은 포함하지 않음)<br>· 광고 식별자 (무료 이용 시 광고 표시·앱 사용 통계)</p>
 
@@ -7036,11 +7091,11 @@ try{var _cp=window.Capacitor&&window.Capacitor.getPlatform&&window.Capacitor.get
   <div class="ann-head">
     <button class="ann-back" onclick="closeEcho()" aria-label="뒤로">‹</button>
     <div class="ann-title"><img class="eco-logo eco-logo-h" src="brand/echo-mark.png" alt="" width="26" height="26">ECHO<span class="eco-sub">말로 하는 일정 관리 · 베타</span></div>
-    <div class="ym-slot" id="echoMascot" data-s="idle" aria-hidden="true"><div class="ym-stage"><div class="ym-tilt"><div class="ym-art"><div class="ym-l"><img src="brand/yeoun/ym-body.webp" alt="" draggable="false"></div><div class="ym-l ym-eyes"><img src="brand/yeoun/ym-eyes.webp" alt="" draggable="false"></div><div class="ym-l ym-hand"><img src="brand/yeoun/ym-hand.webp" alt="" draggable="false"></div><div class="ym-l ym-dot"><img src="brand/yeoun/ym-dot.webp" alt="" draggable="false"></div></div></div></div></div>
+    <div class="ym-slot" id="echoMascot" data-s="idle" aria-hidden="true" onclick="_ymPoke()"><div class="ym-stage"><div class="ym-tilt"><div class="ym-art"><div class="ym-l"><img src="brand/yeoun/ym-body.webp" alt="" draggable="false"></div><div class="ym-l ym-eyes"><img src="brand/yeoun/ym-eyes.webp" alt="" draggable="false"></div><div class="ym-l ym-hand"><img src="brand/yeoun/ym-hand.webp" alt="" draggable="false"></div><div class="ym-l ym-dot"><img src="brand/yeoun/ym-dot.webp" alt="" draggable="false"></div><div class="ym-fx"><i class="ym-blush"></i><i class="ym-blush r"></i><i class="ym-mark"><svg viewBox="-10 -10 20 20"><g fill="none" stroke="#E5484D" stroke-width="2.6" stroke-linecap="round"><path d="M2.4 -8Q2.4 -2.4 8 -2.4"/><path d="M8 2.4Q2.4 2.4 2.4 8"/><path d="M-2.4 8Q-2.4 2.4 -8 2.4"/><path d="M-8 -2.4Q-2.4 -2.4 -2.4 -8"/></g></svg></i><b class="ym-star"><svg viewBox="0 0 20 20"><path d="M10 0L12.6 7.4L20 10L12.6 12.6L10 20L7.4 12.6L0 10L7.4 7.4Z" fill="#FFC53D"/></svg></b><b class="ym-star s2"><svg viewBox="0 0 20 20"><path d="M10 0L12.6 7.4L20 10L12.6 12.6L10 20L7.4 12.6L0 10L7.4 7.4Z" fill="#FFC53D"/></svg></b><b class="ym-star s3"><svg viewBox="0 0 20 20"><path d="M10 0L12.6 7.4L20 10L12.6 12.6L10 20L7.4 12.6L0 10L7.4 7.4Z" fill="#FFC53D"/></svg></b></div></div></div></div><div class="ym-say" id="echoMascotSay"></div></div>
   </div>
   <div class="ann-body" id="echoBody"></div>
   <div class="eco-foot" id="echoFoot" hidden>
-    <div class="eco-in"><input id="echoInput" type="text" maxlength="200" enterkeyhint="send" autocomplete="off" placeholder="예: 내일 오후 3시 치과 추가" oninput="_ymTyping()" onkeydown="if(event.key==='Enter'&&!event.isComposing){event.preventDefault();echoSend()}"><button type="button" onclick="echoSend()" aria-label="보내기">↑</button></div>
+    <div class="eco-in"><input id="echoInput" type="text" maxlength="200" enterkeyhint="send" autocomplete="off" placeholder="예: 내일 오후 3시 치과 추가" oninput="_ymTyping()" onkeydown="if(event.key==='Enter'&&!event.isComposing){event.preventDefault();echoSend()}"><button type="button" class="eco-mic" id="echoMic" onclick="echoMic()" aria-label="말로 하기" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button type="button" onclick="echoSend()" aria-label="보내기">↑</button></div>
     <div class="eco-miss" id="echoMiss" onclick="echoToggleMiss()"></div>
   </div>
 </div>
@@ -7132,6 +7187,15 @@ try{var _cp=window.Capacitor&&window.Capacitor.getPlatform&&window.Capacitor.get
       <div class="dm-row" id="defaultViewRow">
         <button class="dm-btn" data-dv="all" onclick="onDefaultViewSelect('all')">전체</button>
         <button class="dm-btn" data-dv="me" onclick="onDefaultViewSelect('me')">내 일정</button>
+      </div>
+    </div>
+<div class="rs-section">
+      <div class="rs-section-title">시간표 '여러 날'</div>
+      <div style="font-size:calc(12px*var(--fsk,1));color:var(--sub);margin-bottom:8px">주간 보기 › 시간표에서 '여러 날'을 누르면 보일 날 수예요</div>
+      <div class="dm-row" id="ttMultiRow">
+        <button class="dm-btn" data-tm="2" onclick="onTtMultiSelect(2)">이틀</button>
+        <button class="dm-btn" data-tm="3" onclick="onTtMultiSelect(3)">3일</button>
+        <button class="dm-btn" data-tm="7" onclick="onTtMultiSelect(7)">일주일</button>
       </div>
     </div>
     </div>
@@ -22687,7 +22751,7 @@ function advSyncSubs(){
   try{ set('advSubFont',_fontScalePct(getFontScale())+'%'); }catch(_){}
   try{ set('advSubDday',_ddRowVisible()?('표시 · '+Math.round(getDdScale()*100)+'%'):'숨김'); }catch(_){}
   try{ const b=getBgK(); set('advSubBg',b===1?'테마 기본':(b===0?'끔':Math.round(b*100)+'%')); }catch(_){}
-  try{ set('advSubCal',(getWeekStartPref()===1?'월요일':'일요일')+' 시작 · 첫 화면 '+(getDefaultViewPref()==='me'?'내 일정':'전체')); }catch(_){}
+  try{ set('advSubCal',(getWeekStartPref()===1?'월요일':'일요일')+' 시작 · 첫 화면 '+(getDefaultViewPref()==='me'?'내 일정':'전체')+' · 시간표 '+_ttMultiLabel(_ttMulti)); }catch(_){}
   try{
     const al={left:'왼쪽',center:'가운데',right:'오른쪽'}[getAlignPref()]||'왼쪽';
     const v=getGridPref('v')==='on', h=getGridPref('h')==='on';
@@ -24616,41 +24680,30 @@ function openEcho(){
   _subScreenEnter();
   _echoEditorResult();
   _ymStart();
-  _echoCopyInit();
-  _echoRender(true);
+  _echoRender(true,true);
+  _echoMicSync();
+  // 키보드가 열려 대화 칸이 줄어도 맨 아래를 보고 있었으면 그대로 맨 아래(한 번만 연결)
+  { const b=document.getElementById('echoBody');
+    if(b&&!b._ecoRO&&window.ResizeObserver){ let h=b.clientHeight; b._ecoRO=new ResizeObserver(()=>{ const nh=b.clientHeight; if(nh===h) return; const near=b.scrollHeight-b.scrollTop-h<40; h=nh; if(near) b.scrollTop=b.scrollHeight; }); b._ecoRO.observe(b); } }
   _echoLoadLex();
   // 사용 통계(관리자 페이지 'ECHO 학습' › 사용 현황) — 어디서 열었는지·프리미엄 여부, 2.0 과 같은 모양
   const from=_echoFrom; _echoFrom='settings';
   try{ _audit('echo.open',{meta:{from:from,app:'pwa',prem:!!isEffectivePremium()}}); }catch(_){}
 }
 let _echoFrom='settings';
-/* 말풍선 꾹 누르면 글자 복사(2026-12-17, 2.0 _bubble onLongPress 와 같음) — 한 번만 연결 */
-function _echoCopyInit(){
-  const card=document.getElementById('echoCard'); if(!card||card._ecoCopy) return;
-  card._ecoCopy=1;
-  let t=0,sx=0,sy=0;
-  const copy=el=>{
-    const txt=String(el.innerText||el.textContent||'').replace(/\u2060/g,'').trim();
-    if(!txt||el.querySelector('.eco-dots')) return;
-    const done=()=>{ try{ navigator.vibrate&&navigator.vibrate(10); }catch(_){} toast('복사했어요'); };
-    try{
-      if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done,()=>{ _echoCopyFallback(txt); done(); });
-      else { _echoCopyFallback(txt); done(); }
-    }catch(_){ _echoCopyFallback(txt); done(); }
-  };
-  const cancel=()=>{ if(t){ clearTimeout(t); t=0; } };
-  card.addEventListener('touchstart',e=>{
-    const el=e.target.closest&&e.target.closest('.eco-text'); cancel(); if(!el) return;
-    const p=e.touches[0]; sx=p.clientX; sy=p.clientY;
-    t=setTimeout(()=>{ t=0; copy(el); },500);
-  },{passive:true});
-  card.addEventListener('touchmove',e=>{ const p=e.touches[0]; if(Math.abs(p.clientX-sx)>8||Math.abs(p.clientY-sy)>8) cancel(); },{passive:true});
-  card.addEventListener('touchend',cancel,{passive:true});
-  card.addEventListener('touchcancel',cancel,{passive:true});
-  card.addEventListener('contextmenu',e=>{ const el=e.target.closest&&e.target.closest('.eco-text'); if(!el) return; e.preventDefault(); if(!('ontouchstart' in window)) copy(el); });
-}
-function _echoCopyFallback(txt){
-  try{ const ta=document.createElement('textarea'); ta.value=txt; ta.setAttribute('readonly',''); ta.style.cssText='position:fixed;left:-9999px;top:0;opacity:0'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }catch(_){}
+/* 말풍선 글자는 휴대폰 기본 글자 고르기로 복사(2026-12-18 — 사용자 "전체복사가 아니라 사진처럼", 2.0 SelectionArea 와 같음) */
+/* 맨 아래로 — 한 프레임에 한 번, 정확히 끝까지(넘치게 굴리면 iOS 가 튕긴다), 가까우면 부드럽게(2026-12-18 꿀렁임 수정) */
+function _echoScrollEnd(smooth){
+  if(!_echo||_echo._scQ) return;
+  _echo._scQ=1;
+  requestAnimationFrame(()=>{
+    if(_echo) _echo._scQ=0;
+    const body=document.getElementById('echoBody'); if(!body) return;
+    const max=Math.max(0,body.scrollHeight-body.clientHeight), gap=max-body.scrollTop;
+    if(Math.abs(gap)<=1) return;
+    if(!smooth||gap<0||gap>1400||!_echoAnimOn()) body.scrollTop=max;
+    else body.scrollTo({top:max,behavior:'smooth'});
+  });
 }
 /* 수정 창에서 돌아왔을 때 — 저장했으면 '저장했어요', 그냥 닫았으면 '저장하지 않았어요'(카드가 '처리했어요'로 남지 않게) */
 function _echoEditorResult(){
@@ -24713,6 +24766,29 @@ function _ymPulse(p){
   clearTimeout(_ym.pT); el.dataset.p=p;
   _ym.pT=setTimeout(()=>{ delete el.dataset.p; },{wave:1900,happy:900,oops:1300,jump:1000}[p]||1000);
 }
+/* 여운이를 누르면 — 아야/부끄 번갈아(처음은 무작위), 3초 안에 네 번째면 화남. 대답 중이어도 바로. 2.0 _poke 와 같은 규칙·말 */
+const _YM_POKE_SAY={ouch:['아야!','앗, 따가워요','아얏!'],shy:['히잉…','부끄러워요','간지러워요'],angry:['그만 찔러요!','흥!','화났어요!']};
+const _YM_POKE_MS={ouch:1200,shy:1500,angry:1700};
+function _ymPoke(){
+  const el=_ymEl(); if(!el||!_ym.on) return;
+  const cur=el.dataset.p; if(cur==='angry') return;   // 화난 동안엔 못 본 척
+  const now=performance.now();
+  _ym.pokes=(_ym.pokes||[]).filter(x=>now-x<3000); _ym.pokes.push(now);
+  let p;
+  if(_ym.pokes.length>=4){ p='angry'; _ym.pokes=[]; }
+  else p=cur==='ouch'?'shy':(cur==='shy'?'ouch':(Math.random()<.55?'ouch':'shy'));
+  clearTimeout(_ym.pT); delete el.dataset.p; void el.offsetWidth;   // 같은 몸짓도 처음부터 다시
+  el.dataset.p=p; delete el.dataset.look;
+  _ym.pT=setTimeout(()=>{ if(el.dataset.p===p) delete el.dataset.p; },_YM_POKE_MS[p]);
+  const say=document.getElementById('echoMascotSay');
+  if(say){
+    const w=_YM_POKE_SAY[p]; say.textContent=w[Math.floor(Math.random()*w.length)];
+    say.classList.toggle('angry',p==='angry'); say.classList.add('on');
+    clearTimeout(_ym.sayT); _ym.sayT=setTimeout(()=>say.classList.remove('on'),p==='angry'?1650:1200);
+  }
+  try{ navigator.vibrate&&navigator.vibrate(p==='angry'?[18,40,18]:10); }catch(_){}
+}
+window._ymPoke=_ymPoke;
 function _ymBlinkLoop(){
   clearTimeout(_ym.blinkT); if(!_ym.on) return;
   _ym.blinkT=setTimeout(()=>{
@@ -24768,7 +24844,9 @@ function _ymStart(){
 }
 function _ymStop(){
   _ym.on=false;
-  [_ym.wantT,_ym.pT,_ym.blinkT,_ym.lookT,_ym.lookOff,_ym.jumpT].forEach(clearTimeout);
+  if(typeof _echo!=='undefined'&&_echo&&_echo.rec){ try{ _echo.rec.abort(); }catch(_){} _echo.rec=null; }
+  [_ym.wantT,_ym.pT,_ym.blinkT,_ym.lookT,_ym.lookOff,_ym.jumpT,_ym.sayT].forEach(clearTimeout);
+  const say=document.getElementById('echoMascotSay'); if(say) say.classList.remove('on');
 }
 window._ymTyping=_ymTyping;
 
@@ -24792,11 +24870,11 @@ function _echoRunAnim(){
       if(ms>=T.think+T.type+220){
         m.fresh=false;
         if(el){ el.classList.remove('eco-think','eco-typing','eco-shown'); if(txt) txt.innerHTML=_echoTxt(m.text); }
-        body.scrollTop=body.scrollHeight; continue;
+        _echoScrollEnd(true); continue;
       }
       more=true;
       if(!el||!txt||ms<T.think) continue;
-      if(el.classList.contains('eco-think')){ el.classList.remove('eco-think'); el.classList.add('eco-typing'); el._k=-1; requestAnimationFrame(()=>{ body.scrollTop=body.scrollHeight; }); }
+      if(el.classList.contains('eco-think')){ el.classList.remove('eco-think'); el.classList.add('eco-typing'); el._k=-1; _echoScrollEnd(true); }
       else if(!el.classList.contains('eco-typing')){ el.classList.add('eco-typing'); el._k=-1; }
       const ch=[...String(m.text||'')], k=Math.round(Math.min(1,(ms-T.think)/T.type)*ch.length);
       if(k!==el._k){ el._k=k; txt.innerHTML=_echoTxt(ch.slice(0,k).join(''))+(k<ch.length?'<span class="eco-ghost">'+_echoTxt(ch.slice(k).join(''))+'</span>':''); }
@@ -24965,7 +25043,7 @@ function _echoMsgHTML(m,i){
   if(m.fresh) return `<div class="eco-row eco-think" data-eid="${m.eid||0}"><div class="eco-bub${m.tiles?' wide':''}"><div class="eco-text"><span class="eco-dots"><i></i><i></i><i></i></span></div>${x}</div></div>`;
   return `<div class="eco-row${m.mine?' mine':''}" data-eid="${m.eid||0}"><div class="eco-bub${m.tiles?' wide':''}"><div class="eco-text">${_echoTxt(m.text)}</div>${x}</div></div>`;
 }
-function _echoRender(scroll){
+function _echoRender(scroll,instant){
   const body=document.getElementById('echoBody'), foot=document.getElementById('echoFoot');
   if(!body) return;
   const prem=isEffectivePremium();
@@ -24979,7 +25057,7 @@ function _echoRender(scroll){
   body.innerHTML='<div class="eco-chat">'+_echo.msgs.map(_echoMsgHTML).join('')+'</div>';
   const on=_echoMissOn();
   document.getElementById('echoMiss').innerHTML=on?'ECHO 대화는 더 잘 알아듣게 고치는 데 쓰여요(90일 뒤 삭제) · <u>끄기</u>':'ECHO 대화를 저장하지 않아요 · <u>켜기</u>';
-  if(scroll) requestAnimationFrame(()=>{ body.scrollTop=body.scrollHeight; });
+  if(scroll){ if(instant) body.scrollTop=body.scrollHeight; _echoScrollEnd(!instant); }
   if(_echo.msgs.some(m=>m.fresh)) _echoRunAnim(); else _ymWant(null);
 }
 function echoToggleMiss(){
@@ -25011,6 +25089,28 @@ function echoSend(){
   _echoHandle(raw);
 }
 window.echoSend=echoSend;
+/* 말로 하기 — 브라우저 음성 인식(Web Speech, 한국어). 들리는 말을 입력 칸에 보여 주고 말이 멈추면 보낸다. 소리는 우리 서버로 보내지 않는다. */
+function _echoSR(){ /* 옛 1.x 앱 웹뷰는 인식기가 있어도 동작하지 않아 숨김(2.0 앱은 휴대폰 음성 인식) */ if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()) return null; return window.SpeechRecognition||window.webkitSpeechRecognition||null; }
+function _echoMicSync(){ const b=document.getElementById('echoMic'); if(b) b.hidden=!_echoSR(); }
+function echoMic(){
+  const SR=_echoSR(); if(!SR||!_echo) return;
+  if(_echo.rec){ try{ _echo.rec.stop(); }catch(_){} return; }
+  if(_echo.busy) return;
+  const inp=document.getElementById('echoInput'), btn=document.getElementById('echoMic');
+  let rec; try{ rec=new SR(); }catch(_){ toast('이 브라우저에선 말로 하기를 쓸 수 없어요'); return; }
+  rec.lang='ko-KR'; rec.interimResults=true; rec.continuous=false; rec.maxAlternatives=1;
+  let heard='', sent=false;
+  const end=()=>{ if(_echo&&_echo.rec===rec) _echo.rec=null; if(btn){ btn.classList.remove('on'); btn.setAttribute('aria-label','말로 하기'); } if(inp) inp.placeholder='예: 내일 오후 3시 치과 추가'; };
+  rec.onresult=e=>{ let t=''; for(let i=0;i<e.results.length;i++) t+=e.results[i][0].transcript; heard=t.trim(); if(inp) inp.value=heard; };
+  rec.onerror=e=>{ const er=e&&e.error; end(); if(er==='not-allowed'||er==='service-not-allowed') toast('마이크 권한을 켜 주세요'); else if(er!=='aborted'&&er!=='no-speech') toast('잘 듣지 못했어요. 마이크를 눌러 다시 말해 주세요'); };
+  rec.onend=()=>{ end(); if(!sent&&heard){ sent=true; echoSend(); } else if(!heard) _ymWant(null); };
+  _echo.rec=rec;
+  if(inp){ inp.value=''; inp.blur(); inp.placeholder='듣고 있어요… 말씀하세요'; }
+  if(btn){ btn.classList.add('on'); btn.setAttribute('aria-label','말하기 끝내기'); }
+  _ymWant('think');
+  try{ rec.start(); }catch(_){ end(); }
+}
+window.echoMic=echoMic;
 function _echoHandle(raw){
   if(!_currentRoom||!_currentUser){ _echoReply('방에 들어간 뒤에 쓸 수 있어요.'); return; }
   const u=ECHO_LEARN.understand(raw,new Date(),_echoLex);
@@ -26854,6 +26954,7 @@ function openAdvSettings(){
   // 토글 상태 동기화 (시트 안에 있는 모든 컨트롤)
   try{ syncFontSizeButtons(); }catch(_){}
   try{ syncWeekStartButtons(); }catch(_){}
+  try{ syncTtMultiButtons(); }catch(_){}
   try{ syncAlignButtons(); }catch(_){}
   try{ syncGridButtons(); }catch(_){}
   try{ syncDefaultViewButtons(); }catch(_){}
@@ -37056,9 +37157,24 @@ window._echoInboxTry=_echoInboxTry;
    ════════════════════════════════════════════════════════════ */
 let _wkStyle=(function(){ try{ return localStorage.getItem('uricalv2.calWeekStyle')==='time'?'time':'list'; }catch(_){ return 'list'; } })();
 let _ttDay=null;            // 시간표 맨 앞에 보이는 날(Date) — 보일 때 항상 정해 둠
-let _ttDays=(function(){ try{ return localStorage.getItem('uricalv2.calTtDays')==='1'?1:2; }catch(_){ return 2; } })();   // 이틀(기본)·하루 — 아이폰 캘린더처럼, 2.0 과 같은 키
+// '여러 날' = 이틀(기본)·3일·일주일 — 고급 설정 › 달력 보기(2026-12-18 사용자 "이틀로할지 3일로 할지 일주일 다 표시할지"), 2.0 과 같은 키
+let _ttMulti=(function(){ try{ const v=localStorage.getItem('uricalv2.calTtMulti'); return v==='3'?3:(v==='7'?7:2); }catch(_){ return 2; } })();
+let _ttDays=(function(){ try{ return localStorage.getItem('uricalv2.calTtDays')==='1'?1:_ttMulti; }catch(_){ return _ttMulti; } })();   // 하루(1) 또는 여러 날(_ttMulti) — 2.0 과 같은 키
+function _ttMultiLabel(n){ return n===7?'일주일':(n===3?'3일':'이틀'); }
+function onTtMultiSelect(n){
+  _ttMulti=(n===3||n===7)?n:2;
+  try{ localStorage.setItem('uricalv2.calTtMulti',String(_ttMulti)); }catch(_){}
+  if(_ttDays!==1){ _ttDays=_ttMulti; if(_ttDay) _ttDay=_ttMulti===7?_wkStartOf(_ttDay):_ttDay; _ttScrolledFor=''; try{ _calApplyView(); }catch(_){} }
+  syncTtMultiButtons();
+  try{ advSyncSubs(); }catch(_){}
+}
+function syncTtMultiButtons(){
+  const row=document.getElementById('ttMultiRow'); if(!row) return;
+  row.querySelectorAll('.dm-btn').forEach(function(b){ b.classList.toggle('on',b.dataset.tm===String(_ttMulti)); });
+}
+window.onTtMultiSelect=onTtMultiSelect;
 function _ttDay0(d){ return new Date(d.getFullYear(),d.getMonth(),d.getDate()); }
-function _ttFirstIn(st){ const t=_ttDay0(new Date()); return (st&&t>=st&&t<_wkAdd(st,7))?t:st; }   // 그 주에 오늘이 있으면 오늘부터
+function _ttFirstIn(st){ if(_ttDays===7) return st; const t=_ttDay0(new Date()); return (st&&t>=st&&t<_wkAdd(st,7))?t:st; }   // 그 주에 오늘이 있으면 오늘부터(일주일이면 그 주 첫날부터)
 function _ttShows(d){ if(!_ttDay) return false; const x=_ttDay0(d); return x>=_ttDay && x<_wkAdd(_ttDay,_ttDays); }
 let _ttScrolledFor='';      // 처음 보일 시각으로 맞춘 주·날
 let _ttItems={};            // 날짜 → 그 칸 항목(누를 때 찾기)
@@ -37094,21 +37210,23 @@ function setWeekStyle(v){
   if(_calView!=='week') setCalView('week'); else _calApplyView();
 }
 function setTtRange(v){
-  _ttDays=(v==='day')?1:2;
-  try{ localStorage.setItem('uricalv2.calTtDays',String(_ttDays)); }catch(_){}
+  _ttDays=(v==='day')?1:_ttMulti;
+  try{ localStorage.setItem('uricalv2.calTtDays',_ttDays===1?'1':'2'); }catch(_){}
   if(!_ttDay) _ttDay=_ttFirstIn(_wkStart);
+  else if(_ttDays===7) _ttDay=_wkStartOf(_ttDay);
   _ttScrolledFor='';
   _calApplyView();
 }
 /* 맨 위 일주일 띠에서 날 누름 — 그날부터 보기 */
-function _ttPick(key){ _ttDay=parseDateKey(key); _wkStart=_wkStartOf(_ttDay); _wkSyncMonth(); try{ renderMonthly(); }catch(_){ _calApplyView(); } }
+function _ttPick(key){ if(_ttDays===7){ openDateSheet(key); return; }   // 일주일이면 이미 다 보이니 그 날 날짜 시트
+  _ttDay=parseDateKey(key); _wkStart=_wkStartOf(_ttDay); _wkSyncMonth(); try{ renderMonthly(); }catch(_){ _calApplyView(); } }
 /* ECHO '내일 시간표 보여줘' — 그 하루(dayMode) / '이번 주 시간표' — 그 주 이틀(오늘이 있으면 오늘부터) */
 function openTimetable(d,dayMode){
   d=new Date(d.getFullYear(),d.getMonth(),d.getDate());
   _wkStyle='time'; try{ localStorage.setItem('uricalv2.calWeekStyle','time'); }catch(_){}
   if(_calView!=='week'){ _calView='week'; try{ localStorage.setItem('uricalv2.calView','week'); }catch(_){} }
   _wkStart=_wkStartOf(d);
-  _ttDays=dayMode?1:(_ttDays===1?2:_ttDays);   // 하루/주를 말한 대로(기기 설정은 그대로)
+  _ttDays=dayMode?1:_ttMulti;   // 하루/주를 말한 대로(기기 설정은 그대로)
   _ttDay=(!dayMode&&_wkKey(d)===_wkKey(_wkStart))?_ttFirstIn(_wkStart):d;
   _ttScrolledFor=''; _wkSyncMonth();
   try{ renderMonthly(); }catch(_){ _calApplyView(); }
@@ -37168,7 +37286,7 @@ function renderTimetable(){
   days.forEach(function(dd){
     const d=dd.d, dow=d.getDay(), hol=!!HOLIDAYS[dd.key];
     const cls=['tt-hd']; if(dd.key===todayKey) cls.push('today'); else if(dow===0||hol) cls.push('sun'); else if(dow===6) cls.push('sat');
-    const txt=dayMode?(d.getFullYear()+'년 '+(d.getMonth()+1)+'월 '+d.getDate()+'일 '+WEEKDAY_NAMES_FULL[dow]+'요일'):((d.getMonth()+1)+'월 '+d.getDate()+'일 '+WEEKDAY_NAMES_FULL[dow]);
+    const txt=dayMode?(d.getFullYear()+'년 '+(d.getMonth()+1)+'월 '+d.getDate()+'일 '+WEEKDAY_NAMES_FULL[dow]+'요일'):(_ttDays>=7?(d.getDate()+' '+WEEKDAY_NAMES_FULL[dow]):((d.getMonth()+1)+'월 '+d.getDate()+'일 '+WEEKDAY_NAMES_FULL[dow]));
     head+='<div class="'+cls.join(' ')+'" role="button" onclick="_ttHead(\''+dd.key+'\')">'+txt+'</div>';
   });
   head+='</div>';
@@ -37200,7 +37318,7 @@ function renderTimetable(){
     dd.blocks.forEach(function(b){
       const it=b.it, hex=_ttHex(it), rgb=_ttRgb(hex), done=it.kind==='todo'&&!!it.t.is_done;
       const ol=it.kind!=='todo'&&it.ev.bar_style==='outline';
-      const h=(b.e-b.s)/60*hourH-2, cp=b.cols>1, showT=h>=(cp?34:30);
+      const h=(b.e-b.s)/60*hourH-2, cp=b.cols>1||_ttDays>=7, showT=_ttDays<7&&h>=(cp?34:30);
       const title=(it.kind==='todo'?(done?'☑ ':'☐ '):'')+_ttTitle(it);
       const bg=ol?'var(--card)':'linear-gradient(rgba('+rgb+',var(--tt-a)),rgba('+rgb+',var(--tt-a))),var(--card)';
       body+='<div class="tt-blk'+(cp?' cp':'')+(done?' done':'')+'" data-key="'+dd.key+'" data-i="'+idx(dd,it)+'" data-s="'+b.s+'" data-e="'+b.e+'" role="button" aria-label="'+_ttHm(b.s)+'부터 '+_ttHm(b.e)+'까지 '+escapeHtml(title)+'"'
@@ -37220,6 +37338,7 @@ function renderTimetable(){
   body+='</div>';
   const old=box.querySelector('.tt-scroll'), keep=old?old.scrollTop:0;
   if(_ttDrag) return;   // 끄는 중엔 다시 그리지 않는다(1분마다 지금 시각 선)
+  box.classList.toggle('tt-n7',_ttDays>=7);
   box.innerHTML=strip+head+all+'<div class="tt-scroll">'+body+'</div>';
   _ttDragInit();
   const sc=box.querySelector('.tt-scroll');
@@ -37365,7 +37484,7 @@ function _wkStep(n){
   const list=document.getElementById(timeOn?'calTimeTable':'calWeekList');
   if(list) list.classList.add('fading');
   setTimeout(function(){
-    if(timeOn&&_ttDay){ _ttDay=_wkAdd(_ttDay,n*_ttDays); _wkStart=_wkStartOf(_ttDay); }   // 시간표 = 보이는 날 수만큼(이틀/하루)
+    if(timeOn&&_ttDay){ _ttDay=_wkAdd(_ttDay,n*_ttDays); _wkStart=_wkStartOf(_ttDay); }   // 시간표 = 보이는 날 수만큼(이틀·3일·일주일/하루)
     else _wkStart=_wkAdd(_wkStart||_wkStartOf(new Date()),7*n);
     _wkSyncMonth();
     try{ renderMonthly(); }catch(_){}

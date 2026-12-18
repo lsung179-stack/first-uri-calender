@@ -1013,7 +1013,7 @@ async function drawEchoUse(box){
         <div class="bar-day">${i%step===0||i===daily.length-1?esc(d.d):''}</div></div>`).join('')}</div>
     </div>
     <div class="eu-grid">
-      ${box2('어디서 열었나',n(s.opens)?row('달력 위 마크',n(s.from_top),n(s.opens))+row('홈 화면 위젯',n(s.from_widget),n(s.opens))+row('설정 › ECHO',n(s.from_settings),n(s.opens)):'')}
+      ${box2('어디서 열었나',n(s.opens)?row('달력 위 마크',n(s.from_top),n(s.opens))+row('홈 화면 위젯',n(s.from_widget),n(s.opens))+row('여운이 위젯(바로 말하기)',n(s.from_yeoun),n(s.opens))+row('설정 › ECHO',n(s.from_settings),n(s.opens)):'')}
       ${box2('어느 앱에서',n(s.opens)?row('웹(PWA)',n(s.app_pwa),n(s.opens))+row('앱 2.0',n(s.app_20),n(s.opens)):'')}
       ${box2('한 사람이 연 횟수',n(s.open_users)?row('1번',n(s.users_1),n(s.open_users))+row('2~5번',n(s.users_2_5),n(s.open_users))+row('6번 이상',n(s.users_6p),n(s.open_users)):'')}
       ${box2('말한 결과',n(s.msgs)?row('알아들음',n(s.msg_ok),n(s.msgs))+row('못 알아들음',n(s.msg_miss),n(s.msgs))+row('취소',n(s.msg_cancel),n(s.msgs)):'')}
