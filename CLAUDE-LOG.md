@@ -1681,6 +1681,14 @@ ChatGPT·Claude Code 가 비공개 저장소 kwon-network 로 비동기 협업(�
 - 사용자 "여운이 위젯에는 말로일정 넣기 없애고 말풍선만 하나 띄워줘 눌러서 말하기 라고 넣어주고 누르면 여운이가 활성화되면서 움직이고" → 위젯: 강조색 단추 대신 흰 말풍선 '눌러서 말하기'(꼬리는 아래, 여운이 88) — iOS `YeounWidgetView`·`YeounBubbleTail` / Android `widget_yeoun.xml`(`yw_bubble` + 꼬리 ImageView `yw_tail` = `@drawable/yeoun_bubble_tail` 벡터, 몸통 `yeoun_bubble.xml`), 미리보기 `widget_preview_yeoun.png` 를 실제 렌더로 다시. 위젯 안에선 OS 가 움직임·마이크를 허락하지 않아 **누르면 앱이 열리면서 여운이가 깨어난다**.
 - 새 여운이 상태 **listen**(말로 하기 중 — 마이크 단추·여운이 위젯 모두): 깡총(깨어남) → 살짝 커짐(1.16배, 위 가운데 기준) + 손을 귀 옆으로·위를 봄·끄덕끄덕·점이 소리처럼 콩콩·손 옆 파란 소리 물결 세 겹 + 말풍선 '말씀하세요!'(1.6초). 2.0 `YmState.listen`(`_lis` 커지기, `_PokeFx.waves`) / PWA `.ym-slot[data-s="listen"]`·`.ym-wave`·`ym-nod/ym-cup/ym-beat/ym-wv`, `echoMic` 이 `_ymWant('listen')`+`_ymPulse('jump')`. 그림 확인 `tool/visual/echo_mascot_shot_test.dart`(ym_listen.png), Android 위젯 `tool/widgets/render/run.sh`(yeoun_*).
 
+## 2026-12-18 인스타 릴스 — ECHO 소개(30초)
+- 사용자 "인스타에 올릴 에코 소개 릴스 만들어줘". 1080×1920·30fps·30.6초, 음악은 홍보 페이지 릴스(`lp/reel.mp4`)와 같은 연주곡(두 번 이어 붙여 겹침 1.5초, 끝 1.6초 줄임).
+- 흐름: '일정 넣기, 귀찮으셨죠? / 이제 말만 하세요' + 큰 여운이 손 흔들기 → 휴대폰이 올라오며 실제 ECHO 화면: 인사 → 마이크로 '토요일에 뭐 있어?'(여운이 귀 기울이기) → '내일 오후 3시 치과 추가해줘' → 확인 카드 '넣기' → '회식 30분 전에 알려줘' → '바꾸기' → 여운이 콕 찌르기(부끄부끄) → ECHO 마크·'말로 하는 일정 관리'·'우리 캘린더 프리미엄 · 7일 무료 체험'·'App Store · Play 스토어에서'.
+- 화면은 그림을 따로 그리지 않고 **실제 2.0 ECHO 화면을 움직이는 그대로 1/30초마다 찍음**(여운이 움직임·생각 중 점·글자 차례로 포함): uri-calendar-app `tool/visual/echo_reel_capture_test.dart`(가짜 서버·'우리 가족' 수진·민준·지민, 가짜 음성 인식이 말을 조금씩 넘김 → `build/reel_echo/f_*.png`·큰 여운이 `m_*.png`·누른 자리 `taps.json`) → `tool/visual/echo_reel_render.py OUT.mp4`(Pillow + ffmpeg, 자막·손가락 동그라미·처음/끝 장면). 찌르기 반응은 무작위라 다시 찍으면 자막(`CAP` 마지막 줄)을 맞출 것.
+- 영상 파일은 저장소에 넣지 않음.
+- 같은 날 고침: 끝 화면 e 마크를 'ECHO' 글자와 같은 높이·같은 가운데 줄로(마크 그림 위아래 여백 때문에 떠 보였음). 사용자 요청으로 **'들어가는 법' 두 장면 추가**(34초가 됨) — ① 캘린더 화면 왼쪽 위 파란 e 로고를 콕 ② 설정 › ECHO, 누를 곳을 파란 고리로 먼저 짚음. 실제 앱 전체(MainShell, 기능 안내 촬영 데이터)로 찍음: `tool/visual/echo_reel_entry_capture_test.dart`(→ `e1_*`·`e2_*`·`taps_entry.json`). 대화 장면 인사는 짧게 줄임.
+- 같은 날: 첫 문구를 '일정, 아직도 직접 넣으세요? / 이제 AI에게 요청하세요'로(사용자 요청 — ECHO 는 규칙 기반이라 'AI' 표현 주의를 알림). 지금까지 올린 릴스 4개 썸네일(1080×1920, 격자 3:4 가운데에 핵심): ECHO·홈 위젯·우리 둘·가족/모임/연인 — uri-calendar-app `tool/visual/reel_thumbs.py`(실제 화면 `lp/*.webp`·위젯 렌더 WG_REEL=1·여운이 녹화만, 아직 안 나간 위젯 ECHO 마크는 바탕색으로 덮음).
+
 ## 2026-12-18 — 테마 18종과 방 프로필 미리보기 (개발 브랜치)
 - 작은 원에서도 표정이 보이게 캐릭터를 다시 그리고, 방 배너는 달력의 한 장면을 사용했다. 스토어에서 정사각형 그림과 팔레트, 보유·가격을 같이 확인할 수 있다.
 - 기존 아이콘과 상품 식별자, 기본 6색, 직접 만든 테마, 계정 및 결제 처리는 유지했다. 스토어 안내 2~4단계 그림과 3단계 터치 위치도 동기화했다.
