@@ -4727,6 +4727,42 @@ body[data-theme="mono"] .uni-mini-btn{background:var(--accent);color:#fff}
   .cal-today-btn{bottom:calc(max(20px, 50vh - 422px) + 90px)!important}
 }
 
+/* 테마 일러스트 — 상점·방 프로필·실제 방·미리보기 공통. */
+.uri-collection{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,calc(137px*var(--fsk,1))),1fr));gap:16px 12px}
+.uri-print,.uri-feature,.uri-create{position:relative;display:block;width:100%;overflow:hidden;background:var(--paper,var(--card));padding:0;color:var(--ink,var(--text));text-align:left;font:inherit;border:0;cursor:pointer;border-radius:17px;box-shadow:0 2px 8px #3926160b;transition:transform .18s}
+.uri-print:active,.uri-feature:active,.uri-create:active{transform:scale(.98)}
+.uri-print>img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
+.uri-print>b{display:block;margin:11px 12px 7px;font-size:calc(14.5px*var(--fsk,1));font-weight:750;line-height:1.3;letter-spacing:-.035em;word-break:keep-all}
+.uri-print>span{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;padding:0 12px 13px}
+.uri-swatches,.uri-print strong{display:inline-flex;gap:4px;align-items:center;font-size:calc(12px*var(--fsk,1));font-weight:650}
+.uri-swatches i{width:11px;height:11px;border-radius:50%;box-shadow:inset 0 0 0 1px #0001}
+.uri-feature{display:flex;align-items:center;isolation:isolate;padding:20px;margin:0 0 12px;background:#edf4fb;color:#1c334d;min-height:158px}
+.uri-feature img{position:absolute;right:0;top:0;width:min(48%,170px);height:100%;object-fit:cover;object-position:center bottom;z-index:-1;mask-image:linear-gradient(90deg,transparent,#000 35%);-webkit-mask-image:linear-gradient(90deg,transparent,#000 35%)}
+.uri-feature small{display:block;font-size:calc(10px*var(--fsk,1));color:#9a3937;font-weight:750;letter-spacing:.14em}
+.uri-feature b{display:block;font:700 calc(22px*var(--fsk,1))/1.25 var(--ff-serif,serif);letter-spacing:-.04em;margin:7px 0}
+.uri-feature em{font:500 calc(12px*var(--fsk,1))/1.4 var(--ff-sans,sans-serif);color:#455976}
+.uri-create{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;font-weight:700;font-size:calc(14px*var(--fsk,1));margin-bottom:18px;word-break:keep-all}
+.uri-create small{display:block;margin-top:4px;font-size:calc(12px*var(--fsk,1));font-weight:450;color:var(--sub)}
+.uri-create strong{white-space:nowrap;color:var(--accent);font-size:calc(13px*var(--fsk,1))}
+.rm-uset[data-set] .ep-th{border-radius:50%;width:46px;height:46px;padding:0;overflow:hidden}
+.rm-uset[data-set] .ep-body{text-align:left}
+.rm-uset[data-set] .sealimg,.has-seal img.sealimg[src*="/folio/"]{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.rm-uset[data-set]{padding:12px 14px}
+.rm-uset.on[data-set]{box-shadow:0 0 0 1px var(--accent) inset}
+.rm-cardprev.uri-wide .rm-cardprev-body{flex:0 1 46%}
+.rm-cardprev.uri-wide .rm-cardprev-chev{margin-left:auto}
+.r-card.uri-wide .r-card-name{max-width:70%}
+.r-card.uri-wide .r-card-meta{flex-wrap:wrap;max-width:75%}
+@media(min-width:600px){.uri-collection{grid-template-columns:repeat(auto-fit,minmax(min(100%,184px),1fr))}}
+.uri-wide .rm-bigprev,.uri-wide .r-card-seal{box-shadow:0 0 0 2px #fff9,0 2px 5px #30201022}
+.uri-wide .rm-bpname{font-size:calc(12px*var(--fsk,1));word-break:keep-all}
+.uri-wide.rcs-dark .r-card-meta,.uri-wide.rcs-dark .r-card-meta span,.uri-wide.rcs-dark .rm-bpname{color:#f6efdc!important}
+body .rc-decor .rc-bg.rc-bg-scene.uri-art,.skp-phone .skp-decor .skp-bg.scene.uri-art{
+ background-size:cover;background-position:center var(--art-y,100%);opacity:calc(var(--art-alpha)*var(--bg-k,1));
+ -webkit-mask-image:linear-gradient(#000b, #0006 23%,#0009 54%,#000 79%,#000b);
+ mask-image:linear-gradient(#000b, #0006 23%,#0009 54%,#000 79%,#000b)}
+.skp-phone .skp-decor .skp-bg.scene.uri-art{--bg-k:1}
+@media(max-width:355px){.uri-feature{padding:15px}.uri-feature b{font-size:calc(19px*var(--fsk,1))}}
 </style>
 <script>
 /* viewport 높이 측정 — 갤럭시/아이폰 모두 같은 기준으로 계산 (dvh 의존성 제거) */
@@ -20757,9 +20793,11 @@ CARD_SKINS.c_gaegu={name:'개구쟁이',img:'https://bgqzkkaslqchbovzrkao.supaba
 CARD_SKINS.c_simsul={name:'심술이',img:'https://bgqzkkaslqchbovzrkao.supabase.co/storage/v1/object/public/theme-assets/bg/e63cb6a448474daf.jpg'};
 CARD_SKINS.c_kkalkal={name:'깔깔이',img:'https://bgqzkkaslqchbovzrkao.supabase.co/storage/v1/object/public/theme-assets/bg/72597fcc24f0167c.jpg'};
 const CARD_SKIN_PREM=['xmas', 'garden', 'camp', 'mono', 'a_cat', 'a_rabbit', 'a_bear', 'a_fox', 'a_monkey', 'a_mouse', 'a_chicken', 'a_dino', 'c_gaegu', 'nabi', 'moon', 'daisy', 'star', 'koi'];   // 보리·호담·소녀·소년·눈꽃 제거(2026-07-23, 사용자 요청). CARD_SKINS 데이터는 잔존
-function _cardSkinCls(k){ if(_isCustomSkin(k)) return ' rcs-img'; const sk=k&&CARD_SKINS[k]; if(!sk)return ''; if(sk.char) return ' rcs-char'+(sk.dark?' rcs-dark':''); if(sk.img) return ' rcs-img'+(sk.dark?' rcs-dark':''); return ' rcs-'+k+(sk.dark?' rcs-dark':''); }
+function _cardSkinCls(k){ if(_isCustomSkin(k)) return ' rcs-img'; const sk=k&&CARD_SKINS[k]; if(!sk)return ''; if(sk.char) return ' rcs-char'+(sk.dark?' rcs-dark':''); if(sk.img) return ' rcs-img'+(_folioBanner(k)?' uri-wide':'')+(sk.dark?' rcs-dark':''); return ' rcs-'+k+(sk.dark?' rcs-dark':''); }
 function _cardSkinStyle(k){ if(_isCustomSkin(k)){ var cu=_customThemeOf(k); return (cu&&cu.bg_url)?(' style="'+_ctCardBgStyle({url:cu.bg_url,x:cu.card_x,y:cu.card_y})+'"'):''; }
   const sk=k&&CARD_SKINS[k]; if(!sk)return '';
+  const bg=_folioBanner(k);
+  if(bg)return ' style="background:'+bg+'"';
   if(sk.char){ const g=sk.grad||['#f3e6cf','#e6d3ad']; const bg=sk.scene?('url(&quot;'+sk.scene+'&quot;) center/cover'):('linear-gradient(100deg,'+g[0]+' 0%,'+g[0]+' 40%,'+g[1]+' 100%)'); return ' style="background:url(&quot;'+sk.char+'&quot;) no-repeat right 3% center/auto 94%,'+bg+'"'; }
   return sk.img?(' style="background-image:url(&quot;'+sk.img+'&quot;)"'):''; }
 function _sealSetSvg(key){ const st=SEAL_SETS[key]; return st?'<svg class="sealset" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">'+st.svg+'</svg>':''; }
@@ -20951,7 +20989,9 @@ function _rmSyncPreview(){
   if(cp){
     cp.className='rm-cardprev'+_cardSkinCls(_cardSkin);
     const skk=_cardSkin&&CARD_SKINS[_cardSkin];
-    if(skk&&skk.char){ const g=skk.grad||['#f3e6cf','#e6d3ad']; const bg=skk.scene?('url("'+skk.scene+'") center/cover'):('linear-gradient(100deg,'+g[0]+' 0%,'+g[0]+' 40%,'+g[1]+' 100%)'); cp.style.background='url("'+skk.char+'") no-repeat right 3% center/auto 94%,'+bg; }
+    const banner=_folioBanner(_cardSkin);
+    if(banner) cp.style.background=banner;
+    else if(skk&&skk.char){ const g=skk.grad||['#f3e6cf','#e6d3ad']; const bg=skk.scene?('url("'+skk.scene+'") center/cover'):('linear-gradient(100deg,'+g[0]+' 0%,'+g[0]+' 40%,'+g[1]+' 100%)'); cp.style.background='url("'+skk.char+'") no-repeat right 3% center/auto 94%,'+bg; }
     else if(_isCustomSkin(_cardSkin)){ var cu=_customThemeOf(_cardSkin); cp.style.background='';
       if(cu&&cu.bg_url) _ctCardBgApply(cp,{url:cu.bg_url,x:cu.card_x,y:cu.card_y,z:cu.card_zoom,ar:cu.bg_ar}); else cp.style.backgroundImage=''; }
     else { cp.style.background=''; cp.style.backgroundImage=(skk&&skk.img)?('url("'+skk.img+'")'):''; }
@@ -25965,6 +26005,7 @@ function _echoTiles(cat,items,o){
 }
 function _echoTileArt(cat,k){
   try{
+    if(cat==='theme' && _folioBanner(k)) return `<div class="eco-tart" style="background:url(${CARD_SKINS[k].img}) center ${_folioY[k]}% / cover"></div>`;
     if(cat==='theme') return k==='t_vintage'?'<div class="eco-tart"></div>':`<div class="eco-tart${_cardSkinCls(k)}"${_cardSkinStyle(k)}></div>`;
     if(cat==='color'){ const p=STORE_COLORS.find(x=>x.key===k); return '<div class="eco-tart eco-tsw">'+((p&&p.colors)||[]).slice(0,8).map(c=>`<i style="background:${_safeColor(c)}"></i>`).join('')+'</div>'; }
     if(cat==='font'){ const fam=(TEXT_THEME_FONT[k]||'inherit').replace(/"/g,"'"); return `<div class="eco-tart eco-tfont" style="font-family:${fam}">약속 12</div>`; }
@@ -30308,43 +30349,30 @@ function renderStoreThemes(){
   const body=document.getElementById('storeBody');
   if(!body)return;
   const prem=isEffectivePremium();
-  // 프로필+테마 통합 — 각 항목을 방목록 카드처럼 그 캐릭터의 카드 배경으로 꾸밈(프리미엄 전용).
-  // ⚠️ 커스텀 테마는 아직 테스트 중 — 관리자 계정에만 노출한다(빌드에 들어가도 일반 사용자에겐 안 보임).
-  //    정식 공개할 때 이 _ctbVisible() 게이트만 지우면 된다. [2026-08-24]
-  let html='';
-  if(_ctbVisible()) html+=`<div class="store-custom-hero">
-    <div class="sch-text">
-      <div class="sfh-eyebrow">NEW &middot; MY THEME</div>
-      <div class="sfh-title">나만의 테마 만들기</div>
-      <div class="sfh-desc">사진과 스티커로 우리 방 배경을 직접 꾸며요</div>
-      <button type="button" class="sch-cta" onclick="openCustomThemeBuilder()">만들기</button>
-    </div>
-    <div class="sch-art"><i class="sch-a1"></i><i class="sch-a2"></i><i class="sch-a3"></i></div>
-  </div>`;
-  // 새 테마 출시 배너 — 화이트 크리스마스(2026-11-01, 할로윈+정원 배너 대체). 누르면 그 테마 미리보기
-  html+=`<div class="store-new-hero snh-xmas" style="background-image:url('${NEWTHEMES_HERO_IMG}')">
-    <button type="button" class="snh-zone snh-all" onclick="onStoreThemeItem('xmas')" aria-label="화이트 크리스마스 미리보기"></button>
-    <div class="snh-text">
-      <div class="sfh-eyebrow">NEW &middot; 크리스마스</div>
-      <div class="sfh-title">화이트<br>크리스마스</div>
-      <div class="sfh-desc">이모지·스티커·<br>컬러 팩도 함께</div>
-    </div>
-  </div>`;
+  let html=`<button type="button" class="uri-feature" onclick="onStoreThemeItem('xmas')" aria-label="화이트 크리스마스 미리보기">
+    <img src="${NEWTHEMES_HERO_IMG}" alt="">
+    <span><small>WINTER PICK</small><b>화이트<br>크리스마스</b><em>이모지·스티커·<br>컬러 팩도 함께</em></span>
+  </button>`;
+  if(_ctbVisible()) html+=`<button type="button" class="uri-create" onclick="openCustomThemeBuilder()">
+    <span>나만의 테마 만들기<small>사진과 스티커로 우리 방을 꾸며요</small></span><strong>만들기</strong>
+  </button>`;
   html+=_ctbMyThemesHTML();
-  html+='<div class="store-section-title">프로필 · 테마 <small>PREMIUM SET</small></div>';
+  html+='<div class="store-section-title">프로필 · 테마 <small>'+SEAL_SET_ORDER.length+'종</small></div><div class="uri-collection">';
   SEAL_SET_ORDER.forEach(function(k){
-    const _oc=`event.stopPropagation();onStoreThemeItem('${k}')`;
-    const btn = prem
-      ? `<button class="pack-btn pack-btn-try" onclick="${_oc}">꾸미기</button>`
-      : (_ownsItem('skin',k)
-          ? `<button class="pack-btn pack-btn-using" onclick="${_oc}">보유 · 꾸미기</button>`
-          : _lockedBtnHTML('skin',k,'',_oc));
-    html+=`<div class="store-theme-card${_cardSkinCls(k)}"${_cardSkinStyle(k)} onclick="onStoreThemeItem('${k}')">
-      <div class="stc-body"><div class="stc-name">${escapeHtml(_setDisplayName(k))}</div><div class="stc-sub">프로필 + 테마</div></div>
-      <div class="ep-act">${btn}</div>
-    </div>`;
+    const p=THEMES[_cardSkinTheme(k)]||THEMES.vintage;
+    const owned=_ownsItem('skin',k);
+    const price=(!prem&&!owned&&_coinVisible())?coinPriceOf('skin',k):null;
+    const label=prem?'꾸미기':owned?'보유 · 꾸미기':price?price+'코인':'프리미엄';
+    const name=escapeHtml(_setDisplayName(k));
+    const colors=[p.accent,p.aL,p.aP].map(c=>'<i style="background:'+c+'"></i>').join('');
+    html+=`<button type="button" class="uri-print" data-skin="${k}" onclick="onStoreThemeItem('${k}')"
+        style="--paper:${p.bg};--ink:${p.text}" aria-label="${name} ${label} 미리보기">
+      <img alt="" decoding="async" src="${CARD_SKINS[k].img}">
+      <b>${name}</b><span><span class="uri-swatches" aria-hidden="true">${colors}</span>
+      <strong>${price?'<i class="coin-ico"></i>'+price:label==='프리미엄'?'<span class="pack-btn-lock">🔒</span>'+label:label}</strong></span>
+    </button>`;
   });
-  body.innerHTML=html;
+  body.innerHTML=html+'</div>';
   try{ _applyCustomThumbs(body); }catch(_){}
 }
 function onStoreSealClick(){
@@ -30392,7 +30420,7 @@ function _skpPreloadUrls(){
       var ct=_skinCT(k); if(!ct) return;
       if(ct.bgScene) urls.push(ct.bgScene);
       else if(ct.bg) urls.push(ct.bg);
-      if(ct.mascot) urls.push(ct.mascot);
+      if(ct.profileArt||ct.mascot) urls.push(ct.profileArt||ct.mascot);
       var ic=_skpIcons(ct.cls);
       Object.keys(ic).forEach(function(w){ var m=/url\(["']?([^"')]+)["']?\)/.exec(ic[w]); if(m) urls.push(m[1]); });
     });
@@ -30412,13 +30440,14 @@ function _skpPhoneHTML(k){
   var t=THEMES[themeKey]||THEMES.vintage;
   // 이 상자 안에서만 쓰는 테마 변수(앱 전체 테마는 그대로)
   var vars=Object.assign({},TABBAR_DEFAULTS,t);
+  if(ct.artAlpha){vars['art-alpha']=ct.artAlpha;vars['art-y']=ct.artY;}
   var style=Object.keys(vars).filter(function(x){return x!=='dotRGB';}).map(function(x){return '--'+x+':'+vars[x];}).join(';');
   // 배경 — 실제 캘린더(_applyRoomCharDecor)와 같은 규칙: 씬 사진 > 무늬 > 없음(plain), 씬이 없으면 캐릭터 워터마크
   var bgUrl=ct.bgScene||(ct.bgSvg?('data:image/svg+xml,'+encodeURIComponent(ct.bgSvg)):(ct.bg||''));
   var charWm=ct.mascot&&!ct.charInScene&&!ct.bgScene&&!ct.plain;
   var decor='';
   if(!ct.plain){
-    if(bgUrl) decor+='<div class="skp-bg'+(ct.bgScene?' scene':'')+'" style="background-image:url(&quot;'+escapeHtml(bgUrl)+'&quot;)"></div>';
+    if(bgUrl) decor+='<div class="skp-bg'+(ct.bgScene?' scene':'')+(ct.artAlpha?' uri-art':'')+'" style="background-image:url(&quot;'+escapeHtml(bgUrl)+'&quot;)"></div>';
     if(charWm) decor+='<div class="skp-char" style="background-image:url(&quot;'+escapeHtml(ct.mascot)+'&quot;)"></div>';
   }
   // 이번 달(주 시작은 사용자 설정) — 오늘 표시·공휴일 이름까지 실제 캘린더처럼
@@ -30454,7 +30483,8 @@ function _skpPhoneHTML(k){
     var ic=icons[tb[0]];
     return '<span class="'+(tb[0]==='cal'?'on':'')+'"><i class="ic"'+(ic?' style=\'background-image:'+ic.replace(/'/g,'&#39;')+'\'':'')+'>'+(ic?'':_SKP_TAB_SVG[tb[0]])+'</i>'+tb[1]+'</span>';
   }).join('');
-  var seal=ct.mascot?' style="background-image:url(&quot;'+escapeHtml(ct.mascot)+'&quot;)"':'';
+  var profileArt=ct.profileArt||ct.mascot;
+  var seal=profileArt?' style="background-image:url(&quot;'+escapeHtml(profileArt)+'&quot;)"':'';
   return '<div class="skp-phone-inner'+(ct.cls?' skp-'+escapeHtml(ct.cls):'')+'" style="'+style+'">'
     +'<div class="skp-decor">'+decor+'</div>'
     +'<div class="skp-in">'
@@ -30543,7 +30573,7 @@ function openSealShowcase(){
   },180);
 }
 /* ── 컬러 팩 (곧 출시) ── */
-var NEWTHEMES_HERO_IMG='https://first-uri-calender.vercel.app/themes/xmas/banner.jpg';
+var NEWTHEMES_HERO_IMG='themes/folio/xmas_배경.jpg';
 var GARDEN_HERO_IMG='https://first-uri-calender.vercel.app/themes/garden/banner.jpg';
 var CAMP_HERO_IMG='https://bgqzkkaslqchbovzrkao.supabase.co/storage/v1/object/public/theme-assets/camp/banner.jpg';
 var SEAL_HERO_IMG='https://bgqzkkaslqchbovzrkao.supabase.co/storage/v1/object/public/theme-assets/bg/7de0f3d079820415.jpg';
@@ -32246,6 +32276,25 @@ const ROOM_CHAR_THEME={
   daisy:{theme:'daisy', cls:'rc-daisy', mascot:'https://bgqzkkaslqchbovzrkao.supabase.co/storage/v1/object/public/theme-assets/bg/2de96784acfebd6a.png', bgScene:'https://d8j0ntlcm91z4.cloudfront.net/user_3EyeZao5gPjop5GdbH5lUnzm1RT/hf_20260725_113408_01e0b42b-5b36-4516-b421-a90d8338cbfb_min.webp', charInScene:true},
   koi:{theme:'koi', cls:'rc-koi', mascot:'https://bgqzkkaslqchbovzrkao.supabase.co/storage/v1/object/public/theme-assets/bg/282ed97f997f886b.png', bgScene:'https://d8j0ntlcm91z4.cloudfront.net/user_3EyeZao5gPjop5GdbH5lUnzm1RT/hf_20260725_113410_5f9c78c2-4d14-4318-a86c-bbd425a17182_min.webp', charInScene:true}
 };
+/* 기존 키·무료/보유 판정은 유지. 새 그림이 있는 세트만 변경한다. */
+const _folioY={xmas:100,garden:100,camp:100,mono:0,a_cat:100,a_rabbit:0,a_bear:100,a_fox:100,a_monkey:0,a_mouse:100,a_chicken:100,a_dino:100,c_gaegu:0,nabi:0,moon:0,daisy:100,star:100,koi:100};
+for(const k of Object.keys(_folioY)){
+  const ct=ROOM_CHAR_THEME[k], img='themes/folio/'+k+'.webp';
+  ct.artY=_folioY[k]+'%';
+  ct.profileArt=img; // 원래 mascot은 탭 아이콘·아이콘 고르기에 계속 사용
+  if(!ct.plain){
+    ct.bgScene='themes/folio/'+k+'_배경.jpg';
+    ct.artAlpha=({camp:.54,garden:.32,xmas:.30})[k]||.34;
+  }
+  SEAL_SETS[k].img=img;
+  SEAL_SETS[k].zoom=1;
+  CARD_SKINS[k].img=img;
+}
+function _folioBanner(k){
+  if(!Object.prototype.hasOwnProperty.call(_folioY,k))return '';
+  const p=THEMES[_cardSkinTheme(k)], base=k==='moon'?'#37375b':p.bg;
+  return 'linear-gradient(90deg,'+base+' calc(100% - min(32%, 96px)),'+base+'00 calc(100% - min(24%, 72px))),url(themes/folio/'+k+'_배경.jpg) right '+_folioY[k]+'% / min(32%, 96px) auto no-repeat,'+base;
+}
 /* ── 커스텀 테마(사용자가 만든 테마) ──────────────────────────────
    저장: public.custom_themes(본인만 RLS). 방에 적용할 땐 members.card_skin='custom:<id>'.
    기존 테마와 '같은 통로'로 흐르게 하려고, _skinCT()가 ROOM_CHAR_THEME 항목과 똑같은 모양
@@ -32594,7 +32643,7 @@ function _applyRoomCharDecor(ct){
   var _charWm = ct.mascot && !ct.charInScene && !_bgScene && !ct.plain;
   var _clouds = (_bgScene||ct.custom||ct.plain) ? '' : '<div class="rc-cloud rc-cloud1"></div><div class="rc-cloud rc-cloud2"></div>';
   d.innerHTML=(_bgUrl?('<div class="rc-bg'+(_bgScene?' rc-bg-scene':'')+(ct.custom?' rc-bg-custom':'')+'"></div>'):'')+_clouds+(_charWm?'<div class="rc-char"></div>':'');
-  if(_bgUrl){ var bgEl=d.querySelector('.rc-bg'); if(bgEl) bgEl.style.backgroundImage='url("'+_bgUrl+'")'; }
+  if(_bgUrl){ var bgEl=d.querySelector('.rc-bg'); if(bgEl && ct.artAlpha){ bgEl.classList.add('uri-art'); bgEl.style.setProperty('--art-alpha',ct.artAlpha); bgEl.style.setProperty('--art-y',ct.artY); } if(bgEl) bgEl.style.backgroundImage='url("'+_bgUrl+'")'; }
   if(ct.mascot){ var c=d.querySelector('.rc-char'); if(c) c.style.backgroundImage='url("'+ct.mascot+'")'; document.body.style.setProperty('--rc-char-url','url("'+ct.mascot+'")'); document.body.classList.add('rc-haschar'); }
   // 커스텀 테마 — 배경 진하기는 사용자가 정한 값, 스티커는 %좌표로 배치(화면 크기 무관)
   if(ct.custom){

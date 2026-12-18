@@ -1680,3 +1680,9 @@ ChatGPT·Claude Code 가 비공개 저장소 kwon-network 로 비동기 협업(�
 ## 2026-12-18 — 여운이 위젯을 말풍선 '눌러서 말하기'로 + 말로 하기 중 여운이 '귀 기울이기' 동작 (2.0 + PWA)
 - 사용자 "여운이 위젯에는 말로일정 넣기 없애고 말풍선만 하나 띄워줘 눌러서 말하기 라고 넣어주고 누르면 여운이가 활성화되면서 움직이고" → 위젯: 강조색 단추 대신 흰 말풍선 '눌러서 말하기'(꼬리는 아래, 여운이 88) — iOS `YeounWidgetView`·`YeounBubbleTail` / Android `widget_yeoun.xml`(`yw_bubble` + 꼬리 ImageView `yw_tail` = `@drawable/yeoun_bubble_tail` 벡터, 몸통 `yeoun_bubble.xml`), 미리보기 `widget_preview_yeoun.png` 를 실제 렌더로 다시. 위젯 안에선 OS 가 움직임·마이크를 허락하지 않아 **누르면 앱이 열리면서 여운이가 깨어난다**.
 - 새 여운이 상태 **listen**(말로 하기 중 — 마이크 단추·여운이 위젯 모두): 깡총(깨어남) → 살짝 커짐(1.16배, 위 가운데 기준) + 손을 귀 옆으로·위를 봄·끄덕끄덕·점이 소리처럼 콩콩·손 옆 파란 소리 물결 세 겹 + 말풍선 '말씀하세요!'(1.6초). 2.0 `YmState.listen`(`_lis` 커지기, `_PokeFx.waves`) / PWA `.ym-slot[data-s="listen"]`·`.ym-wave`·`ym-nod/ym-cup/ym-beat/ym-wv`, `echoMic` 이 `_ymWant('listen')`+`_ymPulse('jump')`. 그림 확인 `tool/visual/echo_mascot_shot_test.dart`(ym_listen.png), Android 위젯 `tool/widgets/render/run.sh`(yeoun_*).
+
+## 2026-12-18 — 테마 18종과 방 프로필 미리보기 (개발 브랜치)
+- 작은 원에서도 표정이 보이게 캐릭터를 다시 그리고, 방 배너는 달력의 한 장면을 사용했다. 스토어에서 정사각형 그림과 팔레트, 보유·가격을 같이 확인할 수 있다.
+- 기존 아이콘과 상품 식별자, 기본 6색, 직접 만든 테마, 계정 및 결제 처리는 유지했다. 스토어 안내 2~4단계 그림과 3단계 터치 위치도 동기화했다.
+- 외부 통신을 차단한 Chromium에서 18세트의 스토어 클릭, 보유·미보유·구독 판정, 원형 프로필·배너, 달력 배경 강도, 기존 탭 그림을 확인했다. 실기기 검수 및 배포는 남아 있다.
+- 되돌릴 때 코드·그림·안내가 들어 있는 이 커밋 전체를 되돌린다. DB 변경 없음.

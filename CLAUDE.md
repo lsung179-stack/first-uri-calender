@@ -22,6 +22,11 @@
 - 🧩 **위젯 수정은 iOS와 Android(갤럭시)를 반드시 동시에 수정한다** (사용자 지시, 2026-07-20). 위젯 관련 변경(새 기능·버그수정·UI 조정 등)은 항상 **`widget/ios/UriCalendarWidget.swift`(SwiftUI)** 와 **`widget/android/*`(RemoteViews Java + res)** 둘 다에 반영하고, appstore repo(`www/`·`widget/`)에도 동기한다. 한쪽만 고치면 안 됨. Android는 `/tmp/awstub`로 stub 컴파일 검증, iOS는 오프라인이라 브레이스 균형만 확인.
 
 
+## 테마 그림 관리 (2026-12-18, 개발 브랜치)
+- 스토어 세트 18종은 `themes/folio/<키>.webp`를 원형 프로필·목록에, `<키>_배경.jpg`를 방 배너·달력에 쓴다. `_folioY`가 그림이 있는 위·아래 방향을 정한다. mono 달력은 흰색을 유지한다.
+- `ROOM_CHAR_THEME.mascot`과 기존 탭·기능 아이콘을 그대로 둔다. 새 그림은 `profileArt`에 분리한다. 세트 키, 보유 내역, 구독·코인 조건을 유지한다.
+- 2.0의 `assets/themes/`와 그림을 맞춘다. 안내 캡처와 누르는 위치는 `guide/`에 함께 갱신한다.
+
 ## 프로젝트 개요
 - 한국어 공유 캘린더 앱. **단일 `index.html` SPA**를 Capacitor 8(WebView)로 감싼 구조. 모든 JS/CSS/HTML이 이 한 파일 안에 있음.
 - 백엔드: **Supabase** (Auth, Postgres, RPC). 구독 결제: **RevenueCat** (@revenuecat/purchases-capacitor). 광고: **AdMob** (@capacitor-community/admob) — 하단 배너 1개.
