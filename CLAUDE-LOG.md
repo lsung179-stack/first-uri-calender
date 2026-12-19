@@ -1748,3 +1748,4 @@ ChatGPT·Claude Code 가 비공개 저장소 kwon-network 로 비동기 협업(�
 - PWA: 연동 일정 읽기 전용(`_loadExtLive`·`_extRO` — openEditEvent·deleteEvent·끌어 옮기기·시간표 끌기에서 '연동된 일정이에요' 안내).
 - 개인정보처리방침 3곳: 캘린더 계정 연동 정보(수집·보관·암호화), 시행일 2026-12-19.
 - 남은 것: 시크릿 `EXT_TOKEN_KEY` 입력(사용자), 관리자 계정 실제 연결 시험 뒤 `ext_caldav_on`='true', 구글은 OAuth 검증 뒤.
+- (같은 날 추가) 시크릿 `EXT_TOKEN_KEY` 를 사용자가 대시보드에서 넣음(MCP 저장 창은 Supabase 쪽에서 막혀 있었음). 예약 동기화가 Vault service_role 키로는 401 → 마이그레이션 `ext_cron_secret_check`: Vault 에 `ext_cron_secret`(DB 안 무작위) + service_role 전용 `ext_cron_check(p_secret)`, pg_cron 은 `x-cron-secret` 헤더로 보냄. 함수 묶음 다시 배포.

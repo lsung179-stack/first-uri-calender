@@ -1,5 +1,5 @@
 // ⚠️ 자동 생성 파일 — 고치지 말 것. 원본: uri-calendar-app supabase/functions/ext-account + _shared/ext_server·ext_engine (명세 11).
-// 만들기: esbuild ext-account/index.ts --bundle --format=esm --platform=neutral --external:jsr:*  (원본 커밋 230d05f)
+// 만들기: esbuild ext-account/index.ts --bundle --format=esm --platform=neutral --external:jsr:*  (원본 커밋 f1b60ff)
 // 배포된 Edge Function 'ext-account' 는 이 파일을 커밋 주소로 고정해 불러온다(비밀값 없음 — 시크릿은 Supabase 에만).
 // ../../../../../../home/user/uri-calendar-app/supabase/functions/_shared/ext_engine/dart_compat.ts
 function isDartWhitespace(c) {
@@ -2600,7 +2600,8 @@ async function ownAccount(env, uid, accountId, provider = "google") {
 }
 async function syncAction(env, req, budgetMs = 5e4) {
   const started = Date.now();
-  const cron = safeEqual(req.headers.get("x-cron-secret") ?? "", env.cronSecret) || safeEqual(bearer(req) ?? "", env.serviceKey ?? "");
+  const xs = req.headers.get("x-cron-secret") ?? "";
+  const cron = safeEqual(xs, env.cronSecret) || safeEqual(bearer(req) ?? "", env.serviceKey ?? "") || xs.length >= 32 && (await env.sb.rpc("ext_cron_check", { p_secret: xs })).data === true;
   let rows;
   let force = false;
   if (cron) {
