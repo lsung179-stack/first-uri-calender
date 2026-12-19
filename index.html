@@ -9570,6 +9570,7 @@ async function loadRooms(){
       // 새 사용자도 카톡 초대 코드가 있으면 처리
       tryHandlePendingJoin();
       setTimeout(function(){ try{ _echoInboxTry(); }catch(_){} }, 700);
+      setTimeout(function(){ try{ _extReturnTry(); }catch(_){} }, 900);
       return;
     }
 
@@ -9639,6 +9640,7 @@ async function loadRooms(){
     refreshNotifBadge();
     // ECHO 에서 보낸 일정이 기다리고 있으면(로그인 전에 받았거나 방금 링크로 들어옴)
     setTimeout(function(){ try{ _echoInboxTry(); }catch(_){} }, 700);
+    setTimeout(function(){ try{ _extReturnTry(); }catch(_){} }, 900);
   }catch(e){
     _bootDone();
     content.innerHTML='<div style="padding:60px 24px;text-align:center;color:var(--sub);font-size:calc(13px*var(--fsk,1))">방 목록을 불러오지 못했어요<br>잠시 후 다시 시도해주세요</div>';
@@ -16294,10 +16296,13 @@ function _extRO(ev){ return !!(ev&&ev.ext_link_id&&_extLive.has(ev.ext_link_id))
 function _extROToast(){ toast('연동된 일정이에요 · 원본 앱에서 고치면 자동으로 반영돼요'); }
 
 /* ── 네이버·iCloud 캘린더 계정 연결(PWA, 2026-12-19) ──
-   2.0 앱의 '계정으로 연결'과 같은 서버(Edge Function ext-account, CalDAV)를 쓴다. 휴대폰 캘린더 자동 연동·구글은 2.0 앱만.
+   2.0 앱의 '계정으로 연결'과 같은 서버(Edge Function ext-account, CalDAV)를 쓴다. 휴대폰 캘린더 자동 연동은 2.0 앱만.
    보이는 사람: app_config.ext_caldav_on='true' 면 모두, 아니면 관리자만(연결해 둔 계정이 있으면 늘). 연결·추가는 프리미엄.
+   구글(2026-12-20): app_config.ext_google_on='true' 면 모두, 아니면 관리자만 — Edge Function gcal-oauth, 웹에서 시작하면
+   구글 동의 뒤 https://first-uri-calender.vercel.app/?ext=google&result=…&account=… 로 돌아온다(_extReturnTry).
    2.0 과 같은 문구·같은 순서 — 바꾸면 uri-calendar-app ext_account_section.dart 도 함께. */
-let _extCaldavOn=false;
+let _extCaldavOn=false, _extGoogleOn=false;
+function _extGoogleVisible(){ return _extGoogleOn||isAdmin(); }
 let _ext=null;
 const EXT_LABEL={naver:'네이버',icloud:'iCloud',google:'구글'};
 function _extLabel(s){ return EXT_LABEL[s]||'캘린더'; }
@@ -16328,8 +16333,10 @@ function _extErrText(code,server){
     default: return '잠시 뒤 다시 해 주세요';
   }
 }
-async function _extApi(body){
-  const {data,error}=await supa.functions.invoke('ext-account',{body});
+/** 구글 계정이면 gcal-oauth, 아니면 ext-account — 2.0 account_api _fnFor 와 같은 규칙 */
+function _extFnFor(accountId){ const a=(_ext&&_ext.accounts||[]).find(x=>x.id===accountId)||(_ext&&_ext.acct&&_ext.acct.id===accountId?_ext.acct:null); return a&&a.provider==='google'?'gcal-oauth':'ext-account'; }
+async function _extApi(body,fn){
+  const {data,error}=await supa.functions.invoke(fn||(body&&body.account?_extFnFor(body.account):'ext-account'),{body});
   if(error){
     let code='server';
     try{ const j=await error.context.json(); if(j&&j.error) code=String(j.error); }
@@ -16340,7 +16347,7 @@ async function _extApi(body){
 }
 function _extSyncRow(){
   const r=document.getElementById('uniExtRow'); if(!r) return;
-  r.style.display=(_extCaldavOn||isAdmin())?'':'none';
+  r.style.display=(_extCaldavOn||_extGoogleVisible())?'':'none';
 }
 async function openExt(){
   if(!_currentUser){ toast('로그인이 필요해요'); return; }
@@ -16361,10 +16368,10 @@ async function _extLoad(){
   try{
     const [a,l]=await Promise.all([
       _extApi({action:'accounts'}),
-      supa.from('ext_cal_links').select('id,room_id,account_id,calendar_name,calendar_color,last_synced_at,last_error,enabled').eq('user_id',_currentUser.id).eq('provider','caldav').order('created_at'),
+      supa.from('ext_cal_links').select('id,room_id,account_id,calendar_name,calendar_color,last_synced_at,last_error,enabled').eq('user_id',_currentUser.id).in('provider',['caldav','google']).order('created_at'),
     ]);
     if(!_ext) return;
-    _ext.accounts=(a.accounts||[]).filter(x=>x.provider==='caldav');
+    _ext.accounts=(a.accounts||[]).filter(x=>x.provider==='caldav'||x.provider==='google');
     _ext.links=l.error?[]:(l.data||[]);
     _ext.loadFailed=false;
   }catch(_){ if(!_ext) return; _ext.accounts=_ext.accounts||[]; _ext.loadFailed=true; }
@@ -16390,32 +16397,70 @@ function _extRender(){
     return `<div class="ext-acct"><div class="ext-acct-t">${_extLogo(a.server,20)}<span>${escapeHtml(_extLabel(a.server))} 계정 · ${escapeHtml(a.email||'')}</span></div>
       ${revoked?`<div class="ext-err">${escapeHtml(a.last_error||_extErrText('revoked',a.server))}</div>`:''}
       ${lk}
-      <div class="ext-acct-btns">${revoked?`<button type="button" class="uni-mini-btn" onclick="_extConnect('${_jsStr(a.server)}','${_jsStr(a.email||'')}')">다시 연결</button>`:`<button type="button" class="uni-mini-btn" onclick="_extPick('${_jsStr(a.id)}')">캘린더 추가</button>`}<button type="button" class="uni-mini-btn" onclick="_extDisconnect('${_jsStr(a.id)}')">연결 끊기</button></div></div>`;
+      <div class="ext-acct-btns">${revoked?`<button type="button" class="uni-mini-btn" onclick="${a.server==='google'?'_extGoogleStart()':`_extConnect('${_jsStr(a.server)}','${_jsStr(a.email||'')}')`}">다시 연결</button>`:`<button type="button" class="uni-mini-btn" onclick="_extPick('${_jsStr(a.id)}')">캘린더 추가</button>`}<button type="button" class="uni-mini-btn" onclick="_extDisconnect('${_jsStr(a.id)}')">연결 끊기</button></div></div>`;
   }).join('');
   const svc=server=>{
     const my=(accts||[]).filter(a=>a.server===server), ok=my.find(a=>a.status!=='revoked'), bad=my.find(a=>a.status==='revoked');
     const st=ok?'<span class="ext-st on">연결됨</span>':(bad?'<span class="ext-st bad">연결 끊김</span>':'<span class="ext-st">연결하기</span>');
-    const go=ok?`_extPick('${_jsStr(ok.id)}')`:(bad?`_extConnect('${server}','${_jsStr(bad.email||'')}')`:`_extConnect('${server}')`);
+    const go=ok?`_extPick('${_jsStr(ok.id)}')`:(server==='google'?'_extGoogleStart()':(bad?`_extConnect('${server}','${_jsStr(bad.email||'')}')`:`_extConnect('${server}')`));
     return `<button type="button" class="ext-svc" onclick="${go}">${_extLogo(server,28)}<span class="ext-svc-n">${escapeHtml(_extLabel(server))} 캘린더<span class="ext-pill">프리미엄</span></span>${st}</button>`;
   };
   b.innerHTML=`<div class="mo-title">캘린더 연동</div>
-    <div class="ddx-intro" style="text-align:center">네이버·iCloud 캘린더 일정을 방으로 가져와요</div>
-    <div class="ext-svcs">${svc('naver')}${svc('icloud')}</div>
+    <div class="ddx-intro" style="text-align:center">${_extGoogleVisible()?'네이버·iCloud·구글':'네이버·iCloud'} 캘린더 일정을 방으로 가져와요</div>
+    <div class="ext-svcs">${svc('naver')}${svc('icloud')}${_extGoogleVisible()?svc('google'):''}</div>
     ${accts&&accts.length?'<div class="ext-sec">연결한 계정</div>':''}
     ${accts&&!accts.length?'':list}
     ${_ext.loadFailed?'<div class="ext-note">연결된 계정을 불러오지 못했어요</div>':''}
     <div class="ext-note">계정으로 연결하면 휴대폰이 꺼져 있어도 그 캘린더에서 바뀐 일정이 15분 안에 방에 반영돼요(프리미엄). 그 캘린더에는 아무것도 쓰지 않아요. 가져온 일정은 원래 캘린더에서만 고칠 수 있어요.</div>
-    <div class="ext-note">휴대폰 캘린더 자동 연동과 구글 캘린더 연결은 휴대폰 앱에서 할 수 있어요.</div>
+    <div class="ext-note">${_extGoogleVisible()?'휴대폰 캘린더 자동 연동은 휴대폰 앱에서 할 수 있어요.':'휴대폰 캘린더 자동 연동과 구글 캘린더 연결은 휴대폰 앱에서 할 수 있어요.'}</div>
     <div class="mo-actions"><button class="mo-cancel" onclick="closeExt()">닫기</button></div>`;
 }
 function _extUpsell(){
-  showUpgradeModal({message:'네이버·iCloud 캘린더 일정을 방으로 가져올까요?', feature:'프리미엄이면 다른 캘린더에서 바뀐 일정이 방에 자동으로 반영돼요.', key:'feature:extsync'});
+  showUpgradeModal({message:(_extGoogleVisible()?'네이버·iCloud·구글':'네이버·iCloud')+' 캘린더 일정을 방으로 가져올까요?', feature:'프리미엄이면 다른 캘린더에서 바뀐 일정이 방에 자동으로 반영돼요.', key:'feature:extsync'});
 }
 async function _extEnsurePremium(){
   try{ await ensurePremiumLoaded(); }catch(_){}
   if(isEffectivePremium()) return true;
   _extUpsell();
   return false;
+}
+/** 구글 — 구글 동의 화면으로 갔다가 이 웹으로 돌아온다(gcal-oauth start, ret:'web') */
+async function _extGoogleStart(){
+  if(!_ext) return;
+  if(!await _extEnsurePremium()) return;
+  if(_ext.gBusy) return; _ext.gBusy=true;
+  toast('구글 로그인 화면으로 이동해요');
+  try{
+    const d=await _extApi({action:'start',ret:'web'},'gcal-oauth');
+    if(!d.url||!/^https:\/\/accounts\.google\.com\//.test(d.url)) throw Object.assign(new Error('google'),{code:'google'});
+    location.href=d.url;
+  }catch(e){
+    _ext.gBusy=false;
+    if(e&&e.code==='premium'){ _extUpsell(); return; }
+    toast(_extErrText(e&&e.code,'google'));
+  }
+}
+window._extGoogleStart=_extGoogleStart;
+const EXT_RET='uricalv2.extReturn';
+(function(){   // 구글 동의 뒤 돌아온 주소 — 보관하고 주소에서 지운다(새로고침해도 한 번만)
+  try{
+    const p=new URLSearchParams(location.search); if(p.get('ext')!=='google') return;
+    const acc=p.get('account')||'';
+    sessionStorage.setItem(EXT_RET,JSON.stringify({r:String(p.get('result')||'').slice(0,20),a:/^[0-9a-f-]{36}$/i.test(acc)?acc:'',at:Date.now()}));
+    ['ext','result','account','provider'].forEach(k=>p.delete(k)); const q=p.toString();
+    history.replaceState(null,'',location.pathname+(q?'?'+q:'')+location.hash);
+  }catch(_){}
+})();
+/** 방 목록을 읽은 뒤 — 돌아온 결과를 알려 주고, 성공이면 바로 캘린더 고르기 */
+async function _extReturnTry(){
+  let j=null; try{ j=JSON.parse(sessionStorage.getItem(EXT_RET)||'null'); sessionStorage.removeItem(EXT_RET); }catch(_){}
+  if(!j||!_currentUser||Date.now()-(j.at||0)>10*60*1000) return;
+  const msg={denied:'구글 연결을 취소했어요',scope:"구글 화면에서 '캘린더 보기' 권한에 체크해 주세요",expired:'연결 시간이 지났어요 · 다시 해 주세요'}[j.r];
+  await openExt();
+  if(j.r==='ok'&&j.a){
+    toast('구글 계정을 연결했어요');
+    if(_ext&&(_ext.accounts||[]).some(x=>x.id===j.a)) _extPick(j.a);
+  }else toast(msg||'구글 캘린더에 연결하지 못했어요 · 잠시 뒤 다시 해 주세요');
 }
 async function _extConnect(server,user){
   if(!_ext) return;
@@ -29077,7 +29122,7 @@ async function loadCoinState(){
       supa.rpc('my_coin_balance'),
       supa.from('shop_items').select('item_type,item_key,price').eq('active',true),
       supa.from('coin_packs').select('product_id,coins,bonus,sort').eq('active',true).order('sort'),
-      supa.from('app_config').select('key,value').in('key',['coin_public','admob_rewarded_ios','admob_rewarded_android','ad_reward_coins','ad_reward_daily_cap','invite_reward_coins','ext_caldav_on']),
+      supa.from('app_config').select('key,value').in('key',['coin_public','admob_rewarded_ios','admob_rewarded_android','ad_reward_coins','ad_reward_daily_cap','invite_reward_coins','ext_caldav_on','ext_google_on']),
       supa.rpc('my_ad_reward_status'),
     ]);
     if(!pub.error){
@@ -29086,7 +29131,7 @@ async function loadCoinState(){
       _adRewardCfg={ios:cfg.admob_rewarded_ios||'', android:cfg.admob_rewarded_android||'',
         coins:parseInt(cfg.ad_reward_coins,10)||1, cap:parseInt(cfg.ad_reward_daily_cap,10)||10};
       _inviteRewardCoins=parseInt(cfg.invite_reward_coins,10)||30;
-      _extCaldavOn=cfg.ext_caldav_on==='true'; try{ _extSyncRow(); }catch(_){}
+      _extCaldavOn=cfg.ext_caldav_on==='true'; _extGoogleOn=cfg.ext_google_on==='true'; try{ _extSyncRow(); }catch(_){}
     }
     if(!adst.error&&adst.data){ _adRewardToday=Number(adst.data.today)||0; if(adst.data.cap) _adRewardCfg.cap=Number(adst.data.cap); if(adst.data.coins) _adRewardCfg.coins=Number(adst.data.coins); }
     if(!bal.error) _coinBalance=Number(bal.data)||0;
