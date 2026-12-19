@@ -1195,6 +1195,18 @@ body.grid-v .cal-events,body.grid-h .cal-events{position:relative;z-index:1}
 .ext-link-m b{font-size:calc(13.5px*var(--fsk,1));font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ext-link-m small{font-size:calc(11px*var(--fsk,1));color:var(--sub);margin-top:2px}
 .ext-err{font-size:calc(12px*var(--fsk,1));color:var(--sun);margin-top:6px;line-height:1.45}
+.ext-svcs{border:1px solid var(--borderL);border-radius:12px;background:var(--card);overflow:hidden;margin-bottom:12px}
+.ext-svc{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border:0;border-bottom:1px solid var(--borderL);background:none;font-family:inherit;cursor:pointer;text-align:left;color:var(--text)}
+.ext-svc:last-child{border-bottom:0}
+.ext-svc-n{flex:1;min-width:0;display:flex;align-items:center;gap:7px;font-size:calc(15px*var(--fsk,1));font-weight:700;white-space:nowrap}
+.ext-pill{font-size:calc(10.5px*var(--fsk,1));font-weight:700;padding:2px 7px;border-radius:99px;background:var(--accent,#8b3a2b);color:#fff;letter-spacing:.2px}
+.ext-st{font-size:calc(13px*var(--fsk,1));color:var(--mute);white-space:nowrap}
+.ext-st.on{color:var(--accent,#8b3a2b);font-weight:700}
+.ext-st.bad{color:#d93025;font-weight:700}
+.ext-logo{flex:0 0 auto;display:block}
+.ext-acct-t{display:flex;align-items:center;gap:8px}
+.ext-acct-t span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.ext-head-logo{display:flex;justify-content:center;margin:2px 0 6px}
 .ext-btn{display:block;width:100%;padding:13px;margin-top:8px;border:1px solid var(--border);border-radius:12px;background:var(--card);color:var(--text);font-size:calc(14px*var(--fsk,1));font-weight:700;font-family:inherit;cursor:pointer;white-space:nowrap}
 .ext-note{font-size:calc(11.5px*var(--fsk,1));color:var(--mute);line-height:1.55;margin:10px 2px 0;word-break:keep-all}
 .ext-how{font-size:calc(12px*var(--fsk,1));color:var(--sub);line-height:1.55;margin-top:10px;word-break:keep-all}
@@ -16289,6 +16301,16 @@ let _extCaldavOn=false;
 let _ext=null;
 const EXT_LABEL={naver:'네이버',icloud:'iCloud',google:'구글'};
 function _extLabel(s){ return EXT_LABEL[s]||'캘린더'; }
+/** 서비스 로고(네이버·iCloud·구글) — 2.0 ExtServiceLogo 와 같은 그림 */
+function _extLogo(server,size){
+  const z=size||28, a=`class="ext-logo" width="${z}" height="${z}" viewBox="0 0 40 40" aria-hidden="true"`;
+  if(server==='naver') return `<svg ${a}><rect width="40" height="40" rx="10" fill="#03C75A"/><path d="M12.5 11.5h5.9l5.3 7.9v-7.9h5.8v17h-5.9l-5.3-7.9v7.9h-5.8z" fill="#fff"/></svg>`;
+  if(server==='icloud'){
+    const d=new Date(), wd=['SUN','MON','TUE','WED','THU','FRI','SAT'][d.getDay()];
+    return `<svg ${a}><rect x=".5" y=".5" width="39" height="39" rx="9.5" fill="#fff" stroke="#dcdce0"/><text x="20" y="13.4" text-anchor="middle" font-size="7.6" font-weight="600" fill="#FF3B30" font-family="-apple-system,system-ui,sans-serif" letter-spacing=".3">${wd}</text><text x="20" y="32" text-anchor="middle" font-size="19" font-weight="300" fill="#1c1c1e" font-family="-apple-system,system-ui,sans-serif">${d.getDate()}</text></svg>`;
+  }
+  return `<svg ${a}><rect x=".5" y=".5" width="39" height="39" rx="9" fill="#fff" stroke="#dcdce0"/><rect x="8" y="8" width="24" height="24" rx="2.6" fill="#4285F4"/><rect x="8" y="27.5" width="19.5" height="4.5" fill="#34A853"/><rect x="27.5" y="8" width="4.5" height="19.5" fill="#FBBC04"/><path d="M27.5 27.5H32L27.5 32z" fill="#EA4335"/><rect x="12.5" y="12.5" width="15" height="15" fill="#fff"/><text x="20" y="24.4" text-anchor="middle" font-size="9.6" font-weight="700" fill="#4285F4" font-family="system-ui,sans-serif">31</text></svg>`;
+}
 function _extErrText(code,server){
   const who=_extLabel(server||'naver');
   switch(code){
@@ -16365,18 +16387,23 @@ function _extRender(){
     const revoked=a.status==='revoked';
     const links=_ext.links.filter(l=>l.account_id===a.id);
     const lk=links.map(l=>`<div class="ext-link"><span class="ext-dot" style="background:${_safeColor(l.calendar_color||'#9aa0a6')}"></span><span class="ext-link-m"><b>${escapeHtml(l.calendar_name||'캘린더')} → ${escapeHtml(_extRoomName(l.room_id))}</b><small>${l.last_error?escapeHtml(String(l.last_error).slice(0,80)):escapeHtml(_extWhen(l.last_synced_at))}</small></span><button type="button" class="uni-mini-btn" onclick="_extUnlink('${_jsStr(l.id)}')">해제</button></div>`).join('');
-    return `<div class="ext-acct"><div class="ext-acct-t">${escapeHtml(_extLabel(a.server))} 계정 · ${escapeHtml(a.email||'')}</div>
+    return `<div class="ext-acct"><div class="ext-acct-t">${_extLogo(a.server,20)}<span>${escapeHtml(_extLabel(a.server))} 계정 · ${escapeHtml(a.email||'')}</span></div>
       ${revoked?`<div class="ext-err">${escapeHtml(a.last_error||_extErrText('revoked',a.server))}</div>`:''}
       ${lk}
       <div class="ext-acct-btns">${revoked?`<button type="button" class="uni-mini-btn" onclick="_extConnect('${_jsStr(a.server)}','${_jsStr(a.email||'')}')">다시 연결</button>`:`<button type="button" class="uni-mini-btn" onclick="_extPick('${_jsStr(a.id)}')">캘린더 추가</button>`}<button type="button" class="uni-mini-btn" onclick="_extDisconnect('${_jsStr(a.id)}')">연결 끊기</button></div></div>`;
   }).join('');
+  const svc=server=>{
+    const my=(accts||[]).filter(a=>a.server===server), ok=my.find(a=>a.status!=='revoked'), bad=my.find(a=>a.status==='revoked');
+    const st=ok?'<span class="ext-st on">연결됨</span>':(bad?'<span class="ext-st bad">연결 끊김</span>':'<span class="ext-st">연결하기</span>');
+    const go=ok?`_extPick('${_jsStr(ok.id)}')`:(bad?`_extConnect('${server}','${_jsStr(bad.email||'')}')`:`_extConnect('${server}')`);
+    return `<button type="button" class="ext-svc" onclick="${go}">${_extLogo(server,28)}<span class="ext-svc-n">${escapeHtml(_extLabel(server))} 캘린더<span class="ext-pill">프리미엄</span></span>${st}</button>`;
+  };
   b.innerHTML=`<div class="mo-title">캘린더 연동</div>
     <div class="ddx-intro" style="text-align:center">네이버·iCloud 캘린더 일정을 방으로 가져와요</div>
-    <div class="ext-sec">계정으로 연결</div>
-    ${list}
+    <div class="ext-svcs">${svc('naver')}${svc('icloud')}</div>
+    ${accts&&accts.length?'<div class="ext-sec">연결한 계정</div>':''}
+    ${accts&&!accts.length?'':list}
     ${_ext.loadFailed?'<div class="ext-note">연결된 계정을 불러오지 못했어요</div>':''}
-    <button type="button" class="ext-btn" onclick="_extConnect('naver')">네이버 캘린더 연결</button>
-    <button type="button" class="ext-btn" onclick="_extConnect('icloud')">iCloud 캘린더 연결</button>
     <div class="ext-note">계정으로 연결하면 휴대폰이 꺼져 있어도 그 캘린더에서 바뀐 일정이 15분 안에 방에 반영돼요(프리미엄). 그 캘린더에는 아무것도 쓰지 않아요. 가져온 일정은 원래 캘린더에서만 고칠 수 있어요.</div>
     <div class="ext-note">휴대폰 캘린더 자동 연동과 구글 캘린더 연결은 휴대폰 앱에서 할 수 있어요.</div>
     <div class="mo-actions"><button class="mo-cancel" onclick="closeExt()">닫기</button></div>`;
@@ -16403,7 +16430,7 @@ function _extRenderConnect(b){
   const how=nv?'네이버 › 내정보 › 보안설정 › 2단계 인증 › 애플리케이션 비밀번호 관리에서 만든 비밀번호를 넣는 걸 권해요. 2단계 인증을 쓰고 있다면 이 비밀번호만 돼요.'
              :'Apple 계정(appleid.apple.com) › 로그인 및 보안 › 앱 암호에서 만든 암호(xxxx-xxxx-xxxx-xxxx)를 넣어 주세요. Apple ID 비밀번호로는 연결되지 않아요.';
   const url=nv?'https://nid.naver.com/user2/help/myInfo':'https://appleid.apple.com/';
-  b.innerHTML=`<div class="mo-title">${nv?'네이버':'iCloud'} 캘린더 연결</div>
+  b.innerHTML=`<div class="ext-head-logo">${_extLogo(_ext.server,40)}</div><div class="mo-title">${nv?'네이버':'iCloud'} 캘린더 연결</div>
     <div class="ev-label">${nv?'네이버 아이디':'Apple ID (이메일)'}</div>
     <input class="ddx-in" id="extUser" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="200" placeholder="${nv?'네이버 아이디':'name@icloud.com'}" value="${escapeHtml(_ext.user||'')}">
     <div class="ev-label">${nv?'비밀번호':'앱 암호'}</div>
@@ -16479,7 +16506,7 @@ function _extRenderPick(b){
       <div class="ext-note">연결하면 3개월 전~1년 뒤 일정을 가져오고, ${who} 캘린더에서 바꾼 내용이 15분 안에 반영돼요. 가져온 일정은 ${who} 캘린더에서만 고칠 수 있어요.</div>
       <button type="button" class="ddx-save" id="extLinkGo" onclick="_extLink()"${_ext.sel&&rs.length?'':' disabled'}>${rs.length>1?`방 ${rs.length}곳에 연결하기`:'연결하기'}</button>`;
   }
-  b.innerHTML=`<div class="mo-title">${escapeHtml(who)} 캘린더 고르기</div>
+  b.innerHTML=`<div class="ext-head-logo">${_extLogo(a.server,40)}</div><div class="mo-title">${escapeHtml(who)} 캘린더 고르기</div>
     <div class="ddx-intro" style="text-align:center">${escapeHtml(a.email||'')}</div>
     ${body}
     <div class="mo-actions"><button class="mo-cancel" onclick="_extBack()">나중에 할게요</button></div>`;

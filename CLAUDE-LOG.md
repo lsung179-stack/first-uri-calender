@@ -1766,3 +1766,8 @@ ChatGPT·Claude Code 가 비공개 저장소 kwon-network 로 비동기 협업(�
 - 경고: 한 방이면 '이 방 멤버 N명에게…', 여럿이면 '고른 방 중 N곳은 다른 멤버에게도…'.
 - PWA `_extOpenPick`·`_extRenderPick`·`_extRoom`(토글)·`_extLink`(반복) / 2.0 `_AccountCalendarsSheetState._roomIds`·`roomsShareWarning`(ext_logic)·`AccountLinkResult.rooms/failed`, 시험 56개 통과.
 - 확인: 사용자 네이버 첫 실제 연결 성공(계정 '정상', 내 캘린더→가족방·네이버 예약→다른 방 연결, 동기화 오류 없음). 가져온 일정 0개 — 그 기간 일정이 없는지 사용자 확인 필요.
+
+### 2026-12-19 캘린더 연동 — 서비스 로고 줄 (PWA + 2.0)
+- 사용자 "사진처럼 서비스 로고를 넣어줘"(다른 앱의 '연결' 화면 사진). 계정 연결 칸 맨 위를 서비스 줄로: 로고 · '네이버 캘린더' · '프리미엄' 알약 · 오른쪽 상태('연결하기' 회색 / '연결됨' 강조색 / '연결 끊김' 빨강). 누르면 없음=연결 창, 연결됨=캘린더 추가(고르기), 끊김=다시 연결. 아래 '연결한 계정' 카드 머리·연결 창·캘린더 고르기 창 위에도 로고.
+- 로고는 직접 그린 단순 그림(네이버=초록 사각형 흰 N, iCloud=흰 타일 빨간 요일 + 오늘 날짜, 구글=4색 테두리 31) — PWA `_extLogo(server,size)` SVG 문자열, 2.0 `lib/features/ext_calendar/ui/ext_service_logo.dart` `ExtServiceLogo`(네이버·구글 틀은 SvgPicture, 글자는 Text noScaling, iCloud 는 FittedBox). 예전 'OO 캘린더 연결' 외곽선 버튼은 없앰. 구글 줄은 2.0 에서 `ext_google_on` 일 때만.
+- 2.0 시험: 서비스 줄 이름으로 바꾸고 창 버튼은 `find.text('연결하기').last`, 56개 통과.
