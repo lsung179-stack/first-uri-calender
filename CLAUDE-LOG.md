@@ -1783,3 +1783,8 @@ ChatGPT·Claude Code 가 비공개 저장소 kwon-network 로 비동기 협업(�
 - Edge Function `gcal-oauth` 첫 배포(v1, verify_jwt=false) — 이 저장소 `supabase/functions/gcal-oauth/bundle.js`(커밋 `7099d99`)를 커밋 고정 주소로 불러옴. 확인: 가짜 state 콜백 → `result=expired`(= 구글 시크릿이 읽힘, 없으면 `state`), 로그인 없이 POST → `auth`.
 - PWA: 캘린더 연동 창 서비스 줄에 '구글 캘린더'(`ext_google_on`='true' 또는 관리자 — `_extGoogleVisible`), 누르면 프리미엄 확인 → `_extGoogleStart`(gcal-oauth start ret:'web' → accounts.google.com 으로 이동), 돌아오면 주소의 결과를 보관·지우고(`uricalv2.extReturn` sessionStorage, 10분) 방 목록 뒤 `_extReturnTry` 가 창을 열어 성공이면 바로 캘린더 고르기, 아니면 이유 토스트. 구글 계정의 calendars·link·disconnect 는 gcal-oauth 로(`_extFnFor`, 2.0 `_fnFor` 와 같은 규칙). 계정 목록·연결 목록은 caldav + google.
 - 남은 것: 관리자 계정으로 실제 연결 시험 → 되면 `ext_google_on` 켤지 결정, 모두에게 열려면 구글 검증(브랜딩·개인정보처리방침·시연 영상, `docs/GOOGLE-CALENDAR-VERIFICATION.md`) 필요(검증 전엔 시험 사용자로 등록한 구글 계정만 연결됨).
+- 2026-12-20 사용자 시험: 관리자 계정 구글 연결 성공(3개 방 연결, 일정 36줄 = 방마다 12개 — 2026년 9·10월, 2027년 3월, 매년 반복 1개라 12월 달력엔 안 보였음).
+
+## 2026-12-20 ECHO — '모든 방 기본테마로 만들어줘'를 일정 만들기로 오해
+- 사용자 제보 "모든 방 기본테마로 만들어달라고 했는대 일정생성을 하려고 하네" — 꾸미기 해석기의 '바꾸는 말' 목록에 '만들어/만들자/만들래'가 없어 테마 말이 일정 만들기('기본테마' 일정)로 넘어갔다.
+- 2.0 `echo_parse.dart` `_reDecorOn`·`_reDecorVerbTok` / PWA `RE_DECOR_ON`·`RE_DECOR_VERB_TOK` 에 '만들…' 추가(uri-calendar-app `b2c5b6a`). 공통 시험 문장 `echo_cases.txt` 에 '모든 방 기본테마로 만들어줘'·'가족방 크리스마스 테마로 만들어줘' 추가 — 2.0 ECHO 시험 186개 통과, PWA 해석기 930문장 결과 같음.
