@@ -1,5 +1,5 @@
 // ⚠️ 자동 생성 파일 — 고치지 말 것. 원본: uri-calendar-app supabase/functions/ext-account + _shared/ext_server·ext_engine (명세 11).
-// 만들기: esbuild ext-account/index.ts --bundle --format=esm --platform=neutral --external:jsr:*  (원본 기준 커밋 26b4cd3 + 작업 중 변경)
+// 만들기: esbuild ext-account/index.ts --bundle --format=esm --platform=neutral --external:jsr:*  (원본 커밋 230d05f)
 // 배포된 Edge Function 'ext-account' 는 이 파일을 커밋 주소로 고정해 불러온다(비밀값 없음 — 시크릿은 Supabase 에만).
 // ../../../../../../home/user/uri-calendar-app/supabase/functions/_shared/ext_engine/dart_compat.ts
 function isDartWhitespace(c) {
@@ -2684,6 +2684,11 @@ async function caldavAction(env, req) {
   const now = (env.now ?? (() => /* @__PURE__ */ new Date()))();
   const nowIso = now.toISOString();
   switch (body.action) {
+    // 내 연결 계정 전부(구글·네이버·iCloud) — 구글 함수가 배포되지 않아도 앱이 목록을 받게
+    case "accounts": {
+      const rows = await must3(env.sb.from("ext_accounts").select("id,provider,server,email,status,last_error,created_at").eq("user_id", uid).order("created_at"));
+      return json({ accounts: rows });
+    }
     case "connect": {
       const server = body.server;
       if (!isCalDavServer(server) || typeof body.username !== "string" || typeof body.password !== "string") return json({ error: "bad_request" }, 400);

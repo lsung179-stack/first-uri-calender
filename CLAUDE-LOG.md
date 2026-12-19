@@ -1740,3 +1740,11 @@ ChatGPT·Claude Code 가 비공개 저장소 kwon-network 로 비동기 협업(�
 ## 2026-12-19 — 캘린더 계정 연동(네이버·iCloud) 서버 함수 묶음 파일
 - `supabase/functions/ext-account/bundle.js` = 2.0 저장소(uri-calendar-app, 비공개) `supabase/functions/ext-account` + `_shared/ext_server`·`ext_engine` 을 esbuild 로 묶은 **자동 생성 파일**(고치지 말 것 — 원본을 고치고 다시 묶는다). 비밀값 없음(시크릿 `EXT_TOKEN_KEY` 는 Supabase 에만).
 - 배포된 Edge Function `ext-account`(verify_jwt=false)는 이 파일을 **커밋 고정 주소**(raw.githubusercontent …/<커밋>/supabase/functions/ext-account/bundle.js)로 불러오는 한 줄짜리다 — 원본이 비공개 저장소라 Supabase 가 직접 못 읽기 때문. 고치면: 다시 묶기 → 이 저장소에 커밋 → 새 커밋 주소로 함수 다시 배포.
+
+## 2026-12-19 — 캘린더 연동: 네이버·iCloud 계정 연결 + 휴대폰 자동 연동 켬 (2.0 + 서버 + PWA)
+- 사용자 "아 이제 연동 기능을 만들고 싶어" → 범위 '네이버·아이클라우드까지', 읽기만, 프리미엄 전용(자동 연동만, 한 번 불러오기는 무료 그대로).
+- 서버: 마이그레이션 `account_calendar_sync` 적용(ext_accounts.server google|naver|icloud · unique(user_id,server,email) · `ext_connect_try` 1시간 10번 · ext_cal_links.remote_tag), Edge Function `ext-account` 배포(연결·캘린더·연결하기·끊기·계정 목록 + `/sync`), pg_cron `ext-account-sync` 15분. CalDAV 는 허용 주소만(SSRF 막음), 비밀번호는 AES-256-GCM 암호문으로만. 시험: 서버 43 + CalDAV 56.
+- 2.0(uri-calendar-app): `extSyncFeatureOn=true`, '계정으로 연결'에 '네이버 캘린더 연결'·'iCloud 캘린더 연결'(`_CalDavConnectSheet`), 계정 카드 종류 이름, '다시 연결', 서버 스위치 `ext_caldav_on`·`ext_google_on`(관리자만으로 시작), 지금 동기화 → `ext-account/sync`.
+- PWA: 연동 일정 읽기 전용(`_loadExtLive`·`_extRO` — openEditEvent·deleteEvent·끌어 옮기기·시간표 끌기에서 '연동된 일정이에요' 안내).
+- 개인정보처리방침 3곳: 캘린더 계정 연동 정보(수집·보관·암호화), 시행일 2026-12-19.
+- 남은 것: 시크릿 `EXT_TOKEN_KEY` 입력(사용자), 관리자 계정 실제 연결 시험 뒤 `ext_caldav_on`='true', 구글은 OAuth 검증 뒤.
