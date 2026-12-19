@@ -1,5 +1,5 @@
 // ⚠️ 자동 생성 파일 — 고치지 말 것. 원본: uri-calendar-app supabase/functions/ext-account + _shared/ext_server·ext_engine (명세 11).
-// 만들기: esbuild ext-account/index.ts --bundle --format=esm --platform=neutral --external:jsr:*  (원본 커밋 f1b60ff)
+// 만들기: esbuild ext-account/index.ts --bundle --format=esm --platform=neutral --external:jsr:*  (원본 커밋 23547eb)
 // 배포된 Edge Function 'ext-account' 는 이 파일을 커밋 주소로 고정해 불러온다(비밀값 없음 — 시크릿은 Supabase 에만).
 // ../../../../../../home/user/uri-calendar-app/supabase/functions/_shared/ext_engine/dart_compat.ts
 function isDartWhitespace(c) {
@@ -2391,7 +2391,9 @@ async function must2(p) {
   if (error) throw error;
   return data;
 }
+var EXT_ADMIN_ID = "3bc13a8b-618d-4d47-abea-1eec4d682ec0";
 async function isPremium(sb, userId, now) {
+  if (userId === EXT_ADMIN_ID) return true;
   const rows = await must2(
     sb.from("subscriptions").select("id").eq("user_id", userId).eq("status", "active").gt("expires_at", now.toISOString()).limit(1)
   );

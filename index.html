@@ -16381,10 +16381,13 @@ function _extRender(){
     <div class="ext-note">휴대폰 캘린더 자동 연동과 구글 캘린더 연결은 휴대폰 앱에서 할 수 있어요.</div>
     <div class="mo-actions"><button class="mo-cancel" onclick="closeExt()">닫기</button></div>`;
 }
+function _extUpsell(){
+  showUpgradeModal({message:'네이버·iCloud 캘린더 일정을 방으로 가져올까요?', feature:'프리미엄이면 다른 캘린더에서 바뀐 일정이 방에 자동으로 반영돼요.', key:'feature:extsync'});
+}
 async function _extEnsurePremium(){
   try{ await ensurePremiumLoaded(); }catch(_){}
   if(isEffectivePremium()) return true;
-  showUpgradeModal({message:'네이버·iCloud 캘린더 일정을 방으로 가져올까요?', feature:'프리미엄이면 다른 캘린더에서 바뀐 일정이 방에 자동으로 반영돼요.', key:'feature:extsync'});
+  _extUpsell();
   return false;
 }
 async function _extConnect(server,user){
@@ -16428,9 +16431,10 @@ async function _extDoConnect(){
     _extOpenPick({id:String(d.account||''),server:d.server||_ext.server,email:d.email||u}, d.calendars||[]);
   }catch(e){
     _ext.busy=false;
-    if(e&&e.code==='premium'){ _extEnsurePremium(); }
-    showErr(_extErrText(e&&e.code,_ext.server));
     if(go){ go.disabled=false; go.textContent='연결하기'; }
+    /* 서버가 프리미엄이 아니라고 하면 작은 글씨 대신 구독 화면(7일 무료 체험 안내)을 띄운다 — 사용자 지시 2026-12-19 */
+    if(e&&e.code==='premium'){ showErr(''); _extUpsell(); return; }
+    showErr(_extErrText(e&&e.code,_ext.server));
   }
 }
 window._extDoConnect=_extDoConnect;
@@ -16494,7 +16498,7 @@ async function _extLink(){
     _extAfter(room);
   }catch(e){
     _ext.busy=false;
-    if(e&&e.code==='premium'){ _extEnsurePremium(); }
+    if(e&&e.code==='premium'){ _extUpsell(); }
     else toast(_extErrText(e&&e.code,a.server));
     if(go){ go.disabled=false; go.textContent='연결하기'; }
   }
