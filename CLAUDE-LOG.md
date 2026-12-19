@@ -1750,3 +1750,11 @@ ChatGPT·Claude Code 가 비공개 저장소 kwon-network 로 비동기 협업(�
 - 남은 것: 시크릿 `EXT_TOKEN_KEY` 입력(사용자), 관리자 계정 실제 연결 시험 뒤 `ext_caldav_on`='true', 구글은 OAuth 검증 뒤.
 - (같은 날 추가) 시크릿 `EXT_TOKEN_KEY` 를 사용자가 대시보드에서 넣음(MCP 저장 창은 Supabase 쪽에서 막혀 있었음). 예약 동기화가 Vault service_role 키로는 401 → 마이그레이션 `ext_cron_secret_check`: Vault 에 `ext_cron_secret`(DB 안 무작위) + service_role 전용 `ext_cron_check(p_secret)`, pg_cron 은 `x-cron-secret` 헤더로 보냄. 함수 묶음 다시 배포.
 - (같은 날 추가) 사용자 "지금 모두에게 열기" → `app_config.ext_caldav_on`='true'(네이버·iCloud 연결을 모든 프리미엄 사용자에게, 실제 계정 시험 전). 끄려면 'false'(재빌드 불필요). 구글 `ext_google_on` 은 그대로 'false'.
+
+## 2026-12-19 PWA 네이버·iCloud 캘린더 연결 화면
+- 사용자 "Pwa는 안되잖아 … 만들어줘" — 2.0 과 같은 서버(Edge Function `ext-account`)를 쓰는 연결 화면을 PWA 에 추가.
+- 설정 › 방 정보 › '캘린더 연동'(`#uniExtRow`, `app_config.ext_caldav_on`='true' 또는 관리자일 때 — 코인 설정 읽을 때 `_extCaldavOn`·`_extSyncRow`).
+- `#extCard` 한 장에서 화면 셋: ① 목록(계정마다 연결된 캘린더 → 방 + 마지막으로 가져온 시각 + '해제', '캘린더 추가'/'다시 연결'·'연결 끊기', 네이버·iCloud 연결 버튼) ② 연결 창(아이디·앱 비밀번호, 만드는 법 + 바로 가기, 틀리면 창 안에 문구) ③ 캘린더·방 고르기(이미 연결된 방 표시, 멤버 수 경고, 3개월 전~1년 뒤).
+- 연결·추가는 프리미엄(`_extEnsurePremium` → 구독 화면). 해제는 `ext_cal_links` 내 줄 삭제(+'가져온 일정도 지우기'면 그 링크 일정 삭제), 계정 끊기는 서버 `disconnect`. 연결·해제 뒤 지금 방이면 `loadEvents()`(읽기 전용 목록 `_loadExtLive` 도 다시).
+- 문구는 2.0 `ext_account_section.dart` 와 같게. 휴대폰 자동 연동·구글은 2.0 앱만(화면에 안내).
+- 확인: 스크립트 문법 0 오류, 가짜 데이터로 세 화면 캡처(390px), 함수 CORS 사전 요청 200.

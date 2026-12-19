@@ -1178,6 +1178,35 @@ body.grid-v .cal-events,body.grid-h .cal-events{position:relative;z-index:1}
 .ddx-del{width:100%;padding:12px;margin-top:8px;border:none;background:none;color:var(--sun);font-size:calc(13.5px*var(--fsk,1));font-weight:700;font-family:inherit;cursor:pointer}
 /* D-day 함께할 멤버·어느 방에 [2026-11-04] */
 .ddx-hint{font-size:calc(11.5px*var(--fsk,1));color:var(--sub);line-height:1.5;margin-top:6px}
+/* 캘린더 연동(네이버·iCloud) [2026-12-19] */
+#extOverlay{z-index:1499}
+#extCard{z-index:1500;max-height:calc(100dvh - 40px);overflow-y:auto}
+#extCard .ev-label{font-size:calc(13px*var(--fsk,1));font-weight:700;color:var(--text);margin:14px 0 8px}
+.uni-ext-sub{margin-left:6px;font-size:calc(11.5px*var(--fsk,1));font-weight:400;color:var(--sub)}
+.ext-sec{font-size:calc(12px*var(--fsk,1));font-weight:700;color:var(--sub);margin:16px 2px 8px;letter-spacing:.3px}
+.ext-empty{padding:16px;border:1px dashed var(--border);border-radius:12px;text-align:center;color:var(--mute);font-size:calc(12.5px*var(--fsk,1));margin-bottom:10px;line-height:1.5}
+.ext-acct{padding:12px 14px;border:1px solid var(--borderL);border-radius:12px;background:var(--card);margin-bottom:10px}
+.ext-acct-t{font-size:calc(14px*var(--fsk,1));font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ext-acct-btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.ext-link{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--borderL)}
+.ext-link:first-of-type{margin-top:6px}
+.ext-dot{width:10px;height:10px;border-radius:50%;flex:none}
+.ext-link-m{flex:1;min-width:0;display:flex;flex-direction:column;text-align:left}
+.ext-link-m b{font-size:calc(13.5px*var(--fsk,1));font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ext-link-m small{font-size:calc(11px*var(--fsk,1));color:var(--sub);margin-top:2px}
+.ext-err{font-size:calc(12px*var(--fsk,1));color:var(--sun);margin-top:6px;line-height:1.45}
+.ext-btn{display:block;width:100%;padding:13px;margin-top:8px;border:1px solid var(--border);border-radius:12px;background:var(--card);color:var(--text);font-size:calc(14px*var(--fsk,1));font-weight:700;font-family:inherit;cursor:pointer;white-space:nowrap}
+.ext-note{font-size:calc(11.5px*var(--fsk,1));color:var(--mute);line-height:1.55;margin:10px 2px 0;word-break:keep-all}
+.ext-how{font-size:calc(12px*var(--fsk,1));color:var(--sub);line-height:1.55;margin-top:10px;word-break:keep-all}
+.ext-howlink{border:0;background:none;padding:6px 0;color:var(--accent);font-size:calc(12.5px*var(--fsk,1));font-weight:700;font-family:inherit;cursor:pointer}
+.ext-cal{display:flex;align-items:center;gap:10px;width:100%;padding:12px;margin-bottom:6px;border:1px solid var(--borderL);border-radius:12px;background:var(--card);font-family:inherit;cursor:pointer;color:inherit}
+.ext-cal.on{border:2px solid var(--accent);padding:11px;background:var(--aP)}
+.ext-radio{width:18px;height:18px;border-radius:50%;border:2px solid var(--border);flex:none;box-sizing:border-box}
+.ext-cal.on .ext-radio{border:5px solid var(--accent)}
+.ext-chips{display:flex;flex-wrap:wrap;gap:6px}
+.ext-chip{padding:8px 13px;border-radius:999px;border:1px solid var(--border);background:var(--card);color:var(--text);font-size:calc(13px*var(--fsk,1));font-weight:600;font-family:inherit;cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ext-chip.on{border-color:var(--accent);background:var(--accent);color:var(--card)}
+.ext-warn{font-size:calc(12.5px*var(--fsk,1));font-weight:600;color:var(--text);margin-top:10px;line-height:1.45}
 .ddx-ro{padding:12px 14px;border-radius:12px;background:var(--aP);font-size:calc(14px*var(--fsk,1));color:var(--text);line-height:1.5}
 .ddx-ro b{display:block;font-size:calc(15px*var(--fsk,1))}
 .ddx-ro small{display:block;color:var(--sub);font-size:calc(12px*var(--fsk,1));margin-top:2px}
@@ -5597,6 +5626,7 @@ try{var _cp=window.Capacitor&&window.Capacitor.getPlatform&&window.Capacitor.get
       <button class="uni-mini-btn" onclick="copyRoomCode()">복사</button>
       <button class="uni-mini-btn" id="uniRoomCodeBtn" onclick="reissueRoomCode()" style="display:none">변경</button>
     </div>
+    <button class="uni-nav" id="uniExtRow" style="display:none" onclick="openExt()"><span class="uni-nav-l"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="M10 15.5l1.5 1.5 3-3"/></svg>캘린더 연동<small class="uni-ext-sub">네이버·iCloud</small></span><span class="chev">›</span></button>
     <!-- '이 방 테마' 섹션은 방 프로필 카드 배경(기본 배경=테마 6종)으로 통합됨(2026-07-23). 색 섞임 방지. -->
     <button class="uni-nav" onclick="openRoomPalette()"><span class="uni-nav-l"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.8 1.8-1.8 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7" r="1.2"/><circle cx="14.5" cy="7" r="1.2"/></svg><span class="uni-pal-txt">이 방 라벨 색<small id="uniPaletteSub">전체</small></span></span><span class="uni-pal-dots" id="uniPaletteDots"></span><span class="chev">›</span></button>
     <button class="uni-nav" style="background:var(--kakao);color:var(--kakaoText)" onclick="shareKakao()"><span class="uni-nav-l"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-8.5 8.5 9.06 9.06 0 0 1-3.6-.7L3 21l1.7-5.4A8.38 8.38 0 0 1 4 11.5 8.5 8.5 0 0 1 12.5 3 8.38 8.38 0 0 1 21 11.5z"/></svg>카카오톡으로 초대</span><span class="uni-inv-coin" id="uniInviteCoin" hidden></span><span class="chev">›</span></button>
@@ -5750,6 +5780,10 @@ try{var _cp=window.Capacitor&&window.Capacitor.getPlatform&&window.Capacitor.get
 <!-- D-day 만들기·고치기 — 날짜 강조·스티커 창의 D-day 탭에서 연다(anniversaries, 2026-10-28) -->
 <div class="mo-overlay" id="ddxOverlay" onclick="closeDdx()"></div>
 <div class="mo-card" id="ddxCard"><div class="mo-handle"></div><div id="ddxBody"></div></div>
+
+<!-- 네이버·iCloud 캘린더 계정 연결 — 설정 › 방 정보 › 캘린더 연동 (ext-account, 2026-12-19) -->
+<div class="mo-overlay" id="extOverlay" onclick="closeExt()"></div>
+<div class="mo-card" id="extCard"><div class="mo-handle"></div><div id="extBody"></div></div>
 
 <!-- 날짜 강조 전체 보기 — 내가 속한 모든 방의 강조를 방별로 [2026-08-19] -->
 <div class="mo-overlay" id="dhAllOverlay" onclick="closeDhAll()"></div>
@@ -7869,7 +7903,7 @@ function closeMainModals(keep){
    'annMenuOverlay','annMenuCard','annPopupOverlay','annPopup',
    'datePickerOverlay','datePickerCard','searchOverlay','searchCard',
    'csCard','leaveAccountOverlay','leaveAccountCard',
-   'termsOverlay','termsCard','privacyOverlay','privacyCard']
+   'termsOverlay','termsCard','privacyOverlay','privacyCard','extOverlay','extCard']
     .forEach(id=>{ if(keep&&keep.indexOf(id)>=0) return; const el=document.getElementById(id);if(el)el.classList.remove('on')});
 }
 
@@ -16246,6 +16280,257 @@ async function _loadExtLive(rid){
 }
 function _extRO(ev){ return !!(ev&&ev.ext_link_id&&_extLive.has(ev.ext_link_id)); }
 function _extROToast(){ toast('연동된 일정이에요 · 원본 앱에서 고치면 자동으로 반영돼요'); }
+
+/* ── 네이버·iCloud 캘린더 계정 연결(PWA, 2026-12-19) ──
+   2.0 앱의 '계정으로 연결'과 같은 서버(Edge Function ext-account, CalDAV)를 쓴다. 휴대폰 캘린더 자동 연동·구글은 2.0 앱만.
+   보이는 사람: app_config.ext_caldav_on='true' 면 모두, 아니면 관리자만(연결해 둔 계정이 있으면 늘). 연결·추가는 프리미엄.
+   2.0 과 같은 문구·같은 순서 — 바꾸면 uri-calendar-app ext_account_section.dart 도 함께. */
+let _extCaldavOn=false;
+let _ext=null;
+const EXT_LABEL={naver:'네이버',icloud:'iCloud',google:'구글'};
+function _extLabel(s){ return EXT_LABEL[s]||'캘린더'; }
+function _extErrText(code,server){
+  const who=_extLabel(server||'naver');
+  switch(code){
+    case 'premium': return '프리미엄 전용 기능이에요';
+    case 'room': return '이 방의 멤버가 아니에요';
+    case 'revoked': return who+' 로그인 정보가 바뀌었어요 · 다시 연결해 주세요';
+    case 'calendar': return who+'에서 이 캘린더를 찾을 수 없어요';
+    case 'account': return '연결된 계정을 찾을 수 없어요';
+    case 'caldav': case 'google': return who+' 캘린더에 연결하지 못했어요 · 잠시 뒤 다시 해 주세요';
+    case 'login': return server==='icloud'?'Apple ID나 앱 암호가 맞지 않아요':'아이디나 애플리케이션 비밀번호가 맞지 않아요';
+    case 'too_many': return '연결을 너무 여러 번 시도했어요 · 1시간 뒤 다시 해 주세요';
+    case 'bad_request': return '아이디와 비밀번호를 확인해 주세요';
+    case 'not_configured': return '아직 준비 중인 기능이에요';
+    case 'auth': return '로그인이 필요해요';
+    default: return '잠시 뒤 다시 해 주세요';
+  }
+}
+async function _extApi(body){
+  const {data,error}=await supa.functions.invoke('ext-account',{body});
+  if(error){
+    let code='server';
+    try{ const j=await error.context.json(); if(j&&j.error) code=String(j.error); }
+    catch(_){ if(error.context&&error.context.status===401) code='auth'; }
+    const e=new Error(code); e.code=code; throw e;
+  }
+  return data||{};
+}
+function _extSyncRow(){
+  const r=document.getElementById('uniExtRow'); if(!r) return;
+  r.style.display=(_extCaldavOn||isAdmin())?'':'none';
+}
+async function openExt(){
+  if(!_currentUser){ toast('로그인이 필요해요'); return; }
+  _ext={view:'list',accounts:null,links:[],loadFailed:false};
+  _extRender();
+  document.getElementById('extOverlay').classList.add('on');
+  const cd=document.getElementById('extCard'); cd.classList.add('on'); cd.scrollTop=0;
+  await _extLoad();
+}
+window.openExt=openExt;
+function closeExt(){
+  document.getElementById('extOverlay').classList.remove('on');
+  document.getElementById('extCard').classList.remove('on');
+}
+window.closeExt=closeExt;
+async function _extLoad(){
+  if(!_ext) return;
+  try{
+    const [a,l]=await Promise.all([
+      _extApi({action:'accounts'}),
+      supa.from('ext_cal_links').select('id,room_id,account_id,calendar_name,calendar_color,last_synced_at,last_error,enabled').eq('user_id',_currentUser.id).eq('provider','caldav').order('created_at'),
+    ]);
+    if(!_ext) return;
+    _ext.accounts=(a.accounts||[]).filter(x=>x.provider==='caldav');
+    _ext.links=l.error?[]:(l.data||[]);
+    _ext.loadFailed=false;
+  }catch(_){ if(!_ext) return; _ext.accounts=_ext.accounts||[]; _ext.loadFailed=true; }
+  if(_ext.view==='list') _extRender();
+}
+function _extRoomName(id){ const r=(_myRooms||[]).find(x=>x.id===id); return r?r.name:'(나간 방)'; }
+function _extWhen(iso){
+  const t=iso?new Date(iso):null; if(!t||isNaN(t)) return '아직 가져오기 전';
+  return '마지막으로 가져옴 '+(t.getMonth()+1)+'월 '+t.getDate()+'일 '+String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0');
+}
+function _extRender(){
+  const b=document.getElementById('extBody'); if(!b||!_ext) return;
+  if(_ext.view==='connect') return _extRenderConnect(b);
+  if(_ext.view==='pick') return _extRenderPick(b);
+  const accts=_ext.accounts;
+  let list='';
+  if(accts==null) list='<div class="ext-empty">불러오는 중…</div>';
+  else if(!accts.length) list='<div class="ext-empty">아직 연결한 계정이 없어요</div>';
+  else list=accts.map(a=>{
+    const revoked=a.status==='revoked';
+    const links=_ext.links.filter(l=>l.account_id===a.id);
+    const lk=links.map(l=>`<div class="ext-link"><span class="ext-dot" style="background:${_safeColor(l.calendar_color||'#9aa0a6')}"></span><span class="ext-link-m"><b>${escapeHtml(l.calendar_name||'캘린더')} → ${escapeHtml(_extRoomName(l.room_id))}</b><small>${l.last_error?escapeHtml(String(l.last_error).slice(0,80)):escapeHtml(_extWhen(l.last_synced_at))}</small></span><button type="button" class="uni-mini-btn" onclick="_extUnlink('${_jsStr(l.id)}')">해제</button></div>`).join('');
+    return `<div class="ext-acct"><div class="ext-acct-t">${escapeHtml(_extLabel(a.server))} 계정 · ${escapeHtml(a.email||'')}</div>
+      ${revoked?`<div class="ext-err">${escapeHtml(a.last_error||_extErrText('revoked',a.server))}</div>`:''}
+      ${lk}
+      <div class="ext-acct-btns">${revoked?`<button type="button" class="uni-mini-btn" onclick="_extConnect('${_jsStr(a.server)}','${_jsStr(a.email||'')}')">다시 연결</button>`:`<button type="button" class="uni-mini-btn" onclick="_extPick('${_jsStr(a.id)}')">캘린더 추가</button>`}<button type="button" class="uni-mini-btn" onclick="_extDisconnect('${_jsStr(a.id)}')">연결 끊기</button></div></div>`;
+  }).join('');
+  b.innerHTML=`<div class="mo-title">캘린더 연동</div>
+    <div class="ddx-intro" style="text-align:center">네이버·iCloud 캘린더 일정을 방으로 가져와요</div>
+    <div class="ext-sec">계정으로 연결</div>
+    ${list}
+    ${_ext.loadFailed?'<div class="ext-note">연결된 계정을 불러오지 못했어요</div>':''}
+    <button type="button" class="ext-btn" onclick="_extConnect('naver')">네이버 캘린더 연결</button>
+    <button type="button" class="ext-btn" onclick="_extConnect('icloud')">iCloud 캘린더 연결</button>
+    <div class="ext-note">계정으로 연결하면 휴대폰이 꺼져 있어도 그 캘린더에서 바뀐 일정이 15분 안에 방에 반영돼요(프리미엄). 그 캘린더에는 아무것도 쓰지 않아요. 가져온 일정은 원래 캘린더에서만 고칠 수 있어요.</div>
+    <div class="ext-note">휴대폰 캘린더 자동 연동과 구글 캘린더 연결은 휴대폰 앱에서 할 수 있어요.</div>
+    <div class="mo-actions"><button class="mo-cancel" onclick="closeExt()">닫기</button></div>`;
+}
+async function _extEnsurePremium(){
+  try{ await ensurePremiumLoaded(); }catch(_){}
+  if(isEffectivePremium()) return true;
+  showUpgradeModal({message:'네이버·iCloud 캘린더 일정을 방으로 가져올까요?', feature:'프리미엄이면 다른 캘린더에서 바뀐 일정이 방에 자동으로 반영돼요.', key:'feature:extsync'});
+  return false;
+}
+async function _extConnect(server,user){
+  if(!_ext) return;
+  if(!await _extEnsurePremium()) return;
+  _ext.view='connect'; _ext.server=server==='icloud'?'icloud':'naver'; _ext.user=user||''; _ext.err=''; _ext.busy=false;
+  _extRender();
+  document.getElementById('extCard').scrollTop=0;
+}
+window._extConnect=_extConnect;
+function _extRenderConnect(b){
+  const nv=_ext.server==='naver';
+  const how=nv?'네이버 › 내정보 › 보안설정 › 2단계 인증 › 애플리케이션 비밀번호 관리에서 만든 비밀번호를 넣는 걸 권해요. 2단계 인증을 쓰고 있다면 이 비밀번호만 돼요.'
+             :'Apple 계정(appleid.apple.com) › 로그인 및 보안 › 앱 암호에서 만든 암호(xxxx-xxxx-xxxx-xxxx)를 넣어 주세요. Apple ID 비밀번호로는 연결되지 않아요.';
+  const url=nv?'https://nid.naver.com/user2/help/myInfo':'https://appleid.apple.com/';
+  b.innerHTML=`<div class="mo-title">${nv?'네이버':'iCloud'} 캘린더 연결</div>
+    <div class="ev-label">${nv?'네이버 아이디':'Apple ID (이메일)'}</div>
+    <input class="ddx-in" id="extUser" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="200" placeholder="${nv?'네이버 아이디':'name@icloud.com'}" value="${escapeHtml(_ext.user||'')}">
+    <div class="ev-label">${nv?'비밀번호':'앱 암호'}</div>
+    <input class="ddx-in" id="extPw" type="password" autocomplete="current-password" maxlength="200" placeholder="${nv?'애플리케이션 비밀번호':'xxxx-xxxx-xxxx-xxxx'}" onkeydown="if(event.key==='Enter')_extDoConnect()">
+    <div class="ext-how">${escapeHtml(how)}</div>
+    <button type="button" class="ext-howlink" onclick="window.open('${url}','_blank','noopener,noreferrer')">${nv?'네이버 보안설정 열기':'Apple 계정 열기'} ›</button>
+    <div class="ext-err" id="extErr"${_ext.err?'':' hidden'}>${escapeHtml(_ext.err||'')}</div>
+    <button type="button" class="ddx-save" id="extGo" onclick="_extDoConnect()">연결하기</button>
+    <div class="ext-note">비밀번호는 암호화해서 서버에만 보관하고 캘린더를 읽을 때만 써요. 연결을 끊으면 바로 지워요.</div>
+    <div class="mo-actions"><button class="mo-cancel" onclick="_extBack()">뒤로</button></div>`;
+}
+function _extBack(){ if(!_ext) return; _ext.view='list'; _extRender(); _extLoad(); }
+window._extBack=_extBack;
+async function _extDoConnect(){
+  if(!_ext||_ext.busy) return;
+  const u=(document.getElementById('extUser').value||'').trim(), p=(document.getElementById('extPw').value||'').trim();
+  const showErr=t=>{ _ext.err=t; const e=document.getElementById('extErr'); if(e){ e.textContent=t; e.hidden=!t; } };
+  if(!u||!p){ showErr(_ext.server==='naver'?'아이디와 비밀번호를 넣어 주세요':'Apple ID와 앱 암호를 넣어 주세요'); return; }
+  _ext.user=u; _ext.busy=true; showErr('');
+  const go=document.getElementById('extGo'); if(go){ go.disabled=true; go.textContent='연결하는 중…'; }
+  try{
+    const d=await _extApi({action:'connect',server:_ext.server,username:u,password:p});
+    try{ document.getElementById('extPw').value=''; }catch(_){}
+    _ext.busy=false;
+    _extOpenPick({id:String(d.account||''),server:d.server||_ext.server,email:d.email||u}, d.calendars||[]);
+  }catch(e){
+    _ext.busy=false;
+    if(e&&e.code==='premium'){ _extEnsurePremium(); }
+    showErr(_extErrText(e&&e.code,_ext.server));
+    if(go){ go.disabled=false; go.textContent='연결하기'; }
+  }
+}
+window._extDoConnect=_extDoConnect;
+async function _extPick(accountId){
+  if(!_ext) return;
+  if(!await _extEnsurePremium()) return;
+  const a=(_ext.accounts||[]).find(x=>x.id===accountId); if(!a) return;
+  _extOpenPick(a,null);
+  try{ const d=await _extApi({action:'calendars',account:a.id}); if(_ext&&_ext.view==='pick'){ _extSetCals(d.calendars||[]); _extRender(); } }
+  catch(e){ if(_ext&&_ext.view==='pick'){ _ext.cals=[]; _ext.calErr=_extErrText(e&&e.code,a.server); _extRender(); } }
+}
+window._extPick=_extPick;
+function _extSetCals(c){ _ext.cals=c; _ext.calErr=''; const p=c.find(x=>x.primary)||c[0]; _ext.sel=p?p.id:null; }
+function _extOpenPick(acct,cals){
+  _ext.view='pick'; _ext.acct=acct; _ext.cals=null; _ext.calErr=''; _ext.sel=null; _ext.busy=false;
+  _ext.room=(_currentRoom&&_currentRoom.id)||((_myRooms||[])[0]||{}).id||null;
+  if(cals) _extSetCals(cals);
+  _extRender();
+  document.getElementById('extCard').scrollTop=0;
+}
+function _extRenderPick(b){
+  const a=_ext.acct, who=_extLabel(a.server), cals=_ext.cals;
+  let body;
+  if(cals==null) body='<div class="ext-empty">캘린더를 불러오는 중…</div>';
+  else if(!cals.length) body=`<div class="ext-empty">${escapeHtml(_ext.calErr||'가져올 수 있는 캘린더가 없어요')}</div>`;
+  else{
+    const rows=cals.map((c,i)=>{
+      const linked=(c.linkedRooms||[]).map(_extRoomName);
+      return `<button type="button" class="ext-cal${_ext.sel===c.id?' on':''}" onclick="_extSel(${i})"><span class="ext-dot" style="background:${_safeColor(c.color||'#9aa0a6')}"></span><span class="ext-link-m"><b>${escapeHtml(c.name||'캘린더')}</b>${linked.length?`<small>연결됨 · ${escapeHtml(linked.join(', '))}</small>`:''}</span><span class="ext-radio"></span></button>`;
+    }).join('');
+    const chips=(_myRooms||[]).map(r=>`<button type="button" class="ext-chip${r.id===_ext.room?' on':''}" onclick="_extRoom('${_jsStr(r.id)}')">${escapeHtml(r.name||'방')}</button>`).join('');
+    const _rcm=(typeof _roomCountMap!=='undefined'&&_roomCountMap)||{}; const others=(_ext.room?(_rcm[_ext.room]||1):1)-1;
+    body=`${rows}
+      <div class="ev-label">어느 방에 넣을까요?</div>
+      <div class="ext-chips">${chips}</div>
+      ${others>0?`<div class="ext-warn">👀 이 방 멤버 ${others}명에게 이 캘린더 일정이 보여요</div>`:''}
+      <div class="ext-note">연결하면 3개월 전~1년 뒤 일정을 가져오고, ${who} 캘린더에서 바꾼 내용이 15분 안에 반영돼요. 가져온 일정은 ${who} 캘린더에서만 고칠 수 있어요.</div>
+      <button type="button" class="ddx-save" id="extLinkGo" onclick="_extLink()"${_ext.sel&&_ext.room?'':' disabled'}>연결하기</button>`;
+  }
+  b.innerHTML=`<div class="mo-title">${escapeHtml(who)} 캘린더 고르기</div>
+    <div class="ddx-intro" style="text-align:center">${escapeHtml(a.email||'')}</div>
+    ${body}
+    <div class="mo-actions"><button class="mo-cancel" onclick="_extBack()">나중에 할게요</button></div>`;
+}
+function _extSel(i){ if(!_ext||!_ext.cals||!_ext.cals[i]) return; _ext.sel=_ext.cals[i].id; _extRender(); }
+window._extSel=_extSel;
+function _extRoom(id){ if(!_ext) return; _ext.room=id; _extRender(); }
+window._extRoom=_extRoom;
+async function _extLink(){
+  if(!_ext||_ext.busy||!_ext.sel||!_ext.room) return;
+  _ext.busy=true;
+  const go=document.getElementById('extLinkGo'); if(go){ go.disabled=true; go.textContent='가져오는 중…'; }
+  const a=_ext.acct, who=_extLabel(a.server), room=_ext.room;
+  try{
+    const d=await _extApi({action:'link',account:a.id,calendar:_ext.sel,room});
+    const res=(d.outcome&&d.outcome.result)||{};
+    const n=Number(res.created)||0;
+    toast(res.error?('연결했지만 아직 일정을 가져오지 못했어요 · '+res.error):(n>0?`${who} 캘린더를 연결했어요 · 일정 ${n}개를 가져왔어요`:`${who} 캘린더를 연결했어요`));
+    if(d.duplicateDeviceLink) setTimeout(()=>vConfirm('같은 캘린더를 휴대폰 연동으로도 연결해 두었어요. 일정이 두 번 보일 수 있으니 휴대폰 앱의 캘린더 연동에서 휴대폰 쪽 연동을 해제해 주세요.',{title:'일정이 두 번 보일 수 있어요'}),400);
+    _ext.busy=false; _ext.view='list'; _extRender(); _extLoad();
+    _extAfter(room);
+  }catch(e){
+    _ext.busy=false;
+    if(e&&e.code==='premium'){ _extEnsurePremium(); }
+    else toast(_extErrText(e&&e.code,a.server));
+    if(go){ go.disabled=false; go.textContent='연결하기'; }
+  }
+}
+window._extLink=_extLink;
+/** 연결·해제 뒤 — 지금 보는 방이면 일정을 다시 읽는다(읽기 전용 표시 목록도 함께) */
+function _extAfter(roomId){
+  if(_currentRoom&&(!roomId||_currentRoom.id===roomId)){ try{ loadEvents(); }catch(_){} }
+}
+async function _extUnlink(linkId){
+  if(!_ext) return;
+  const l=_ext.links.find(x=>x.id===linkId); if(!l) return;
+  const pick=await askRecurringDelete(escapeHtml(`${l.calendar_name||'이 캘린더'} 연결을 해제할까요? 가져온 일정을 어떻게 할까요?`),{title:'캘린더 연결 해제',oneLabel:'가져온 일정은 남기기',allLabel:'가져온 일정도 지우기'});
+  if(!pick) return;
+  try{
+    if(pick==='all'){ const r=await supa.from('events').delete().eq('ext_link_id',linkId); if(r.error) throw r.error; }
+    const r2=await supa.from('ext_cal_links').delete().eq('id',linkId).eq('user_id',_currentUser.id); if(r2.error) throw r2.error;
+    toast(pick==='all'?'연결을 해제하고 가져온 일정을 지웠어요':'연결을 해제했어요 · 가져온 일정은 남아 있어요');
+  }catch(_){ toast('해제하지 못했어요 · 잠시 뒤 다시 해 주세요'); }
+  await _extLoad();
+  _extAfter(l.room_id);
+}
+window._extUnlink=_extUnlink;
+async function _extDisconnect(accountId){
+  if(!_ext) return;
+  const a=(_ext.accounts||[]).find(x=>x.id===accountId); if(!a) return;
+  const pick=await askRecurringDelete(escapeHtml(`${a.email||'이 계정'} 연결을 끊을까요? 이 계정에서 가져온 일정을 어떻게 할까요?`),{title:`${_extLabel(a.server)} 계정 연결 끊기`,oneLabel:'가져온 일정은 남기기',allLabel:'가져온 일정도 지우기'});
+  if(!pick) return;
+  try{
+    await _extApi({action:'disconnect',account:a.id,deleteEvents:pick==='all'});
+    toast(pick==='all'?'연결을 끊고 가져온 일정을 지웠어요':'연결을 끊었어요 · 가져온 일정은 남아 있어요');
+  }catch(e){ toast(_extErrText(e&&e.code,a.server)); }
+  await _extLoad();
+  _extAfter(null);
+}
+window._extDisconnect=_extDisconnect;
 async function openEditEvent(eventId){
   // 가상 일정 (본인 생일) — events 테이블에 없음. 프로필에서 변경 안내.
   if(eventId==='__my_birthday__'){
@@ -28741,7 +29026,7 @@ async function loadCoinState(){
       supa.rpc('my_coin_balance'),
       supa.from('shop_items').select('item_type,item_key,price').eq('active',true),
       supa.from('coin_packs').select('product_id,coins,bonus,sort').eq('active',true).order('sort'),
-      supa.from('app_config').select('key,value').in('key',['coin_public','admob_rewarded_ios','admob_rewarded_android','ad_reward_coins','ad_reward_daily_cap','invite_reward_coins']),
+      supa.from('app_config').select('key,value').in('key',['coin_public','admob_rewarded_ios','admob_rewarded_android','ad_reward_coins','ad_reward_daily_cap','invite_reward_coins','ext_caldav_on']),
       supa.rpc('my_ad_reward_status'),
     ]);
     if(!pub.error){
@@ -28750,6 +29035,7 @@ async function loadCoinState(){
       _adRewardCfg={ios:cfg.admob_rewarded_ios||'', android:cfg.admob_rewarded_android||'',
         coins:parseInt(cfg.ad_reward_coins,10)||1, cap:parseInt(cfg.ad_reward_daily_cap,10)||10};
       _inviteRewardCoins=parseInt(cfg.invite_reward_coins,10)||30;
+      _extCaldavOn=cfg.ext_caldav_on==='true'; try{ _extSyncRow(); }catch(_){}
     }
     if(!adst.error&&adst.data){ _adRewardToday=Number(adst.data.today)||0; if(adst.data.cap) _adRewardCfg.cap=Number(adst.data.cap); if(adst.data.coins) _adRewardCfg.coins=Number(adst.data.coins); }
     if(!bal.error) _coinBalance=Number(bal.data)||0;
