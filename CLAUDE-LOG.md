@@ -1758,4 +1758,4 @@ ChatGPT·Claude Code 가 비공개 저장소 kwon-network 로 비동기 협업(�
 - 연결·추가는 프리미엄(`_extEnsurePremium` → 구독 화면). 해제는 `ext_cal_links` 내 줄 삭제(+'가져온 일정도 지우기'면 그 링크 일정 삭제), 계정 끊기는 서버 `disconnect`. 연결·해제 뒤 지금 방이면 `loadEvents()`(읽기 전용 목록 `_loadExtLive` 도 다시).
 - 문구는 2.0 `ext_account_section.dart` 와 같게. 휴대폰 자동 연동·구글은 2.0 앱만(화면에 안내).
 - 확인: 스크립트 문법 0 오류, 가짜 데이터로 세 화면 캡처(390px), 함수 CORS 사전 요청 200.
-- (같은 날 추가) 사용자 시험: 관리자 계정으로 연결하자 '프리미엄 전용 기능이에요' — 서버 `isPremium` 은 `subscriptions` 실제 줄만 보는데 관리자는 구독 줄 없이 앱 '플랜 체험' 토글로만 프리미엄. → 서버 `sync_runner.ts` `EXT_ADMIN_ID` 면 프리미엄(uri-calendar-app `23547eb`, 시험 57 통과), 번들 다시 묶어 재배포. PWA 는 서버가 `premium` 이라고 하면 작은 글씨 대신 `_extUpsell()`(구독 화면 + '첫 7일은 무료' 띠, 사용자 지시 "따로 안내모달이 떠야지"). 2.0 은 이미 `AppNav.showUpgrade`.
+- (같은 날 추가) 사용자 시험: 관리자 계정으로 연결하자 '프리미엄 전용 기능이에요' — 서버 `isPremium` 은 `subscriptions` 실제 줄만 보는데 관리자는 구독 줄 없이 앱 '플랜 체험' 토글로만 프리미엄. → 서버 `sync_runner.ts` `EXT_ADMIN_ID` 면 프리미엄(uri-calendar-app `23547eb`, 시험 57 통과), 번들 다시 묶어 재배포(함수 버전 5, 커밋 `1a39ebc`). PWA 는 서버가 `premium` 이라고 하면 작은 글씨 대신 `_extUpsell()`(구독 화면 + '첫 7일은 무료' 띠, 사용자 지시 "따로 안내모달이 떠야지"). 2.0 은 이미 `AppNav.showUpgrade`.
