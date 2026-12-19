@@ -1759,3 +1759,10 @@ ChatGPT·Claude Code 가 비공개 저장소 kwon-network 로 비동기 협업(�
 - 문구는 2.0 `ext_account_section.dart` 와 같게. 휴대폰 자동 연동·구글은 2.0 앱만(화면에 안내).
 - 확인: 스크립트 문법 0 오류, 가짜 데이터로 세 화면 캡처(390px), 함수 CORS 사전 요청 200.
 - (같은 날 추가) 사용자 시험: 관리자 계정으로 연결하자 '프리미엄 전용 기능이에요' — 서버 `isPremium` 은 `subscriptions` 실제 줄만 보는데 관리자는 구독 줄 없이 앱 '플랜 체험' 토글로만 프리미엄. → 서버 `sync_runner.ts` `EXT_ADMIN_ID` 면 프리미엄(uri-calendar-app `23547eb`, 시험 57 통과), 번들 다시 묶어 재배포(함수 버전 5, 커밋 `1a39ebc`). PWA 는 서버가 `premium` 이라고 하면 작은 글씨 대신 `_extUpsell()`(구독 화면 + '첫 7일은 무료' 띠, 사용자 지시 "따로 안내모달이 떠야지"). 2.0 은 이미 `AppNav.showUpgrade`.
+
+### 2026-12-19 캘린더 계정 연결 — 방 여러 개 고르기 (PWA + 2.0)
+- 사용자 "방 중복선택도 가능하게 해줘 하나만 하지말고". 캘린더 고르기 창의 방 칩을 켜고 끄는 방식으로(지금 방이 처음에 켜짐), 버튼 '방 N곳에 연결하기'.
+- 서버는 그대로 — 방마다 `link` 를 한 번씩 부른다(같은 방·캘린더면 upsert 라 겹치지 않음). 일부 방만 실패하면 '방 N곳은 연결하지 못했어요'.
+- 경고: 한 방이면 '이 방 멤버 N명에게…', 여럿이면 '고른 방 중 N곳은 다른 멤버에게도…'.
+- PWA `_extOpenPick`·`_extRenderPick`·`_extRoom`(토글)·`_extLink`(반복) / 2.0 `_AccountCalendarsSheetState._roomIds`·`roomsShareWarning`(ext_logic)·`AccountLinkResult.rooms/failed`, 시험 56개 통과.
+- 확인: 사용자 네이버 첫 실제 연결 성공(계정 '정상', 내 캘린더→가족방·네이버 예약→다른 방 연결, 동기화 오류 없음). 가져온 일정 0개 — 그 기간 일정이 없는지 사용자 확인 필요.

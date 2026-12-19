@@ -16450,7 +16450,8 @@ window._extPick=_extPick;
 function _extSetCals(c){ _ext.cals=c; _ext.calErr=''; const p=c.find(x=>x.primary)||c[0]; _ext.sel=p?p.id:null; }
 function _extOpenPick(acct,cals){
   _ext.view='pick'; _ext.acct=acct; _ext.cals=null; _ext.calErr=''; _ext.sel=null; _ext.busy=false;
-  _ext.room=(_currentRoom&&_currentRoom.id)||((_myRooms||[])[0]||{}).id||null;
+  const r0=(_currentRoom&&_currentRoom.id)||((_myRooms||[])[0]||{}).id||null;
+  _ext.rooms=r0?[r0]:[];
   if(cals) _extSetCals(cals);
   _extRender();
   document.getElementById('extCard').scrollTop=0;
@@ -16465,14 +16466,18 @@ function _extRenderPick(b){
       const linked=(c.linkedRooms||[]).map(_extRoomName);
       return `<button type="button" class="ext-cal${_ext.sel===c.id?' on':''}" onclick="_extSel(${i})"><span class="ext-dot" style="background:${_safeColor(c.color||'#9aa0a6')}"></span><span class="ext-link-m"><b>${escapeHtml(c.name||'캘린더')}</b>${linked.length?`<small>연결됨 · ${escapeHtml(linked.join(', '))}</small>`:''}</span><span class="ext-radio"></span></button>`;
     }).join('');
-    const chips=(_myRooms||[]).map(r=>`<button type="button" class="ext-chip${r.id===_ext.room?' on':''}" onclick="_extRoom('${_jsStr(r.id)}')">${escapeHtml(r.name||'방')}</button>`).join('');
-    const _rcm=(typeof _roomCountMap!=='undefined'&&_roomCountMap)||{}; const others=(_ext.room?(_rcm[_ext.room]||1):1)-1;
+    const rs=_ext.rooms||[];
+    const chips=(_myRooms||[]).map(r=>`<button type="button" class="ext-chip${rs.includes(r.id)?' on':''}" aria-pressed="${rs.includes(r.id)}" onclick="_extRoom('${_jsStr(r.id)}')">${escapeHtml(r.name||'방')}</button>`).join('');
+    const _rcm=(typeof _roomCountMap!=='undefined'&&_roomCountMap)||{};
+    const shared=rs.filter(id=>(_rcm[id]||1)>1);
+    const warn=rs.length===1&&shared.length?`👀 이 방 멤버 ${(_rcm[rs[0]]||1)-1}명에게 이 캘린더 일정이 보여요`
+      :(shared.length?`👀 고른 방 중 ${shared.length}곳은 다른 멤버에게도 이 캘린더 일정이 보여요`:'');
     body=`${rows}
-      <div class="ev-label">어느 방에 넣을까요?</div>
+      <div class="ev-label">어느 방에 넣을까요? <small style="font-weight:400;opacity:.7">여러 개 고를 수 있어요</small></div>
       <div class="ext-chips">${chips}</div>
-      ${others>0?`<div class="ext-warn">👀 이 방 멤버 ${others}명에게 이 캘린더 일정이 보여요</div>`:''}
+      ${warn?`<div class="ext-warn">${warn}</div>`:''}
       <div class="ext-note">연결하면 3개월 전~1년 뒤 일정을 가져오고, ${who} 캘린더에서 바꾼 내용이 15분 안에 반영돼요. 가져온 일정은 ${who} 캘린더에서만 고칠 수 있어요.</div>
-      <button type="button" class="ddx-save" id="extLinkGo" onclick="_extLink()"${_ext.sel&&_ext.room?'':' disabled'}>연결하기</button>`;
+      <button type="button" class="ddx-save" id="extLinkGo" onclick="_extLink()"${_ext.sel&&rs.length?'':' disabled'}>${rs.length>1?`방 ${rs.length}곳에 연결하기`:'연결하기'}</button>`;
   }
   b.innerHTML=`<div class="mo-title">${escapeHtml(who)} 캘린더 고르기</div>
     <div class="ddx-intro" style="text-align:center">${escapeHtml(a.email||'')}</div>
@@ -16481,26 +16486,41 @@ function _extRenderPick(b){
 }
 function _extSel(i){ if(!_ext||!_ext.cals||!_ext.cals[i]) return; _ext.sel=_ext.cals[i].id; _extRender(); }
 window._extSel=_extSel;
-function _extRoom(id){ if(!_ext) return; _ext.room=id; _extRender(); }
+function _extRoom(id){
+  if(!_ext) return;
+  const rs=_ext.rooms||(_ext.rooms=[]); const i=rs.indexOf(id);
+  if(i>=0) rs.splice(i,1); else rs.push(id);
+  _extRender();
+}
 window._extRoom=_extRoom;
 async function _extLink(){
-  if(!_ext||_ext.busy||!_ext.sel||!_ext.room) return;
+  const rooms=(_ext&&_ext.rooms||[]).slice();
+  if(!_ext||_ext.busy||!_ext.sel||!rooms.length) return;
   _ext.busy=true;
   const go=document.getElementById('extLinkGo'); if(go){ go.disabled=true; go.textContent='가져오는 중…'; }
-  const a=_ext.acct, who=_extLabel(a.server), room=_ext.room;
-  try{
-    const d=await _extApi({action:'link',account:a.id,calendar:_ext.sel,room});
-    const res=(d.outcome&&d.outcome.result)||{};
-    const n=Number(res.created)||0;
-    toast(res.error?('연결했지만 아직 일정을 가져오지 못했어요 · '+res.error):(n>0?`${who} 캘린더를 연결했어요 · 일정 ${n}개를 가져왔어요`:`${who} 캘린더를 연결했어요`));
+  const a=_ext.acct, who=_extLabel(a.server);
+  let done=0, n=0, err='', dup=false, firstErr=null;
+  // 방마다 한 번씩(서버는 같은 방·캘린더면 덮어써서 여러 번 눌러도 하나만 남음)
+  for(const room of rooms){
+    try{
+      const d=await _extApi({action:'link',account:a.id,calendar:_ext.sel,room});
+      const res=(d.outcome&&d.outcome.result)||{};
+      done++; n+=Number(res.created)||0; if(res.error&&!err) err=res.error; if(d.duplicateDeviceLink) dup=true;
+      _extAfter(room);
+    }catch(e){ if(!firstErr) firstErr=e; if(e&&e.code==='premium') break; }
+  }
+  if(done){
+    const where=rooms.length>1?` · 방 ${done}곳`:'';
+    toast(err?('연결했지만 아직 일정을 가져오지 못했어요 · '+err):(n>0?`${who} 캘린더를 연결했어요${where} · 일정 ${n}개를 가져왔어요`:`${who} 캘린더를 연결했어요${where}`));
+    if(firstErr) setTimeout(()=>toast(`방 ${rooms.length-done}곳은 연결하지 못했어요 · 다시 해 주세요`),2600);
+    const d={duplicateDeviceLink:dup};
     if(d.duplicateDeviceLink) setTimeout(()=>vConfirm('같은 캘린더를 휴대폰 연동으로도 연결해 두었어요. 일정이 두 번 보일 수 있으니 휴대폰 앱의 캘린더 연동에서 휴대폰 쪽 연동을 해제해 주세요.',{title:'일정이 두 번 보일 수 있어요'}),400);
     _ext.busy=false; _ext.view='list'; _extRender(); _extLoad();
-    _extAfter(room);
-  }catch(e){
+  }else{
     _ext.busy=false;
-    if(e&&e.code==='premium'){ _extUpsell(); }
-    else toast(_extErrText(e&&e.code,a.server));
-    if(go){ go.disabled=false; go.textContent='연결하기'; }
+    if(firstErr&&firstErr.code==='premium'){ _extUpsell(); }
+    else toast(_extErrText(firstErr&&firstErr.code,a.server));
+    _extRender();
   }
 }
 window._extLink=_extLink;
