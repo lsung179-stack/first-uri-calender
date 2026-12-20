@@ -1788,3 +1788,6 @@ ChatGPT·Claude Code 가 비공개 저장소 kwon-network 로 비동기 협업(�
 ## 2026-12-20 ECHO — '모든 방 기본테마로 만들어줘'를 일정 만들기로 오해
 - 사용자 제보 "모든 방 기본테마로 만들어달라고 했는대 일정생성을 하려고 하네" — 꾸미기 해석기의 '바꾸는 말' 목록에 '만들어/만들자/만들래'가 없어 테마 말이 일정 만들기('기본테마' 일정)로 넘어갔다.
 - 2.0 `echo_parse.dart` `_reDecorOn`·`_reDecorVerbTok` / PWA `RE_DECOR_ON`·`RE_DECOR_VERB_TOK` 에 '만들…' 추가(uri-calendar-app `b2c5b6a`). 공통 시험 문장 `echo_cases.txt` 에 '모든 방 기본테마로 만들어줘'·'가족방 크리스마스 테마로 만들어줘' 추가 — 2.0 ECHO 시험 186개 통과, PWA 해석기 930문장 결과 같음.
+
+## 2026-12-20 2.0.10 빌드
+- 사용자 "이제 빌드하면 될까" → uri-calendar-app pubspec `2.0.10+1`·codemagic 두 워크플로 `APP_VERSION` 2.0.10(`79406c2`). 빌드 전 점검: flutter test 1,858개 통과, analyze 앱 코드 오류·경고 0(시험·도구 파일 경고만). 출시 자료는 채팅으로 전달.
