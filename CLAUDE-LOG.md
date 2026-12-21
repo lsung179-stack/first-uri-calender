@@ -1805,3 +1805,9 @@ ChatGPT·Claude Code 가 비공개 저장소 kwon-network 로 비동기 협업(�
 - 켠 것: `TARGETED_DEVICE_FAMILY` "1,2"(Runner 3곳 + 위젯 확장 생성 스크립트), Info.plist 아이패드 네 방향, `main.dart` 세로 고정은 iPhone 만(`_isTabletScreen`, 웹도 고정 안 함).
 - 아이패드 오류 막기: 공유 4곳(설정 초대·이 달 일정 글/그림·그림 저장 창)에 `sharePositionOrigin` — 공통 `shareOriginCenter()`(overlay_state.dart, invite.dart 의 옛 `_screenCenter` 를 옮김).
 - 시험 1,858개 통과. 실제 아이패드 확인은 Codemagic iOS 빌드 후 TestFlight 로.
+
+## 2026-12-21 2.0 태블릿 '다른 방 나란히 보기'(보기 전용, uri-calendar-app 위 커밋)
+- 사용자: "갤럭시탭이랑 아이패드는 방을 두개 동시에 열 수 있게 … 어느정도 크기가 있는 패드나 탭만" → 두 방 모두 고치기(B)는 세션이 '열린 방 하나'를 71개 파일·247곳에서 써 구조 변경이 커서, 사용자 결정 "일단 a먼저".
+- 달력 영역 1000 이상 + 방 2개 이상: 그날 일정 패널 맨 아래 '다른 방 나란히 보기' → 방 고르기 → 오른쪽 절반에 그 방 달력(보기 전용, 같은 칸 그림). 달은 왼쪽을 따라감. 날짜 = 그날 일정 목록 + '이 방으로 바꿔서 보기'(그 날 날짜 시트까지), 머리 '이 방으로' = 자리 바꾸기(보던 달 유지), × = 닫기.
+- 함께 고친 것: 날짜 패널이 사라질 때 `panelDate` 를 dispose 안에서 바꿔 '화면 짜는 중 setState' 오류 → 프레임 뒤로.
+- 확인: fold_shot(탭 가로·아이패드 가로·13인치) peek·peek_day 그림, 시험 1,858개 통과.
