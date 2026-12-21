@@ -140,6 +140,9 @@ h1 em { font-style: normal; color: var(--red); position: relative }
 .watch { gap: 9px; margin-top: 21px; padding: 4px 0; font-size: 16px; width: fit-content; color: #5e4638 }
 .watch svg { width: 22px; fill: currentColor }
 .watch circle { fill: none; stroke: currentColor; stroke-width: 1.45 }
+.hero-links { display: flex; flex-wrap: wrap; gap: 18px }
+.feature-link { font-weight: 700; color: var(--red) }
+.feature-link:hover { text-decoration: underline }
 .product {
   position: absolute;
   left: 69%;
@@ -246,6 +249,10 @@ h1 em { font-style: normal; color: var(--red); position: relative }
 .stage[data-scene=rooms] { background-color: #e8e9d7 }
 .stage[data-scene=members] { background-color: #f1e7d3 }
 .stage[data-scene=week] { background-color: #dae7ed }
+.stage[data-scene=echo] { background-color: #e6e5f1 }
+.choices img { width: 20px; height: 20px; object-fit: contain }
+.choices [aria-pressed=true] img { background: #fffaf1; border-radius: 50%; padding: 2px }
+.feature-plan { display: inline-block; margin-right: .25em; padding: 0 .55em; border-radius: 1em; background: #eedcca; color: var(--red); font-size: .72em; font-weight: 700; vertical-align: .12em }
 .stage[data-scene=home] { background-color: #ede1e9 }
 .stage[data-scene=home] .status { display: none }
 .stage .phone {
@@ -373,7 +380,8 @@ dialog.detail video, dialog img { width: 100%; aspect-ratio: 720 / 1558; object-
   h1 { font-size: clamp(42px, 11.7vw, 62px); line-height: 1.26 }
   .heart { width: .66em; top: .39em; left: calc(100% + .15em) }
   .pitch p { font-size: clamp(16px, 4.25vw, 20px); margin: 12px 0 17px; line-height: 1.52 }
-  .watch { margin: 9px auto -3px; font-size: 14px; gap: 7px }
+  .hero-links { justify-content: center; column-gap: clamp(12px, 4vw, 18px); row-gap: 0 }
+  .watch { margin: 9px 0 -3px; font-size: 14px; gap: 7px }
   .watch svg { width: 19px }
   .stores { justify-content: center; gap: 10px }
   .store { font-size: clamp(14px, 3.86vw, 17px); min-width: 9.1em; height: 3.16em }

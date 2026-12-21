@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>우리 캘린더 | 가족·연인·친구와 함께 쓰는 공유 캘린더</title>
-  <meta name="description" content="각자의 하루를 한 달력에. 가족, 연인, 친구와 방을 만들고 서로의 일정을 공유하세요. 함께 일정과 주간 시간표, 홈 화면 위젯을 둘러보세요.">
+  <meta name="description" content="각자의 하루를 한 달력에. 가족, 연인, 친구와 일정을 공유하고 ECHO로 일정을 추가하는 모습과 주간 시간표를 둘러보세요.">
   <meta name="theme-color" content="#fbf2e0">
   <link rel="canonical" href="https://first-uri-calender.vercel.app/landing.html">
   <meta property="og:type" content="website">
@@ -58,10 +58,13 @@
               <span>Google Play</span>
             </a>
           </div>
-          <a class="watch" data-reel href="lp/reel.mp4">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.7"/><path d="M10 8v8l6-4Z"/></svg>
-            25초 소개 영상 보기
-          </a>
+          <div class="hero-links">
+            <a class="watch" data-reel href="lp/reel.mp4">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.7"/><path d="M10 8v8l6-4Z"/></svg>
+              25초 소개 영상
+            </a>
+            <a class="watch feature-link" href="#features">ECHO와 시간표 보기 <span aria-hidden="true">↓</span></a>
+          </div>
         </div>
         <div class="product">
           <div class="phone">
@@ -90,7 +93,13 @@
       <div class="guide">
         <h2 id="how">우리 캘린더, <br>이렇게 써요</h2>
         <div class="choices" role="group" aria-label="기능 선택">
-          <button type="button" data-feature="together" aria-pressed="true" aria-controls="stage" aria-describedby="together-desc">
+          <button type="button" data-feature="echo" aria-pressed="true" aria-controls="stage" aria-describedby="echo-desc">
+            <img src="brand/echo-mark.png" width="20" height="20" alt="">ECHO
+          </button>
+          <button type="button" data-feature="week" aria-pressed="false" aria-controls="stage" aria-describedby="week-desc">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="4.8" width="18" height="16" rx="3"/><path d="M3 10h18M8 2.8v4M16 2.8v4M8 14h3m2 3h3"/></svg>주간 시간표
+          </button>
+          <button type="button" data-feature="together" aria-pressed="false" aria-controls="stage" aria-describedby="together-desc">
             <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.4"/><path d="M2 20c0-7 14-7 14 0M16 5a3.5 3.5 0 0 1 0 6.5M18 15q4 .8 4 5"/></svg>함께 일정
           </button>
           <button type="button" data-feature="rooms" aria-pressed="false" aria-controls="stage" aria-describedby="rooms-desc">
@@ -99,25 +108,23 @@
           <button type="button" data-feature="members" aria-pressed="false" aria-controls="stage" aria-describedby="members-desc">
             <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.4"/><circle cx="12" cy="9" r="3.1"/><path d="M5.7 18.5c.8-5.7 11.8-5.7 12.6 0"/></svg>멤버별 보기
           </button>
-          <button type="button" data-feature="week" aria-pressed="false" aria-controls="stage" aria-describedby="week-desc">
-            <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="4.8" width="18" height="16" rx="3"/><path d="M3 10h18M8 2.8v4M16 2.8v4M8 14h3m2 3h3"/></svg>주간 시간표
-          </button>
           <button type="button" data-feature="home" aria-pressed="false" aria-controls="stage" aria-describedby="home-desc">
             <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="8" rx="2"/><rect x="14" y="3" width="7" height="4" rx="1.4"/><rect x="3" y="15" width="7" height="6" rx="2"/><rect x="14" y="11" width="7" height="10" rx="2"/></svg>홈 화면 위젯
           </button>
         </div>
         <div class="explanation" aria-live="polite">
-          <p id="together-desc">영화 볼 사람을 골라 한 번만 등록하세요. 각자의 달력에 같은 약속이 생겨요.</p>
+          <p id="echo-desc"><span class="feature-plan">프리미엄</span> “내일 오후 3시 치과 추가해 줘.” ECHO가 정리한 일정을 확인하고 달력에 넣어요.</p>
+          <p id="together-desc" hidden>영화 볼 사람을 골라 한 번만 등록하세요. 각자의 달력에 같은 약속이 생겨요.</p>
           <p id="rooms-desc" hidden>가족, 연인, 친구 모임마다 방을 따로 만들고 초대 링크를 보내세요.</p>
           <p id="members-desc" hidden>이름을 누르면 그 사람의 일정만, ‘전체’를 누르면 모두의 일정이 보여요.</p>
-          <p id="week-desc" hidden>한 주의 일정을 펼쳐 보세요. 약속이 겹치는 시간과 모두 비는 시간이 한눈에 보여요.</p>
+          <p id="week-desc" hidden>한 주의 일정을 시간대별로 펼쳐 보세요. 약속 시간이 바뀌면 일정을 꾹 눌러 옮길 수 있어요.</p>
           <p id="home-desc" hidden>앱을 열지 않아도 홈 화면에서 오늘 할 일과 다가오는 약속을 확인할 수 있어요.</p>
         </div>
       </div>
-      <div id="stage" class="stage" data-scene="together">
+      <div id="stage" class="stage" data-scene="echo">
         <div class="phone">
           <div class="screen">
-            <video id="demo" poster="lp/together.webp" data-src="lp/together.mp4" aria-label="함께 일정을 만들고 가족을 선택하는 모습" playsinline muted loop preload="none" disablepictureinpicture></video>
+            <video id="demo" poster="lp/echo.webp" data-src="lp/echo.mp4" aria-label="ECHO에 말하고 치과 일정을 확인해 저장하는 모습" playsinline muted loop preload="none" disablepictureinpicture></video>
             <img class="widget" src="lp/home.webp" width="600" height="1298" loading="lazy" alt="휴대폰 홈 화면에서 가족 일정을 보여 주는 위젯" hidden>
             <button type="button" class="enlarge" data-enlarge="demo" aria-label="기능 화면 크게 보기" aria-haspopup="dialog" hidden></button>
             <div class="status" aria-hidden="true">
