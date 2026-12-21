@@ -4230,6 +4230,30 @@ body.fs-on .dd-card-s,body.fs-on .dd-card-n{white-space:normal;word-break:keep-a
 .pf-stamp.has-photo{padding:0;border-width:2px;overflow:hidden}
 .pf-stamp.has-photo img{width:100%;height:100%;object-fit:cover;border-radius:50%}
 .pf-stamp.has-photo::before{display:none}
+
+/* 내 프로필 사진 선택 — 계정의 사진만 변경. 방 카드·방 테마와 분리. */
+#avatarPickOverlay{z-index:1250}
+#avatarPickCard{z-index:1251;max-height:92vh;max-height:92dvh;display:flex;flex-direction:column;overflow:hidden}
+#avatarPickCard .mo-handle{flex:none;margin-bottom:13px}
+.ap-head{position:relative;margin-bottom:16px;flex:none}
+.ap-close{position:absolute;right:-8px;top:50%;transform:translateY(-50%);width:40px;height:40px;background:none;border:none;font:calc(24px*var(--fsk,1)) var(--ff-sans);color:var(--sub)}
+.ap-body{overflow-y:auto;min-height:0;overscroll-behavior:contain}
+.ap-device{display:flex;justify-content:center;align-items:center;gap:9px;width:100%;padding:14px;border-radius:14px;color:var(--accent);border:1.5px solid var(--accent);background:transparent;font:600 calc(15px*var(--fsk,1)) var(--ff-sans)}
+.ap-title{display:flex;align-items:center;gap:9px;margin:20px 0 12px;font:700 calc(17px*var(--fsk,1)) var(--ff-serif);color:var(--text)}
+.ap-title span{padding:4px 9px;border-radius:12px;background:var(--aP);color:var(--accent);font:700 calc(11px*var(--fsk,1)) var(--ff-sans)}
+.ap-preview{display:flex;gap:14px;align-items:center;color:var(--text);font:700 calc(15px*var(--fsk,1)) var(--ff-sans)}
+.ap-preview small{display:block;color:var(--sub);margin-top:4px;font:400 calc(13px*var(--fsk,1))/1.45 var(--ff-sans)}
+.ap-circle{display:grid;place-items:center;width:68px;height:68px;flex:none;border-radius:50%;color:var(--accent);background:var(--bg);border:2px solid;overflow:hidden;font:700 calc(24px*var(--fsk,1)) var(--ff-serif)}
+.ap-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:14px}
+.ap-grid button{position:relative;aspect-ratio:1;border:2px solid transparent;background:transparent;border-radius:50%;padding:2px;min-width:0}
+.ap-circle img,.ap-grid img{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover}
+.ap-grid button[aria-pressed=true]{border-color:var(--accent)}
+.ap-grid button[aria-pressed=true]::after{content:"✓";position:absolute;bottom:0;right:0;border-radius:50%;width:20px;height:20px;background:var(--accent);color:var(--card);font:bold calc(14px*var(--fsk,1))/20px var(--ff-sans)}
+#avatarPickCard button{cursor:pointer}
+#avatarPickCard button:disabled{cursor:default}
+#avatarPickSave{flex:none;margin-top:18px}
+#avatarPickSave:disabled{opacity:.55}
+@media(max-width:357px){.ap-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .pf-photo-btn{display:block;font-size:calc(11px*var(--fsk,1));color:var(--sub);background:transparent;border:none;cursor:pointer;margin-top:4px;padding:4px 0;font-family:inherit;text-decoration:underline}
 /* ===== 신규 가입 온보딩 슬라이드 ===== */
 .onb-overlay{position:fixed;inset:0;background:rgba(30,28,24,.55);z-index:95;display:none;align-items:center;justify-content:center;padding:16px;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
@@ -6247,6 +6271,28 @@ try{var _cp=window.Capacitor&&window.Capacitor.getPlatform&&window.Capacitor.get
 </div>
 
 <!-- 프로필 시트 (방 목록·캘린더 우측 상단 아바타 클릭) -->
+<div id="avatarPickOverlay" class="mo-overlay" onclick="closeAvatarPicker()"></div>
+<div id="avatarPickCard" class="mo-card" role="dialog" aria-modal="true" aria-labelledby="apTitle" inert>
+  <div class="mo-handle"></div>
+  <div class="ap-head">
+    <div class="mo-title" id="apTitle">사진 변경</div>
+    <button type="button" class="ap-close" aria-label="닫기" onclick="closeAvatarPicker()">×</button>
+  </div>
+  <div class="ap-body">
+    <button type="button" class="ap-device" onclick="pickDeviceAvatar()">
+      <svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="6" y="3" width="15" height="15" rx="2"/><path d="M3 6v13a2 2 0 0 0 2 2h13M7 16l5-6 3 3 2-2 4 5"/><circle cx="16.5" cy="7.5" r="1.2"/></svg>
+      내 사진 선택
+    </button>
+    <div class="ap-title">방 프로필 <span>프리미엄</span></div>
+    <div class="ap-preview">
+      <div class="ap-circle" id="apPhoto"></div>
+      <div><span id="apName" aria-live="polite"></span><small>모든 방에서 내 사진으로 보여요.</small></div>
+    </div>
+    <div class="ap-grid" id="apGrid" role="group" aria-label="방 프로필 선택"></div>
+  </div>
+  <button type="button" id="avatarPickSave" class="btn btn-primary" disabled onclick="applyAvatarPick()">내 프로필에 적용</button>
+</div>
+
 <div class="mo-overlay" id="profileOverlay" onclick="closeProfile()"></div>
 <div class="mo-card" id="profileCard">
   <div class="mo-handle"></div>
@@ -6254,7 +6300,7 @@ try{var _cp=window.Capacitor&&window.Capacitor.getPlatform&&window.Capacitor.get
     <div class="pf-stamp" id="profileStamp">
       <span class="pf-stamp-letter" id="profileLetter">—</span>
     </div>
-    <button class="pf-photo-btn" onclick="document.getElementById('profilePhotoFile').click()">사진 변경</button>
+    <button class="pf-photo-btn" onclick="openAvatarPicker()">사진 변경</button>
     <input type="file" id="profilePhotoFile" class="pf-photo-upload" accept="image/*" onchange="onProfilePhotoSelect(event)">
     <div class="pf-name" id="profileName">—</div>
     <div class="pf-email" id="profileEmail">—</div>
@@ -6351,6 +6397,7 @@ try{var _cp=window.Capacitor&&window.Capacitor.getPlatform&&window.Capacitor.get
         <div class="pmf-group">새로 생겼어요</div>
         <div class="prem-feature"><span class="pmf-ic">🗣️</span><div class="pmf-body"><div class="pmf-name">ECHO<span class="pmf-new">NEW</span></div><div class="pmf-desc"><b>말로</b> 일정 넣기·찾기·옮기기 · 테마와 설정도 말로 <span class="pmf-free">베타</span></div></div></div>
         <div class="prem-feature"><span class="pmf-ic">🔔</span><div class="pmf-body"><div class="pmf-name">맞춤 알림<span class="pmf-new">NEW</span></div><div class="pmf-desc">5분 전·하루 전처럼 <b>원하는 시간</b>에 최대 5번 <span class="pmf-free">무료 1시간 전</span></div></div></div>
+        <div class="prem-feature"><span class="pmf-ic">🐰</span><div class="pmf-body"><div class="pmf-name">캐릭터 프로필<span class="pmf-new">NEW</span></div><div class="pmf-desc">방 프로필 그림을 골라 <b>내 사진</b>으로 써요</div></div></div>
         <div class="pmf-group">우리 방 꾸미기</div>
         <div class="prem-feature"><span class="pmf-ic">⏳</span><div class="pmf-body"><div class="pmf-name">D-day</div><div class="pmf-desc">기념일을 캘린더 위에 띄워 <b>남은 날·함께한 날</b> 세기 · 함께할 멤버·여러 방에 한 번에</div></div></div>
         <div class="prem-feature"><span class="pmf-ic">🎨</span><div class="pmf-body"><div class="pmf-name">프로필·테마 세트</div><div class="pmf-desc">캐릭터·무늬 <b data-pc="sets">15종</b>으로 방을 한 번에 꾸며요 <span class="pmf-free">무료 기본 6종</span></div></div></div>
@@ -7905,10 +7952,12 @@ async function registerNativePush(silent){
 /* 화면 전환 */
 /* 모든 모달 닫기 (화면 전환 시 / 새 모달 열기 시) */
 function closeAllModals(){
+  closeAvatarPicker();
   document.querySelectorAll('.mo-overlay.on, .mo-card.on, .dp-card.on').forEach(el=>el.classList.remove('on'));
 }
 /* 메인 모달만 닫기 (memberPick, emojiPick는 부모 모달 위에 띄우는 경우라 제외) */
 function closeMainModals(keep){
+  closeAvatarPicker();
   ['createOverlay','createCard','joinOverlay','joinCard','evOverlay','evCard',
    'dpOverlay','dpCard','stOverlay','stCard','profileOverlay','profileCard','roomSetOverlay','roomSetCard',
    'storeCard','advCard','notifSetCard','annCard','guideCard','echoCard','annComposeOverlay','annComposeCard',
@@ -8895,44 +8944,199 @@ function onProfilePhotoSelect(e){
   if(!file)return;
   if(!file.type.startsWith('image/')){toast('이미지 파일만 가능해요');return}
   if(file.size>5*1024*1024){toast('5MB 이하 이미지만');return}
-  uploadProfilePhoto(file);
+  return uploadProfilePhoto(file);
 }
 async function uploadProfilePhoto(file){
+  const uid=_currentUser?.id;
   if(!_currentUser){toast('로그인이 필요해요');return}
   toast('사진 업로드 중...');
   try{
     // Canvas로 200x200 압축
     const dataUrl=await compressImage(file,200,0.85);
-    // profiles row가 처음 생성될 때를 대비해 name도 함께 전송 (NOT NULL 컬럼 보호)
-    const meta=_currentUser.user_metadata||{};
-    const safeName=_currentProfile?.name
-      ||meta.name||meta.full_name||meta.preferred_username
-      ||(_currentUser.email?_currentUser.email.split('@')[0]:'익명');
-    // profiles.avatar_url 에 Base64 저장
-    const {error}=await supa.from('profiles').upsert({
-      id:_currentUser.id,
-      avatar_url:dataUrl,
-      email:_currentUser.email,
-      name:safeName,
-    });
-    if(error)throw error;
-    // _currentProfile 즉시 동기화 (헤더·멤버 탭에 즉시 반영)
-    if(!_currentProfile)_currentProfile={};
-    _currentProfile.avatar_url=dataUrl;
-    // _myMembers 내 본인 항목도 동기화
-    if(_myMembers&&_myMembers.length){
-      const me=_myMembers.find(m=>m.user_id===_currentUser.id);
-      if(me)me.avatar_url=dataUrl;
-    }
-    toast('사진 변경됨');
-    loadProfilePhoto();
-    updateCalAvatar();
-    updateUserAvatar();
-    renderMemberTabs();
+    return await saveProfileAvatar(uid,dataUrl);
   }catch(e){
     toast('실패: '+(e.message||'').slice(0,40));
   }
 }
+
+/* 기존 사진과 같은 JPEG로 저장한다. 카카오 로그인 시 외부 URL은 자동 복구될 수 있다. */
+async function saveProfileAvatar(uid,dataUrl){
+  if(!uid||_currentUser?.id!==uid)return false;
+  // profiles row가 처음 생성될 때를 대비해 name도 함께 전송 (NOT NULL 컬럼 보호)
+  const meta=_currentUser.user_metadata||{};
+  const safeName=_currentProfile?.name
+    ||meta.name||meta.full_name||meta.preferred_username
+    ||(_currentUser.email?_currentUser.email.split('@')[0]:'익명');
+  // profiles.avatar_url 에 Base64 저장
+  const {error}=await supa.from('profiles').upsert({
+    id:uid,
+    avatar_url:dataUrl,
+    email:_currentUser.email,
+    name:safeName,
+  });
+  if(error)throw error;
+  if(_currentUser?.id!==uid)return false;
+  // _currentProfile 즉시 동기화 (헤더·멤버 탭에 즉시 반영)
+  if(!_currentProfile)_currentProfile={};
+  _currentProfile.avatar_url=dataUrl;
+  // _myMembers 내 본인 항목도 동기화
+  if(_myMembers&&_myMembers.length){
+    const me=_myMembers.find(m=>m.user_id===uid);
+    if(me)me.avatar_url=dataUrl;
+  }
+  // 이름 입력 중인 값을 보존하고 두 설정 화면의 사진만 즉시 교체한다.
+  const stamp=document.getElementById('uniStamp');
+  if(stamp){
+    const img=new Image();
+    img.alt='';
+    img.src=dataUrl;
+    img.style.cssText='width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block';
+    stamp.replaceChildren(img);
+  }
+  toast('사진 변경됨');
+  loadProfilePhoto();
+  updateCalAvatar();
+  updateUserAvatar();
+  renderMemberTabs();
+  return true;
+}
+
+let _avatarPick=null;
+function avatarArtUrl(key){
+  if(!SEAL_SET_ORDER.includes(key))return null;
+  const url=SEAL_SETS[key]?.img;
+  return url==='themes/folio/'+key+'.webp'?url:null;
+}
+function updateAvatarPick(){
+  const pick=_avatarPick;
+  if(!pick)return;
+  const button=document.getElementById('avatarPickSave');
+  button.disabled=pick.busy||!pick.key;
+  button.textContent=pick.busy?'확인 중…':(isEffectivePremium()?'내 프로필에 적용':'프리미엄으로 사용하기');
+  document.getElementById('avatarPickCard').querySelectorAll('.ap-device,.ap-close,.ap-grid button').forEach(b=>b.disabled=pick.busy);
+}
+function openAvatarPicker(){
+  if(!_currentUser?.id||_avatarPick)return;
+  const pick=_avatarPick={uid:_currentUser.id,key:null,busy:false,origin:document.activeElement};
+  const grid=document.getElementById('apGrid'),preview=document.getElementById('apPhoto'),card=document.getElementById('avatarPickCard');
+  grid.replaceChildren();
+  preview.textContent=Array.from(_currentProfile?.name||'·')[0];
+  if(_currentProfile?.avatar_url){
+    const current=new Image();
+    current.alt='';
+    current.src=_currentProfile.avatar_url;
+    preview.replaceChildren(current);
+  }
+  document.getElementById('apName').textContent='현재 프로필';
+  for(const key of SEAL_SET_ORDER){
+    const url=avatarArtUrl(key);
+    if(!url)continue;
+    const name=_setDisplayName(key), choice=document.createElement('button'), img=new Image();
+    choice.type='button';
+    choice.dataset.art=key;
+    choice.setAttribute('aria-label',name);
+    choice.setAttribute('aria-pressed','false');
+    img.src=url;
+    img.alt='';
+    img.draggable=false;
+    choice.append(img);
+    choice.onclick=()=>{
+      if(pick!==_avatarPick||pick.busy)return;
+      pick.key=key;
+      for(const b of grid.children)b.setAttribute('aria-pressed',String(choice===b));
+      document.getElementById('apName').textContent=name;
+      preview.replaceChildren(img.cloneNode());
+      updateAvatarPick();
+    };
+    grid.append(choice);
+  }
+  updateAvatarPick();
+  card.inert=false;
+  document.getElementById('avatarPickOverlay').classList.add('on');
+  card.classList.add('on');
+  card.querySelector('.ap-body').scrollTop=0;
+  card.querySelector('.ap-device').focus({preventScroll:true});
+  if(!_premiumLoaded)ensurePremiumLoaded().then(updateAvatarPick);
+}
+function closeAvatarPicker(){
+  const pick=_avatarPick;
+  if(!pick||pick.busy)return;
+  _avatarPick=null;
+  document.getElementById('apPhoto').replaceChildren();
+  document.getElementById('avatarPickCard').classList.remove('on');
+  document.getElementById('avatarPickCard').inert=true;
+  document.getElementById('avatarPickOverlay').classList.remove('on');
+  pick.origin?.focus({preventScroll:true});
+}
+function pickDeviceAvatar(){
+  const pick=_avatarPick;
+  if(!pick||pick.busy||_currentUser?.id!==pick.uid)return;
+  closeAvatarPicker();
+  const file=document.getElementById('profilePhotoFile');
+  file.value='';
+  file.click();
+}
+async function applyAvatarPick(){
+  const pick=_avatarPick;
+  if(!pick||pick.busy||!pick.key||pick.uid!==_currentUser?.id)return;
+  const url=avatarArtUrl(pick.key);
+  if(!url)return;
+  pick.busy=true;
+  updateAvatarPick();
+  const current=()=>_avatarPick===pick&&pick.uid===_currentUser?.id;
+  try{
+    await _withTimeout(ensurePremiumLoaded(),6000);
+    if(!current())return;
+    if(!_premiumLoaded&&!isAdmin()&&!isEffectivePremium()){
+      toast('구독 상태를 확인할 수 없어요. 잠시 후 다시 시도해 주세요.');
+      return;
+    }
+    if(!isEffectivePremium()){
+      pick.busy=false;
+      closeAvatarPicker();
+      openPremiumSheet('profile_art',{title:'방 프로필을 내 사진으로',sub:'프리미엄으로 마음에 드는 그림을 내 프로필에 적용해 보세요.',img:url,key:pick.key});
+      return;
+    }
+    const file=await _withTimeout(fetch(url).then(res=>{
+      if(!res.ok)throw Error();
+      return res.blob();
+    }),15000);
+    if(!file.size||file.size>5*1024*1024||!file.type.startsWith('image/'))throw Error();
+    const dataUrl=await compressImage(file,200,0.85);
+    if(!current())return;
+    if(!isAdmin()){
+      const {data,error}=await _withTimeout(supa.rpc('my_premium_status'),6000);
+      if(!current())return;
+      if(error||data?.is_premium!==true){
+        toast('프리미엄 구독을 확인할 수 없어요. 구독 상태를 확인해 주세요.');
+        return;
+      }
+    }
+    if(!isEffectivePremium()){toast('프리미엄 구독이 필요해요.');return;}
+    if(await saveProfileAvatar(pick.uid,dataUrl)){
+      if(!current())return;
+      pick.busy=false;
+      closeAvatarPicker();
+    }
+  }catch(e){
+    if(current())toast('사진을 변경하지 못했어요. 잠시 후 다시 시도해 주세요.');
+  }finally{
+    pick.busy=false;
+    if(current())updateAvatarPick();
+    else if(_avatarPick===pick)closeAvatarPicker();
+  }
+}
+document.getElementById('avatarPickCard').addEventListener('keydown',event=>{
+  if(event.key==='Escape')closeAvatarPicker();
+  if(event.key!=='Tab')return;
+  const all=document.getElementById('avatarPickCard').querySelectorAll('button:enabled');
+  if(!all.length)return;
+  const edge=event.shiftKey?all[0]:all[all.length-1];
+  if(document.activeElement===edge){
+    event.preventDefault();
+    (event.shiftKey?all[all.length-1]:all[0]).focus();
+  }
+});
 function compressImage(file,maxSize,quality){
   return new Promise((resolve,reject)=>{
     const reader=new FileReader();
@@ -10982,6 +11186,7 @@ async function _checkMinAppVersion(){
       ['guideCard', function(){ guideBack(); }],
       ['echoCard', function(){ closeEcho(); }],
       ['myOrdersCard', function(){ closeMyOrders(); }],
+      ['avatarPickCard', closeAvatarPicker],
       ['profileCard', function(){ closeProfile(); }],
       ['roomSetCard', function(){ closeRoomSettings(); }],
       ['annCard', function(){ closeAnnouncements(); }],
@@ -35238,6 +35443,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   setupSheetSwipe('emojiCard',closeEmojiPick);
   setupSheetSwipe('roomSetCard',closeRoomSettings);
   setupSheetSwipe('profileCard',closeProfile);
+  setupSheetSwipe('avatarPickCard',closeAvatarPicker);
   // 나머지 바텀시트 모달도 위→아래 스와이프로 닫기 (닫기 함수 없으면 setupSheetSwipe가 무시)
   setupSheetSwipe('datePickerCard',closeDatePicker);
   setupSheetSwipe('todoDpCard',closeTodoDonePicker);
@@ -35386,7 +35592,6 @@ let _tdUntilMode='none';   // 반복 종료 방식 'none'|'count'|'date' [2026-0
 let _tdRepeatCount=null;   // 반복 횟수(사이클 기준) [2026-08-13]
 let _tdLunarMonth=null, _tdLunarDay=null;  // 음력 반복 — 음력 월(1~12)/일(1~30) [2026-08-14]
 let _todoMiniY=2026, _todoMiniM=0;
-let _uniAwaitPhoto=false;
 let _todoReturnDate=null;   // 할일 시트를 데이 시트에서 열었을 때만 설정 (취소 시 그 날짜 시트로 복귀)
 
 /* ============================================================
@@ -37326,7 +37531,7 @@ function openUnifiedSettings(){
 function closeUnifiedSettings(){
   showScreen('calendarScreen');
 }
-function uniChangePhoto(){ _uniAwaitPhoto=true; const f=$('profilePhotoFile'); if(f) f.click(); }
+function uniChangePhoto(){ openAvatarPicker(); }
 function uniRestorePhoto(){ try{ restoreKakaoPhoto(); }catch(e){} setTimeout(uniSyncProfileDisplay,500); }
 function uniSaveName(){
   const v=(($('uniNameInput')||{}).value||'');
@@ -38190,16 +38395,6 @@ _wrap('openDateSheet', function(orig){
 _wrap('renderRoomMemberList', function(orig){
   return function(){ const r=orig.apply(this,arguments); try{ syncUniMemberList(); }catch(e){} return r; };
 });
-// onProfilePhotoSelect → 사진 변경 후 통합설정 아바타 갱신
-_wrap('onProfilePhotoSelect', function(orig){
-  return function(e){
-    const r=orig.apply(this,arguments);
-    const done=function(){ if(_uniAwaitPhoto){ _uniAwaitPhoto=false; setTimeout(uniSyncProfileDisplay,300); } };
-    if(r&&r.then) r.then(done,done); else done();
-    return r;
-  };
-});
-
 /* FAB 핸들러 */
 function calFabAdd(){ if(!_currentRoom){ toast('방을 먼저 열어주세요'); return; } if(!_selectedDate) _selectedDate=_todayKeyStr(); openAddEvent(); }
 function todoFabAdd(){ openTodoAddSheet(_todayKeyStr()); }
