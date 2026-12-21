@@ -81,7 +81,8 @@ function player(id) {
   function label() {
     const playing = !clip.paused;
     control.dataset.playing = String(playing);
-    control.setAttribute('aria-label', playing ? '영상 일시정지' : '영상 재생');
+    const action = playing ? '영상 일시정지' : '영상 재생';
+    control.setAttribute('aria-label', control.dataset.label ? control.dataset.label + ' ' + action : action);
   }
   function update() {
     if (!visible || paused || document.hidden || trailer.open || clip.hidden) {
@@ -124,8 +125,8 @@ function player(id) {
   return { update, change };
 }
 
-const intro = player('intro');
 const demo = player('demo');
+const players = [player('intro'), player('echo-film'), player('week-film'), demo];
 const stage = document.querySelector('#stage');
 const choices = Array.from(document.querySelectorAll('[data-feature]'));
 let current = 0;
@@ -176,8 +177,7 @@ function showFilm(clip) {
     film.src = clip ? clip.dataset.src : 'lp/reel.mp4';
   }
   trailer.showModal();
-  intro.update();
-  demo.update();
+  players.forEach(item => item.update());
   playFilm();
 }
 if (typeof trailer.showModal === 'function') {
@@ -200,6 +200,5 @@ trailer.addEventListener('close', () => {
   film.pause();
   film.removeAttribute('src');
   film.load();
-  intro.update();
-  demo.update();
+  players.forEach(item => item.update());
 });

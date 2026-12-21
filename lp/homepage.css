@@ -213,6 +213,17 @@ h1 em { font-style: normal; color: var(--red); position: relative }
 
 .enlarge:focus-visible { outline-offset: -5px }
 
+.showcase { padding-top: clamp(38px, 4vw, 64px) }
+.showcase h2 { margin-bottom: clamp(23px, 2.5vw, 36px) }
+.showcase-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(20px, 3vw, 42px) }
+.feature-card { display: flex; flex-direction: column }
+.feature-copy { padding: 0 2px 18px }
+.feature-heading { display: flex; align-items: center; flex-wrap: wrap; gap: 9px }
+.feature-heading img { object-fit: contain; flex: none }
+.feature-heading h3 { margin: 0; font: 700 clamp(20px, 2.15vw, 30px)/1.35 var(--book); letter-spacing: -.055em }
+.feature-copy p { color: #5f554b; margin-top: 8px; line-height: 1.6; font-size: clamp(16px, 1.38vw, 19px) }
+.feature-plan { padding: 2px 8px; border-radius: 20px; background: #eedcca; color: var(--red); font-size: 12px; font-weight: 700 }
+
 /* Select a demonstration without changing the page height. */
 .features {
   display: grid; align-items: center; grid-template-columns: 50% 40%; gap: 10%;
@@ -250,9 +261,7 @@ h1 em { font-style: normal; color: var(--red); position: relative }
 .stage[data-scene=members] { background-color: #f1e7d3 }
 .stage[data-scene=week] { background-color: #dae7ed }
 .stage[data-scene=echo] { background-color: #e6e5f1 }
-.choices img { width: 20px; height: 20px; object-fit: contain }
-.choices [aria-pressed=true] img { background: #fffaf1; border-radius: 50%; padding: 2px }
-.feature-plan { display: inline-block; margin-right: .25em; padding: 0 .55em; border-radius: 1em; background: #eedcca; color: var(--red); font-size: .72em; font-weight: 700; vertical-align: .12em }
+.feature-stage { grid-area: auto; margin-top: auto; padding-block: clamp(24px, 2.4vw, 34px) }
 .stage[data-scene=home] { background-color: #ede1e9 }
 .stage[data-scene=home] .status { display: none }
 .stage .phone {
@@ -260,6 +269,7 @@ h1 em { font-style: normal; color: var(--red); position: relative }
   box-shadow: inset 0 0 0 1px #999184, inset 2px 2px 3px 1px #fff, 1px 2px #93806b, 1px 4px 5px #39210e57, 12px 18px 28px #421b0c38;
 }
 .stage .screen { position: absolute; inset: 1.58% 3.26%; height: auto; width: auto }
+.feature-stage .phone { width: min(56%, 232px) }
 .filmstrip { position: absolute; left: 5%; right: 5%; display: flex; justify-content: space-between; pointer-events: none }
 .filmstrip button { pointer-events: auto }
 .filmstrip svg { width: 20px }
@@ -389,7 +399,11 @@ dialog.detail video, dialog img { width: 100%; aspect-ratio: 720 / 1558; object-
   .product .phone { transform: rotate(5deg) }
   .motion, .expand { width: 40px; height: 40px; bottom: 18px }
   .hero .motion { right: 5%; bottom: clamp(18px, 100% - 100svh + var(--mast) + 20px, 32%) }
-  .features { display: flex; flex-direction: column; gap: 18px; padding-block: 47px 58px }
+  .showcase { max-width: 474px }
+  .showcase h2 { font-size: clamp(32px, 8vw, 42px) }
+  .showcase-grid { grid-template-columns: 1fr; gap: 38px }
+  .feature-copy { padding-bottom: 15px }
+  .features { display: flex; flex-direction: column; gap: 18px; padding-block: 55px 58px }
   .guide { text-align: center; width: 100% }
   .guide h2 { margin-bottom: 18px; font-size: clamp(33px, 8vw, 42px) }
   .guide h2 br { display: none }
@@ -399,6 +413,7 @@ dialog.detail video, dialog img { width: 100%; aspect-ratio: 720 / 1558; object-
   .explanation { margin: 15px auto 0; font-size: 16px; line-height: 1.6; min-height: 3.2em; max-width: 375px }
   .stage { width: 100%; max-width: 474px; border-radius: 22px; padding-block: 23px; background-size: 22px 22px }
   .stage .phone { width: min(60%, 245px) }
+  .feature-stage .phone { width: min(65%, 235px) }
   .filmstrip { left: 3%; right: 3% }
   .help { display: block; padding-block: 63px }
   .help > div:first-child { text-align: center }
