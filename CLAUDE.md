@@ -127,7 +127,7 @@
 
 
 ## 프리미엄 / 광고 로직 지도 (index.html 함수명)
-- **사진 변경 → 방 프로필(2026-12-21)** — `openAvatarPicker`에서 공식 캐릭터 18종 미리보기. `applyAvatarPick`은 테마 단품 소유와 별개로 프리미엄만 허용하며 적용 직전 `my_premium_status`를 확인한다. 기존 관리자 체험 규칙은 유지한다. `saveProfileAvatar`로 기존 사진과 동일하게 200px JPEG를 저장한다. 이후 구독이 끝나도 기존 사진은 유지한다. 내 사진 선택과 카카오 복구는 무료다.
+- **사진 변경 → 방 프로필(2026-12-21)** — `openAvatarPicker`에서 공식 캐릭터 18종 미리보기. `applyAvatarPick`은 테마 단품 소유와 별개로 프리미엄만 허용하며 적용 직전 `my_premium_status`를 확인한다. 기존 관리자 체험 규칙은 유지한다. `saveProfileAvatar`로 기존 사진과 동일하게 200px JPEG를 저장한다. 이후 구독이 끝나도 기존 사진은 유지한다. 내 사진 선택과 카카오 복구는 무료다. **2.0 도 같은 창**(uri-calendar-app `lib/features/settings/ui/avatar_picker.dart` `showAvatarPicker`·`avatarArts`, 저장 `settings_actions.dart` `saveProfileAvatar`·`applyArtAvatar`, 구독 화면 '캐릭터 프로필' 줄) — 동작·문구를 바꾸면 두 곳 함께.
 - 상태: `_isPremium`(= `_serverPremium`), `_serverPremium`/`_serverPremiumInfo`(서버 기준), `_rcPremiumActive`(기기 RevenueCat 기준 — 판정엔 미사용).
 - `_recomputePremium()` → `_isPremium = _serverPremium` (**서버가 유일한 진실**). 기기 엔타이틀먼트로 프리미엄 부여 금지.
 - `loadPremiumStatus()` → RPC `my_premium_status` 호출 → `_serverPremium` 설정.
