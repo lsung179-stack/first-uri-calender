@@ -4245,8 +4245,12 @@ body.fs-on .dd-card-s,body.fs-on .dd-card-n{white-space:normal;word-break:keep-a
 .ap-preview small{display:block;color:var(--sub);margin-top:4px;font:400 calc(13px*var(--fsk,1))/1.45 var(--ff-sans)}
 .ap-circle{display:grid;place-items:center;width:68px;height:68px;flex:none;border-radius:50%;color:var(--accent);background:var(--bg);border:2px solid;overflow:hidden;font:700 calc(24px*var(--fsk,1)) var(--ff-serif)}
 .ap-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:14px}
-.ap-grid button{position:relative;aspect-ratio:1;border:2px solid transparent;background:transparent;border-radius:50%;padding:2px;min-width:0}
-.ap-circle img,.ap-grid img{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover}
+/* 아이폰 사파리는 버튼의 aspect-ratio 를 그림 높이로 늘려 동그라미가 달걀 모양이 됐다(실기기 2026-12-22) → 높이는 ::before 로만 정하고 그림은 띄운다 */
+.ap-grid{align-items:start}
+.ap-grid button{position:relative;display:block;width:100%;border:2px solid transparent;background:transparent;border-radius:50%;padding:0;min-width:0;-webkit-appearance:none;appearance:none}
+.ap-grid button::before{content:"";display:block;padding-top:100%}
+.ap-circle img{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover}
+.ap-grid img{position:absolute;left:2px;top:2px;width:calc(100% - 4px);height:calc(100% - 4px);border-radius:50%;object-fit:cover}
 .ap-grid button[aria-pressed=true]{border-color:var(--accent)}
 .ap-grid button[aria-pressed=true]::after{content:"✓";position:absolute;bottom:0;right:0;border-radius:50%;width:20px;height:20px;background:var(--accent);color:var(--card);font:bold calc(14px*var(--fsk,1))/20px var(--ff-sans)}
 #avatarPickCard button{cursor:pointer}
@@ -8939,12 +8943,29 @@ async function saveProfileName(){
 }
 
 /* 프로필 사진 업로드 (Base64) — 작은 사이즈로 압축 */
-function onProfilePhotoSelect(e){
+async function onProfilePhotoSelect(e){
   const file=e.target.files?.[0];
   if(!file)return;
   if(!file.type.startsWith('image/')){toast('이미지 파일만 가능해요');return}
   if(file.size>5*1024*1024){toast('5MB 이하 이미지만');return}
-  return uploadProfilePhoto(file);
+  const pick=_avatarPick;
+  if(!pick)return uploadProfilePhoto(file);
+  if(pick.busy)return;
+  pick.busy=pick.device=true;
+  updateAvatarPick();
+  let ok=false;
+  try{
+    ok=await _withTimeout(uploadProfilePhoto(file),20000);
+  }catch(_){
+    toast('사진을 변경하지 못했어요. 잠시 후 다시 시도해 주세요.');
+  }finally{
+    pick.busy=pick.device=false;
+    if(_avatarPick===pick){
+      if(ok||pick.uid!==_currentUser?.id)closeAvatarPicker();
+      else updateAvatarPick();
+    }
+  }
+  return ok;
 }
 async function uploadProfilePhoto(file){
   const uid=_currentUser?.id;
@@ -9012,7 +9033,7 @@ function updateAvatarPick(){
   if(!pick)return;
   const button=document.getElementById('avatarPickSave');
   button.disabled=pick.busy||!pick.key;
-  button.textContent=pick.busy?'확인 중…':(isEffectivePremium()?'내 프로필에 적용':'프리미엄으로 사용하기');
+  button.textContent=pick.busy?(pick.device?'사진 바꾸는 중…':'확인 중…'):(isEffectivePremium()?'내 프로필에 적용':'프리미엄으로 사용하기');
   document.getElementById('avatarPickCard').querySelectorAll('.ap-device,.ap-close,.ap-grid button').forEach(b=>b.disabled=pick.busy);
 }
 function openAvatarPicker(){
@@ -9071,7 +9092,7 @@ function closeAvatarPicker(){
 function pickDeviceAvatar(){
   const pick=_avatarPick;
   if(!pick||pick.busy||_currentUser?.id!==pick.uid)return;
-  closeAvatarPicker();
+  // 창은 열어 둔 채 휴대폰 사진 메뉴를 띄운다 — 취소하면 이 창으로 돌아오고, 바꾸는 데 성공하면 닫는다(onProfilePhotoSelect)
   const file=document.getElementById('profilePhotoFile');
   file.value='';
   file.click();
