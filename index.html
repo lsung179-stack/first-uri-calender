@@ -16,6 +16,31 @@
 <meta name="supported-color-schemes" content="light">
 <meta name="theme-color" content="#f3e6cf">
 <script>
+/* 넓은 화면 배치(2026-12-22) — 가로로 둔 태블릿 + 넓은 PC 창이면 <html class="wide">, 달력 옆 그날 일정 패널 자리까지 있으면 'wide-panel'.
+   휴대폰(가로로 돌려도)·세로 태블릿·네이티브 앱은 그대로. 손가락 화면은 '화면 짧은 쪽'과 너비로만 판단해
+   키보드가 올라와 높이가 줄어도 배치가 바뀌지 않는다. 바뀌면 'uriwide' 이벤트. */
+(function(){
+  var h=document.documentElement, W=0;
+  function calc(){
+    try{ if(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()) return false; }catch(_){}
+    W=window.innerWidth||0;
+    var pc=false; try{ pc=matchMedia('(hover:hover) and (pointer:fine)').matches; }catch(_){}
+    if(pc) return W>=900;
+    var sh=Math.min(screen.width||0,screen.height||0);
+    return sh>=600 && W>=800 && W>sh*1.1;
+  }
+  function apply(){
+    var on=calc(), pn=on&&W>=960, a=h.classList.contains('wide'), b=h.classList.contains('wide-panel');
+    if(a===on&&b===pn) return;
+    h.classList.toggle('wide',on); h.classList.toggle('wide-panel',pn);
+    try{ window.dispatchEvent(new Event('uriwide')); }catch(_){}
+  }
+  apply(); window.addEventListener('resize',apply);
+  /* 홈 화면에 설치한 앱은 manifest 가 세로로 잠근다(휴대폰용) — 태블릿만 풀어 본다(지원 안 하는 브라우저면 조용히 지나감) */
+  try{ if(Math.min(screen.width||0,screen.height||0)>=600 && screen.orientation && screen.orientation.lock){ var q=screen.orientation.lock('any'); if(q&&q.catch) q.catch(function(){}); } }catch(_){}
+})();
+</script>
+<script>
 /* 폰트 크기 즉시 적용(2026-10-23 슬라이더) — uricalv2.fontSize: 'small'(-1)|'normal'(0)|'large'(1)|숫자(-1~2, 0.25 간격).
    크기 표 [선택자, 작게, 보통, 크게, 손글씨 보통, 손글씨 크게] — 예전 body.fs-small/fs-large 규칙과 같은 값.
    단계 t 에서 = t<0 ? 보통+(보통-작게)·t : 보통+(크게-보통)·t (1 을 넘으면 같은 기울기로 더 커짐, 2.0 앱 fontScaleLerp 와 같다) */
@@ -51,6 +76,10 @@ window._applyFontScale=function(t){
   var r=function(v){ return Math.round(v*10)/10; }, css='';
   window.__FS_RULES.forEach(function(x){
     css+='body.fs-on '+x[0]+'{font-size:'+r(window._fsLerp(t,x[2],x[1],x[3]))+'px}\n';
+    /* 넓은 화면(html.wide)은 달력 칸 글씨가 1.25배 — 바·빈 줄·할 일 줄 높이가 같아야 하므로 함께 [2026-12-22] */
+    if(x[0]==='.cal-day-num') css+='html.wide body.fs-on '+x[0]+'{font-size:'+r(window._fsLerp(t,x[2],x[1],x[3])*1.2)+'px}\n';
+    if(x[0]==='.cal-evbar') ['','.ff-pen'].forEach(function(pen){ var v=r((pen?window._fsLerp(t,x[4],x[1],x[5]):window._fsLerp(t,x[2],x[1],x[3]))*1.25);
+      css+=['.cal-evbar','.cal-evspacer','.cal-tditem','.cal-tdline','.cal-tdline-lab'].map(function(c){ return 'html.wide body.fs-on'+pen+' '+c; }).join(',')+'{font-size:'+v+'px}\n'; });
     if(x[4]) css+='body.fs-on.ff-pen '+x[0]+'{font-size:'+r(window._fsLerp(t,x[4],x[1],x[5]||x[3]))+'px}\n';
   });
   if(t<0) css+='body.fs-on input,body.fs-on textarea,body.fs-on select{--fsk:1}\n';
@@ -193,9 +222,10 @@ input,textarea,[contenteditable="true"],.cal-evbar,.dpc-evbar,.r-card-code,.ev-t
 
 .app{position:fixed;inset:0;overflow:hidden}
 
-/* PC: 모바일 사이즈로 가운데 표시 (430x844 가운데, 양옆 옅은 모래) — 마우스 쓰는 화면만.
+/* 좁은 PC 창(900px 미만): 모바일 사이즈로 가운데 표시 (430x844 가운데, 양옆 옅은 모래) — 마우스 쓰는 화면만.
+   900px 이상 PC·가로로 둔 태블릿은 html.wide(파일 아래쪽 '넓은 화면 배치')가 맡는다 [2026-12-22].
    폴드·태블릿(손가락)은 넓어도 화면을 꽉 채운다(2026-12-19 사용자 "폴드 열었을때 화면 꽉차게") */
-@media (min-width:480px) and (hover:hover) and (pointer:fine){
+@media (min-width:480px) and (max-width:899.98px) and (hover:hover) and (pointer:fine){
   body{background:#e5dec7;background-image:none;display:flex;align-items:center;justify-content:center}
   .app{
     position:relative;inset:auto;
@@ -4584,7 +4614,7 @@ body.has-ad .mo-card{ padding-bottom:calc(var(--ad-h) + 28px + env(safe-area-ins
 /* iOS 는 키보드가 뜨면 화면(보이는 영역)을 위로 밀어 올려, 고정된 창이 맨 위 광고 밑으로 들어갔다(실기기 2026-09-27) →
    밀린 만큼(--vv-top = visualViewport.offsetTop)을 더해 창 윗선을 광고 아래에 붙여 둔다 */
 body.has-ad-top #evCard,body.has-ad-top #todoAddCard{ top:calc(env(safe-area-inset-top) + var(--ad-h) + 10px + var(--vv-top,0px)) !important; max-height:none !important; border-radius:18px 18px 0 0; }
-@media (min-width:480px) and (hover:hover) and (pointer:fine){
+@media (min-width:480px) and (max-width:899.98px) and (hover:hover) and (pointer:fine){
   body.has-ad-top #evCard,body.has-ad-top #todoAddCard{ top:max(calc(env(safe-area-inset-top) + var(--ad-h) + 10px + var(--vv-top,0px)), calc(50vh - 422px + 20px)) !important; max-height:none !important; }
 }
 /* 날짜 시트는 광고를 숨기지 않는다(2026-09-27) — 시트 자체를 배너 바로 위까지만 올려, 목록이 광고 뒤로
@@ -4593,7 +4623,7 @@ body.has-ad-top #evCard,body.has-ad-top #todoAddCard{ top:calc(env(safe-area-ins
    시트는 화면 바닥까지 내리고, 광고+홈 표시줄 자리는 **시트 색 아래 테두리**로 채운다. 테두리는 스크롤 영역 밖이라
    목록이 광고 뒤로 지나가지 않고, 광고가 시트 안에 붙어 있는 것처럼 보인다. */
 body.has-ad .dp-card{ bottom:0 !important; padding-bottom:18px !important; border-bottom:calc(var(--ad-h) + env(safe-area-inset-bottom)) solid var(--card); max-height:80vh !important; }
-@media (min-width:480px) and (hover:hover) and (pointer:fine){
+@media (min-width:480px) and (max-width:899.98px) and (hover:hover) and (pointer:fine){
   body.has-ad .dp-card{ border-bottom:0; bottom:max(calc(max(20px, 50vh - 422px) + 20px), calc(var(--ad-h) + 10px + env(safe-area-inset-bottom))) !important; padding-bottom:22px !important; max-height:min(600px, calc(100vh - 60px - var(--ad-h)))!important; }
 }
 /* 온보딩·약관·공지 팝업: 배너가 떠 있어도 버튼이 가려지지 않게(폴드처럼 광고가 큰 기기) [2026-09-26] */
@@ -4808,7 +4838,7 @@ body[data-theme="mono"] .uni-mini-btn{background:var(--accent);color:#fff}
 .uni-bottom{padding:8px 2px max(14px,env(safe-area-inset-bottom))}
 
 /* ── 데스크탑(>=480px) 프레임 보정 ── */
-@media (min-width:480px) and (hover:hover) and (pointer:fine){
+@media (min-width:480px) and (max-width:899.98px) and (hover:hover) and (pointer:fine){
   .cal-tabbar{left:50%!important;right:auto!important;width:398px!important;max-width:398px!important;transform:translateX(-50%)!important;bottom:calc(max(20px, 50vh - 422px) + 14px)!important}
   .cal-tabbar.tabbar-gone{transform:translateX(-50%) translateY(14px)!important}
   .r-footer{bottom:calc(max(20px, 50vh - 422px) + 88px)!important}
@@ -4856,6 +4886,61 @@ body .rc-decor .rc-bg.rc-bg-scene.uri-art,.skp-phone .skp-decor .skp-bg.scene.ur
  mask-image:linear-gradient(#000b, #0006 23%,#0009 54%,#000 79%,#000b)}
 .skp-phone .skp-decor .skp-bg.scene.uri-art{--bg-k:1}
 @media(max-width:355px){.uri-feature{padding:15px}.uri-feature b{font-size:calc(19px*var(--fsk,1))}}
+
+/* ═════════════════ 넓은 화면 배치 [2026-12-22] ═════════════════
+   가로 태블릿·넓은 PC 창(html.wide — 맨 위 <head> 스크립트가 붙임). 2.0 앱 breakpoints.dart 와 같은 모양:
+   왼쪽 세로 메뉴 72px · 달력은 남는 자리 가득 · 오른쪽 그날 일정(= 날짜 시트 #dpCard 를 그대로 붙박이로) ·
+   방목록/할 일/설정/하위 화면은 가운데 760 · 입력 창은 가운데 560. 휴대폰 규칙은 건드리지 않는다. */
+html.wide{--rail:calc(96px + env(safe-area-inset-left));--dayp:0px;--cap:760px}
+html.wide-panel{--dayp:calc(clamp(320px,27vw,400px) + 24px + env(safe-area-inset-right))}
+/* 왼쪽 메뉴 */
+html.wide .cal-tabbar{left:calc(12px + env(safe-area-inset-left))!important;right:auto!important;top:50%;bottom:auto!important;width:72px!important;max-width:none!important;height:auto;flex-direction:column;padding:6px 4px;transform:translateY(-50%)!important}
+html.wide .cal-tabbar.tabbar-gone{transform:translate(-14px,-50%)!important}
+html.wide .cal-tab{flex:none;height:62px}
+html.wide .cal-tab-badge{top:7px;right:12px}
+/* 메뉴 자리만큼 비우기 + 가운데 폭 */
+html.wide #calendarScreen{left:var(--rail);right:var(--dayp)}
+html.wide #roomsScreen,html.wide #todoScreen,html.wide #settingsScreen{left:var(--rail)}
+html.wide #roomsScreen .r-header,html.wide .todo-screen-inner>*,html.wide .settings-header{padding-left:max(24px,calc((100% - var(--cap))/2));padding-right:max(24px,calc((100% - var(--cap))/2))}
+html.wide .r-content,html.wide #settingsScreen .uni-scroll{padding-left:max(24px,calc((100% - var(--cap))/2));padding-right:max(24px,calc((100% - var(--cap))/2));padding-bottom:40px}
+html.wide .todo-list{padding-bottom:104px}
+html.wide .r-footer{left:var(--rail);bottom:0;padding-left:max(24px,calc((100% - var(--cap))/2));padding-right:max(24px,calc((100% - var(--cap))/2))}
+html.wide .cal-fab{bottom:calc(28px + env(safe-area-inset-bottom));right:max(24px,calc((100vw - var(--rail) - var(--cap))/2))}
+html.wide .toast{bottom:calc(36px + env(safe-area-inset-bottom))}
+/* 달력 — 아래 끝까지 줄을 늘리고, 멀리서 보는 화면이라 칸 안 글씨를 조금 키운다(바·빈 줄이 같은 배율이라 어긋나지 않음) */
+html.wide .screen.cal{padding-top:max(14px,env(safe-area-inset-top))}
+html.wide .cal-grid{grid-auto-rows:minmax(min-content,1fr);align-content:stretch;padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+html.wide #calGrid{--fsk:1.25}
+html.wide .cal-cell{min-height:72px}
+html.wide .cal-cell.today .cal-day-num::before{width:1.6em;height:1.6em}
+html.wide .cal-cell.today .cal-day-num::after{width:1.3em;height:1.3em}
+html.wide body.rc-xmas .cal-cell.today .cal-day-num::before{width:2.6em;height:2.6em}
+html.wide .cal-week-list,html.wide .cal-tt{padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+html.wide .cal-cell{transition:background .12s}
+@media (hover:hover) and (pointer:fine){html.wide .cal-cell:hover{background:rgba(139,58,42,.045)}}
+html.wide-panel .cal-cell.sel-day{background:var(--aP);box-shadow:inset 0 0 0 1.5px var(--accent);border-radius:10px}
+/* 방 배경·스티커 — 세로 그림이 양옆이 비지 않게 채우고, 스티커는 달력 자리 안에 */
+html.wide .rc-decor .rc-bg.rc-bg-scene{background-size:cover}
+/* 세로 그림(폭 508)을 넓은 화면에 펴면 캐릭터가 화면만 해지고 흐려진다 → 같은 테마의 가로 배너 그림을 바닥에 깔고 위로 스며들게 */
+html.wide{--artw:100vw}
+html.wide-panel body.scr-cal{--artw:calc(100vw - var(--dayp) + 14px)}   /* 캐릭터(배너 오른쪽)가 그날 일정 패널 뒤로 숨지 않게 달력 폭에 맞추고, 남는 틈은 이어 붙임 */
+html.wide body .rc-decor .rc-bg.rc-bg-scene.uri-art[style*="--art-wide"]{background-image:var(--art-wide)!important;background-repeat:repeat-x;background-size:var(--artw) auto;background-position:left bottom;top:auto;height:calc(var(--artw)*.327);-webkit-mask-image:linear-gradient(transparent,#0008 34%,#000 70%);mask-image:linear-gradient(transparent,#0008 34%,#000 70%)}
+html.wide .rs-layer{left:var(--rail);right:var(--dayp)}
+/* 오른쪽 그날 일정 = 날짜 시트를 붙박이로(열고 닫지 않는다) */
+html.wide-panel body.scr-cal #dpOverlay{display:none}
+html.wide-panel body.scr-cal #dpCard{display:flex;flex-direction:column;left:auto;right:calc(12px + env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));bottom:calc(14px + env(safe-area-inset-bottom));width:calc(var(--dayp) - 24px - env(safe-area-inset-right));box-sizing:border-box;max-height:none;padding:14px 16px 0;border-radius:22px;border:1px solid var(--borderL);box-shadow:var(--shadow);z-index:20;transform:none;opacity:1;pointer-events:auto;transition:none}
+html.wide-panel body.scr-cal #dpCard>.mo-handle{display:none}
+html.wide-panel body.scr-cal #dpCard .dp-list{flex:1 0 auto}
+html.wide-panel body.scr-cal #dpCard .dp-add-row{position:sticky;bottom:0;margin:0 -16px;padding:10px 16px 16px;background:var(--card);z-index:3}
+html.wide-panel body.agree-open #dpCard,html.wide-panel body.rs-editing #dpCard{opacity:0!important;pointer-events:none!important}
+html.wide-panel body:has(.app .ann-card.on) #dpCard{opacity:0!important;pointer-events:none!important}
+/* 아래에서 올라오던 창 → 가운데 창 */
+html.wide .mo-card,html.wide .dp-card{left:50%!important;right:auto!important;top:50%!important;bottom:auto!important;width:min(560px,calc(100vw - 64px))!important;max-width:none!important;box-sizing:border-box;max-height:min(860px,calc(100dvh - 48px))!important;border-radius:24px;padding-bottom:24px;transform:translate(-50%,calc(-50% + 18px))!important;box-shadow:0 18px 60px rgba(40,26,16,.24)}
+html.wide .mo-card.on,html.wide .dp-card.on{transform:translate(-50%,-50%)!important}
+html.wide .mo-card>.mo-handle,html.wide .dp-card>.mo-handle,html.wide .ev-topbar .mo-handle{visibility:hidden;margin-bottom:4px}
+html.wide-panel body.scr-cal #dpCard{left:auto!important;right:calc(12px + env(safe-area-inset-right))!important;top:max(14px,env(safe-area-inset-top))!important;bottom:calc(14px + env(safe-area-inset-bottom))!important;width:calc(var(--dayp) - 24px - env(safe-area-inset-right))!important;max-height:none!important;transform:none!important}
+/* 화면을 덮는 하위 화면(스토어·구독·고급 설정·ECHO·사진 모아보기 …) — 내용은 가운데 760 */
+html.wide .ann-card,html.wide .store-card,html.wide .pg-screen{box-sizing:border-box;padding-left:max(0px,calc((100% - var(--cap))/2));padding-right:max(0px,calc((100% - var(--cap))/2))}
 </style>
 <script>
 /* viewport 높이 측정 — 갤럭시/아이폰 모두 같은 기준으로 계산 (dvh 의존성 제거) */
@@ -13581,6 +13666,7 @@ function renderMonthly(){
     }
   });
   updateTodayBtn();
+  _dayPanelSync();   // 넓은 화면이면 오른쪽 그날 일정도 같은 데이터로
 }
 
 /* 줄별 날짜 강조 라벨 탭 유무 — renderMonthly가 채우고 adjustCalRowHeights가 소비. [2026-08-19] */
@@ -13601,8 +13687,10 @@ function adjustCalRowHeights(){
   const cells=grid.children;
   if(cells.length<42)return;
   const rows=[];
+  // 넓은 화면은 낮은 노트북에서도 6주가 한눈에 들어오게 가장 낮은 줄 높이를 줄인다(남으면 아래에서 다시 늘림)
+  const baseH=document.documentElement.classList.contains('wide')?72:92;
   for(let r=0;r<6;r++){
-    let maxH=92;
+    let maxH=baseH;
     for(let c=0;c<7;c++){
       const cell=cells[r*7+c];
       if(!cell)continue;
@@ -13625,6 +13713,13 @@ function adjustCalRowHeights(){
     else rows[r-1]+=tagH;
   }
   grid.style.paddingTop=padTop?padTop+'px':'';
+  // 넓은 화면(가로 태블릿·PC) — 남는 높이를 낮은 줄부터 채워 달력이 바닥까지 닿게 한다(2.0 GridVm.stretchTo) [2026-12-22]
+  if(document.documentElement.classList.contains('wide')){
+    const room=grid.clientHeight-padTop-(parseFloat(getComputedStyle(grid).paddingBottom)||0);
+    let left=room, n=6; const sorted=rows.slice().sort((a,b)=>b-a);
+    for(const h of sorted){ if(h>left/n){ left-=h; n--; } else break; }
+    if(n>0&&left>0){ const lv=Math.floor(left/n); for(let r=0;r<6;r++) if(rows[r]<lv) rows[r]=lv; }
+  }
   grid.style.gridTemplateRows=rows.map(function(h){return h+'px';}).join(' ');
 }
 window.addEventListener('resize',()=>requestAnimationFrame(adjustCalRowHeights));
@@ -15068,31 +15163,66 @@ async function _loadDsOtherRooms(key){
       });
     }
   }catch(_){}
-  if(_dsOtherRoomsKey===key && document.getElementById('dpCard')?.classList.contains('on')) renderDateSheetList();
+  if(_dsOtherRoomsKey===key && (_dayPanelOn()||document.getElementById('dpCard')?.classList.contains('on'))) renderDateSheetList();
 }
+/* ── 넓은 화면(가로 태블릿·PC)의 오른쪽 그날 일정 패널 [2026-12-22] ──
+   날짜 시트(#dpCard)를 열고 닫지 않고 달력 옆에 붙박아 쓴다 — 날짜를 누르면 내용만 바뀐다.
+   이때 #dpCard 에는 .on 을 붙이지 않는다('열린 창'으로 세면 뒤로 가기가 패널을 닫으려 한다). */
+let _dpPicked='';        // 이번에 직접 고른 날짜(첫 일정 안내가 '날짜를 눌렀는지' 본다)
+let _dayPanelLast='';    // '방|날짜' — 다른 방 조회를 바뀔 때만
+function _dayPanelOn(){ return document.documentElement.classList.contains('wide-panel') && document.body.classList.contains('scr-cal') && !!_currentRoom; }
+function _dayPanelMark(){
+  const on=_dayPanelOn();
+  document.querySelectorAll('#calGrid .cal-cell.sel-day').forEach(c=>c.classList.remove('sel-day'));
+  if(on&&_selectedDate){ const c=document.querySelector('#calGrid .cal-cell[data-date="'+_selectedDate+'"]'); if(c) c.classList.add('sel-day'); }
+}
+let _dayPanelRaf=0;
+/** 달력을 다시 그리거나 화면이 바뀐 뒤 패널을 지금 데이터로 맞춘다(한 프레임에 한 번) */
+function _dayPanelSync(){
+  if(_dayPanelRaf) return;
+  _dayPanelRaf=requestAnimationFrame(()=>{
+    _dayPanelRaf=0;
+    if(!_dayPanelOn()){ _dayPanelMark(); return; }
+    try{ document.getElementById('dpOverlay').classList.remove('on'); document.getElementById('dpCard').classList.remove('on'); }catch(_){}
+    if(!_selectedDate){ const t=new Date(); _selectedDate=dateKey(t.getFullYear(),t.getMonth(),t.getDate()); }
+    const k=_currentRoom.id+'|'+_selectedDate;
+    if(k!==_dayPanelLast){ _dayPanelLast=k; _dsOtherRooms=new Map(); _dsOtherRoomsTd=new Map(); _dsOtherRoomsKey=''; _loadDsOtherRooms(_selectedDate); }
+    try{ _dpFillHead(_selectedDate); renderDateSheetList(); }catch(e){ console.warn('day panel',e); }
+    _dayPanelMark();
+  });
+}
+window.addEventListener('uriwide',()=>{ try{ if(_currentRoom) renderMonthly(); _dayPanelSync(); }catch(_){} });
+/* 넓은 화면에선 가운데 760 바깥 빈 곳에서 휠을 돌려도 화면이 움직이게 */
+document.addEventListener('wheel',e=>{
+  if(!document.documentElement.classList.contains('wide')) return;
+  const t=e.target; if(!t||!t.matches||!t.matches('.ann-card,.store-card,.pg-screen')) return;
+  let best=null; t.querySelectorAll('*').forEach(el=>{ if(el.scrollHeight>el.clientHeight+4&&el.clientHeight>200&&/auto|scroll/.test(getComputedStyle(el).overflowY)&&(!best||el.clientHeight>best.clientHeight)) best=el; });
+  if(best) best.scrollTop+=e.deltaY;
+},{passive:true});
 function openDateSheet(key){
   closeMainModals();
-  _selectedDate=key;
+  _selectedDate=key; _dpPicked=key;
   // 이전 날짜·이전 방에서 조회해 둔 '다른 방에도 있어요'가 남아 보이지 않게 먼저 비운다
   _dsOtherRooms=new Map(); _dsOtherRoomsTd=new Map(); _dsOtherRoomsKey='';
-  const dt=parseDateKey(key);
-  const dowName=DOW_NAMES[dt.getDay()];
-  const headInfo=getDayHeaderInfo(dt.getFullYear(),dt.getMonth()+1,dt.getDate());
-  document.getElementById('dpHead').textContent=`${dt.getMonth()+1}월 ${dt.getDate()}일 ${dowName}요일`;
-  // sub에 음력 + 절기 + 일정 수
-  const subEl=document.getElementById('dpSub');
-  if(headInfo){
-    subEl.innerHTML=`${escapeHtml(headInfo)}`;
-  }
+  _dpFillHead(key);
   renderDateSheetList();
   try{ _seenMark(getDayEvents(key)); }catch(_){}   // 날짜 시트에 보인 일정 = 봤어요
   _loadDsOtherRooms(key);   // 다른 방에도 있는지는 뒤이어 채워 넣는다(첫 표시를 늦추지 않게)
+  if(_dayPanelOn()){ _dayPanelLast=_currentRoom.id+'|'+key; _dayPanelMark(); try{ document.getElementById('dpCard').scrollTop=0; }catch(_){} return; }
   document.getElementById('dpOverlay').classList.add('on');
   document.getElementById('dpCard').classList.add('on');
   // 날짜 시트는 광고를 숨기지 않는다(목록 아래 배너) — 다른 시트에서 숨겨져 있었다면 다시 띄운다
   try{ showAdBannerIfNeeded(); }catch(_){}
 }
 
+function _dpFillHead(key){
+  const dt=parseDateKey(key);
+  const headInfo=getDayHeaderInfo(dt.getFullYear(),dt.getMonth()+1,dt.getDate());
+  document.getElementById('dpHead').textContent=`${dt.getMonth()+1}월 ${dt.getDate()}일 ${DOW_NAMES[dt.getDay()]}요일`;
+  // sub에 음력 + 절기
+  const subEl=document.getElementById('dpSub');
+  subEl.innerHTML=headInfo?`${escapeHtml(headInfo)}`:'';
+}
 /* 멤버 섹션 — 날짜 시트에선 더 이상 표시하지 않음 (제거됨)
    (함께 일정 생성 시엔 일정 모달에서 멤버 선택 UI 별도 제공) */
 function closeDateSheet(){
@@ -23333,6 +23463,7 @@ const CM_STEPS={
 function _cmStart(g){
   _cmStop();
   const ty=SG_TYPES.find(t=>t.k===g.type)||SG_TYPES[0];
+  _dpPicked='';
   _cm={roomId:g.room.id,ev:ty.ev,step:'',raf:0,lost:0,key:'',off:0};
   document.getElementById('cmLayer').classList.add('on');
   try{ _audit('tut.coach',{roomId:g.room.id,meta:{type:g.type}}); }catch(_){}
@@ -23362,7 +23493,7 @@ function _cmState(){
     return {step:'title',hole:tr,ring:tr};
   }
   const dp=document.getElementById('dpCard');
-  if(dp&&dp.classList.contains('on')){ const r=_cmRect(dp.querySelector('.dp-add')); return {step:'add',hole:r,ring:r}; }
+  if(dp&&(dp.classList.contains('on')||(_dayPanelOn()&&_dpPicked===dateKey(new Date().getFullYear(),new Date().getMonth(),new Date().getDate())))){ const r=_cmRect(dp.querySelector('.dp-add')); return {step:'add',hole:r,ring:r}; }
   const t=new Date(), key=dateKey(t.getFullYear(),t.getMonth(),t.getDate());
   let r=null;
   document.querySelectorAll('#calGrid [data-date="'+key+'"]').forEach(el=>{ if(!r) r=_cmRect(el); });
@@ -33144,11 +33275,13 @@ window.startRoomStickerEdit=function(){
   if(!_currentRoom){ toast('방에 먼저 들어가 주세요'); return; }
   var _v0=_rsVisibleIdx();
   _rsEdit=true; _rsSel=_v0.length?_v0[0]:-1;
+  document.body.classList.add('rs-editing');   // 넓은 화면의 그날 일정 패널을 잠깐 감춘다
   try{ hideTabbar(); }catch(_){}      // 아래 막대가 탭바와 겹치지 않게
   renderRoomStickers(); _rsSyncBar();
 };
 window.endRoomStickerEdit=function(){
   _rsEdit=false; _rsSel=-1; _rsDrag=null; _rsPtrs={}; _rsPinch=null;
+  document.body.classList.remove('rs-editing');
   try{ showTabbar(); }catch(_){}
   renderRoomStickers(); _rsSyncBar();
 };
@@ -33354,7 +33487,7 @@ function _applyRoomCharDecor(ct){
   var _charWm = ct.mascot && !ct.charInScene && !_bgScene && !ct.plain;
   var _clouds = (_bgScene||ct.custom||ct.plain) ? '' : '<div class="rc-cloud rc-cloud1"></div><div class="rc-cloud rc-cloud2"></div>';
   d.innerHTML=(_bgUrl?('<div class="rc-bg'+(_bgScene?' rc-bg-scene':'')+(ct.custom?' rc-bg-custom':'')+'"></div>'):'')+_clouds+(_charWm?'<div class="rc-char"></div>':'');
-  if(_bgUrl){ var bgEl=d.querySelector('.rc-bg'); if(bgEl && ct.artAlpha){ bgEl.classList.add('uri-art'); bgEl.style.setProperty('--art-alpha',ct.artAlpha); bgEl.style.setProperty('--art-y',ct.artY); } if(bgEl) bgEl.style.backgroundImage='url("'+_bgUrl+'")'; }
+  if(_bgUrl){ var bgEl=d.querySelector('.rc-bg'); if(bgEl && ct.artAlpha){ bgEl.classList.add('uri-art'); bgEl.style.setProperty('--art-alpha',ct.artAlpha); bgEl.style.setProperty('--art-y',ct.artY); if(/^themes\/folio\/.+_배경\.jpg$/.test(_bgUrl)) bgEl.style.setProperty('--art-wide','url("'+encodeURI(_bgUrl.replace('_배경.jpg','_배너.webp'))+'")'); } if(bgEl) bgEl.style.backgroundImage='url("'+_bgUrl+'")'; }
   if(ct.mascot){ var c=d.querySelector('.rc-char'); if(c) c.style.backgroundImage='url("'+ct.mascot+'")'; document.body.style.setProperty('--rc-char-url','url("'+ct.mascot+'")'); document.body.classList.add('rc-haschar'); }
   // 커스텀 테마 — 배경 진하기는 사용자가 정한 값, 스티커는 %좌표로 배치(화면 크기 무관)
   if(ct.custom){
@@ -35179,6 +35312,8 @@ function _evEdgeHint(dir){
   let el=document.getElementById('evEdgeHint');
   if(!dir){ if(el)el.className='ev-edge-hint'; return; }
   if(!el){ el=document.createElement('div'); el.id='evEdgeHint'; el.innerHTML='<i></i><b></b>'; document.body.appendChild(el); }
+  if(document.documentElement.classList.contains('wide')){ const g=document.getElementById('calGrid').getBoundingClientRect(); el.style.left=dir<0?g.left+'px':''; el.style.right=dir>0?(innerWidth-g.right)+'px':''; }
+  else { el.style.left=''; el.style.right=''; }
   el.className='ev-edge-hint';  void el.offsetWidth;          // 채워지는 애니메이션을 처음부터
   el.className='ev-edge-hint on '+(dir<0?'left':'right');
   const _m=((_calMonth+(dir<0?-1:1))%12+12)%12;
@@ -35225,7 +35360,9 @@ function _evDragFrame(){
   /* 화면 왼쪽/오른쪽 끝에 잠깐 머무르면 이전/다음 달로 넘어간다(끄는 중에는 스와이프가 꺼져 있어서
      다른 달로 옮길 방법이 없었다 — 고객 요청 2026-09-23). 계속 대고 있으면 한 달씩 더 넘어간다. */
   const _edgeW=Math.max(26,Math.min(44,innerWidth*0.08));
-  const edge=(x<_edgeW)?-1:(x>innerWidth-_edgeW)?1:0;
+  let _eL=0,_eR=innerWidth;
+  if(document.documentElement.classList.contains('wide')){ const g=document.getElementById('calGrid'); if(g){ const r=g.getBoundingClientRect(); _eL=r.left; _eR=r.right; } }
+  const edge=(x<_eL+_edgeW)?-1:(x>_eR-_edgeW)?1:0;
   if(edge!==(d.edgeDir||0)){
     clearTimeout(d.edgeTimer); d.edgeDir=edge; _evEdgeHint(edge);
     if(edge)d.edgeTimer=setTimeout(()=>_evEdgeFlip(edge),EV_EDGE_DWELL);
@@ -35392,7 +35529,7 @@ function setupSheetSwipe(cardId,closeFn,handleOnly){
   const BLOCK_SEL='input,textarea,select,button,a,.ev-multi-day,.ev-color,.code-box,.tp-col,.tp-item,.time-picker,.time-input-box,.dp-order,.dp-actions,.dp-tdchk,.dp-reaction-row,.dp-photo-thumb,.tmc-cell,.todo-mini,.cal-mini';
   const reset=function(){ active=false;decided=false;drag=false;fromHandle=false; card.style.touchAction=''; };
   card.addEventListener('touchstart',function(e){
-    if(e.touches.length!==1){ active=false; return; }
+    if(e.touches.length!==1||document.documentElement.classList.contains('wide')){ active=false; return; }
     const t=e.target;
     if(t&&t.closest&&t.closest(BLOCK_SEL)){ active=false; return; }
     fromHandle=!!(t&&t.closest&&t.closest(HANDLE_SEL));
@@ -35990,6 +36127,8 @@ function _setActiveTab(idx){
   if(idx>=0 && tabs[idx]) tabs[idx].classList.add('on');
 }
 function _afterShowScreen(id){
+  document.body.classList.toggle('scr-cal',id==='calendarScreen');
+  _dayPanelSync();
   const bar=$('calTabbar'); if(!bar) return;
   const inApp=(id==='roomsScreen'||id==='calendarScreen'||id==='todoScreen'||id==='settingsScreen');
   bar.hidden=!inApp;
