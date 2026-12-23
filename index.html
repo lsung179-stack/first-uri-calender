@@ -29,10 +29,16 @@
     var sh=Math.min(screen.width||0,screen.height||0);
     return sh>=600 && W>=800 && W>sh*1.1;
   }
+  /* 세로로 둔 태블릿·펼친 폴드 = 'tab'(2026-12-23) — 휴대폰 배치(아래 탭바) 그대로, 달력 줄 늘리기·글씨·입력 창/목록 폭만 태블릿에 맞춘다 */
+  function calcTab(){
+    try{ if(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()) return false; }catch(_){}
+    try{ if(matchMedia('(hover:hover) and (pointer:fine)').matches) return false; }catch(_){}
+    return Math.min(screen.width||0,screen.height||0)>=600 && W>=600;
+  }
   function apply(){
-    var on=calc(), pn=on&&W>=960, a=h.classList.contains('wide'), b=h.classList.contains('wide-panel');
-    if(a===on&&b===pn) return;
-    h.classList.toggle('wide',on); h.classList.toggle('wide-panel',pn);
+    var on=calc(), pn=on&&W>=960, tb=!on&&calcTab(), a=h.classList.contains('wide'), b=h.classList.contains('wide-panel'), t=h.classList.contains('tab');
+    if(a===on&&b===pn&&t===tb) return;
+    h.classList.toggle('wide',on); h.classList.toggle('wide-panel',pn); h.classList.toggle('tab',tb);
     try{ window.dispatchEvent(new Event('uriwide')); }catch(_){}
   }
   apply(); window.addEventListener('resize',apply);
@@ -77,9 +83,9 @@ window._applyFontScale=function(t){
   window.__FS_RULES.forEach(function(x){
     css+='body.fs-on '+x[0]+'{font-size:'+r(window._fsLerp(t,x[2],x[1],x[3]))+'px}\n';
     /* 넓은 화면(html.wide)은 달력 칸 글씨가 1.25배 — 바·빈 줄·할 일 줄 높이가 같아야 하므로 함께 [2026-12-22] */
-    if(x[0]==='.cal-day-num') css+='html.wide body.fs-on '+x[0]+'{font-size:'+r(window._fsLerp(t,x[2],x[1],x[3])*1.2)+'px}\n';
+    if(x[0]==='.cal-day-num') css+=':is(html.wide,html.tab) body.fs-on '+x[0]+'{font-size:'+r(window._fsLerp(t,x[2],x[1],x[3])*1.2)+'px}\n';
     if(x[0]==='.cal-evbar') ['','.ff-pen'].forEach(function(pen){ var v=r((pen?window._fsLerp(t,x[4],x[1],x[5]):window._fsLerp(t,x[2],x[1],x[3]))*1.25);
-      css+=['.cal-evbar','.cal-evspacer','.cal-tditem','.cal-tdline','.cal-tdline-lab'].map(function(c){ return 'html.wide body.fs-on'+pen+' '+c; }).join(',')+'{font-size:'+v+'px}\n'; });
+      css+=['.cal-evbar','.cal-evspacer','.cal-tditem','.cal-tdline','.cal-tdline-lab'].map(function(c){ return ':is(html.wide,html.tab) body.fs-on'+pen+' '+c; }).join(',')+'{font-size:'+v+'px}\n'; });
     if(x[4]) css+='body.fs-on.ff-pen '+x[0]+'{font-size:'+r(window._fsLerp(t,x[4],x[1],x[5]||x[3]))+'px}\n';
   });
   if(t<0) css+='body.fs-on input,body.fs-on textarea,body.fs-on select{--fsk:1}\n';
@@ -459,6 +465,7 @@ input,textarea,[contenteditable="true"],.cal-evbar,.dpc-evbar,.r-card-code,.ev-t
 .r-add-item svg{flex:0 0 auto;color:var(--accent)}
 .r-add-sep{height:1px;background:var(--aP);margin:1px 10px;opacity:.7}
 .r-add-btn.on{background:var(--accent);color:var(--card)}
+.r-grid{display:contents}
 .r-content{flex:1;overflow-y:auto;padding:8px 24px 120px;-webkit-overflow-scrolling:touch}
 .r-section-row{display:flex;align-items:center;gap:8px;margin:14px 0 14px}
 .r-section-title{font-family:var(--ff-serif);font-size:calc(14px*var(--fsk,1));font-weight:700;color:var(--text);letter-spacing:.5px}
@@ -4891,6 +4898,7 @@ body .rc-decor .rc-bg.rc-bg-scene.uri-art,.skp-phone .skp-decor .skp-bg.scene.ur
    가로 태블릿·넓은 PC 창(html.wide — 맨 위 <head> 스크립트가 붙임). 2.0 앱 breakpoints.dart 와 같은 모양:
    왼쪽 세로 메뉴 72px · 달력은 남는 자리 가득 · 오른쪽 그날 일정(= 날짜 시트 #dpCard 를 그대로 붙박이로) ·
    방목록/할 일/설정/하위 화면은 가운데 760 · 입력 창은 가운데 560. 휴대폰 규칙은 건드리지 않는다. */
+html.tab{--cap:760px}
 html.wide{--rail:calc(96px + env(safe-area-inset-left));--dayp:0px;--cap:760px}
 html.wide-panel{--dayp:calc(clamp(320px,27vw,400px) + 24px + env(safe-area-inset-right))}
 /* 왼쪽 메뉴 */
@@ -4909,12 +4917,13 @@ html.wide .cal-fab{bottom:calc(28px + env(safe-area-inset-bottom));right:max(24p
 html.wide .toast{bottom:calc(36px + env(safe-area-inset-bottom))}
 /* 달력 — 아래 끝까지 줄을 늘리고, 멀리서 보는 화면이라 칸 안 글씨를 조금 키운다(바·빈 줄이 같은 배율이라 어긋나지 않음) */
 html.wide .screen.cal{padding-top:max(14px,env(safe-area-inset-top))}
+html.tab .cal-grid{align-content:stretch}
 html.wide .cal-grid{grid-auto-rows:minmax(min-content,1fr);align-content:stretch;padding-bottom:calc(14px + env(safe-area-inset-bottom))}
-html.wide #calGrid{--fsk:1.25}
+:is(html.wide,html.tab) #calGrid{--fsk:1.25}
 html.wide .cal-cell{min-height:72px}
-html.wide .cal-cell.today .cal-day-num::before{width:1.6em;height:1.6em}
-html.wide .cal-cell.today .cal-day-num::after{width:1.3em;height:1.3em}
-html.wide body.rc-xmas .cal-cell.today .cal-day-num::before{width:2.6em;height:2.6em}
+:is(html.wide,html.tab) .cal-cell.today .cal-day-num::before{width:1.6em;height:1.6em}
+:is(html.wide,html.tab) .cal-cell.today .cal-day-num::after{width:1.3em;height:1.3em}
+:is(html.wide,html.tab) body.rc-xmas .cal-cell.today .cal-day-num::before{width:2.6em;height:2.6em}
 html.wide .cal-week-list,html.wide .cal-tt{padding-bottom:calc(20px + env(safe-area-inset-bottom))}
 html.wide .cal-cell{transition:background .12s}
 @media (hover:hover) and (pointer:fine){html.wide .cal-cell:hover{background:rgba(139,58,42,.045)}}
@@ -4923,8 +4932,19 @@ html.wide-panel .cal-cell.sel-day{background:var(--aP);box-shadow:inset 0 0 0 1.
 html.wide .rc-decor .rc-bg.rc-bg-scene{background-size:cover}
 /* 세로 그림(폭 508)을 넓은 화면에 펴면 캐릭터가 화면만 해지고 흐려진다 → 같은 테마의 가로 배너 그림을 바닥에 깔고 위로 스며들게 */
 html.wide{--artw:100vw}
-html.wide-panel body.scr-cal{--artw:calc(100vw - var(--dayp) + 14px)}   /* 캐릭터(배너 오른쪽)가 그날 일정 패널 뒤로 숨지 않게 달력 폭에 맞추고, 남는 틈은 이어 붙임 */
-html.wide body .rc-decor .rc-bg.rc-bg-scene.uri-art[style*="--art-wide"]{background-image:var(--art-wide)!important;background-repeat:repeat-x;background-size:var(--artw) auto;background-position:left bottom;top:auto;height:calc(var(--artw)*.327);-webkit-mask-image:linear-gradient(transparent,#0008 34%,#000 70%);mask-image:linear-gradient(transparent,#0008 34%,#000 70%)}
+html.wide-panel body.scr-cal{--artw:calc(100vw - var(--dayp) + 64px)}   /* 캐릭터(배너 오른쪽)가 그날 일정 패널 뒤로 숨지 않게 달력 폭에 맞춘다(그림 끝 64px 은 패널 밑에서 스며들며 사라짐) */
+html.wide body .rc-decor .rc-bg.rc-bg-scene.uri-art[style*="--art-wide"]{background-image:var(--art-wide)!important;background-repeat:no-repeat;background-size:var(--artw) auto;background-position:left bottom;top:auto;height:calc(var(--artw)*.327);-webkit-mask-image:linear-gradient(transparent,#0008 34%,#000 70%);mask-image:linear-gradient(transparent,#0008 34%,#000 70%)}
+/* 세로 태블릿 — 위쪽에 그려진 그림(토끼·원숭이 …)은 화면을 채우면 날짜 뒤에서 커지고 아래가 비니, 그 테마만 가로 배너 그림을 바닥에 */
+html.tab body .rc-decor .rc-bg.rc-bg-scene.uri-art.art-top[style*="--art-wide"]{background-image:var(--art-wide)!important;background-repeat:no-repeat;background-size:100vw auto;background-position:left bottom;top:auto;height:32.7vw;-webkit-mask-image:linear-gradient(transparent,#0008 34%,#000 70%);mask-image:linear-gradient(transparent,#0008 34%,#000 70%)}
+/* 방 목록 — 두 줄로 놓아 카드가 휴대폰과 같은 폭이 되게(배너 그림이 늘어나지 않고 글자와 겹치지 않음) [2026-12-23] */
+:is(html.wide,html.tab) .r-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+:is(html.wide,html.tab) .r-grid .r-card{margin-bottom:0;min-width:0}
+html.tab #roomsScreen .r-header,html.tab .todo-screen-inner>*,html.tab .settings-header,html.tab .r-content,html.tab #settingsScreen .uni-scroll{padding-left:max(24px,calc((100% - var(--cap))/2));padding-right:max(24px,calc((100% - var(--cap))/2))}
+/* 미니 달력 — 정사각 칸은 넓은 창에서 한 칸이 70px 넘게 커진다 */
+:is(html.wide,html.tab) .ev-multi-day{aspect-ratio:auto;height:44px;border-radius:10px}
+/* 그날 일정 패널 카드 — 크림색 고정 대신 테마 바탕색을 옅게 */
+html.wide-panel body:not([data-theme="camp"]) #dpCard .dp-item{background:color-mix(in srgb,var(--bg) 60%,var(--card))}
+html.wide-panel body.scr-cal .rc-decor .rc-bg.rc-bg-scene.uri-art[style*="--art-wide"]{--mk:linear-gradient(transparent,#0008 34%,#000 70%),linear-gradient(90deg,#000 calc(var(--artw) - 60px),transparent var(--artw));-webkit-mask-image:var(--mk);mask-image:var(--mk);-webkit-mask-composite:source-in;mask-composite:intersect}
 html.wide .rs-layer{left:var(--rail);right:var(--dayp)}
 /* 오른쪽 그날 일정 = 날짜 시트를 붙박이로(열고 닫지 않는다) */
 html.wide-panel body.scr-cal #dpOverlay{display:none}
@@ -4935,12 +4955,12 @@ html.wide-panel body.scr-cal #dpCard .dp-add-row{position:sticky;bottom:0;margin
 html.wide-panel body.agree-open #dpCard,html.wide-panel body.rs-editing #dpCard{opacity:0!important;pointer-events:none!important}
 html.wide-panel body:has(.app .ann-card.on) #dpCard{opacity:0!important;pointer-events:none!important}
 /* 아래에서 올라오던 창 → 가운데 창 */
-html.wide .mo-card,html.wide .dp-card{left:50%!important;right:auto!important;top:50%!important;bottom:auto!important;width:min(560px,calc(100vw - 64px))!important;max-width:none!important;box-sizing:border-box;max-height:min(860px,calc(100dvh - 48px))!important;border-radius:24px;padding-bottom:24px;transform:translate(-50%,calc(-50% + 18px))!important;box-shadow:0 18px 60px rgba(40,26,16,.24)}
-html.wide .mo-card.on,html.wide .dp-card.on{transform:translate(-50%,-50%)!important}
-html.wide .mo-card>.mo-handle,html.wide .dp-card>.mo-handle,html.wide .ev-topbar .mo-handle{visibility:hidden;margin-bottom:4px}
+:is(html.wide,html.tab) .mo-card,:is(html.wide,html.tab) .dp-card{left:50%!important;right:auto!important;top:50%!important;bottom:auto!important;width:min(560px,calc(100vw - 64px))!important;max-width:none!important;box-sizing:border-box;max-height:min(860px,calc(100dvh - 48px))!important;border-radius:24px;padding-bottom:24px;transform:translate(-50%,calc(-50% + 18px))!important;box-shadow:0 18px 60px rgba(40,26,16,.24)}
+:is(html.wide,html.tab) .mo-card.on,:is(html.wide,html.tab) .dp-card.on{transform:translate(-50%,-50%)!important}
+:is(html.wide,html.tab) .mo-card>.mo-handle,:is(html.wide,html.tab) .dp-card>.mo-handle,:is(html.wide,html.tab) .ev-topbar .mo-handle{visibility:hidden;margin-bottom:4px}
 html.wide-panel body.scr-cal #dpCard{left:auto!important;right:calc(12px + env(safe-area-inset-right))!important;top:max(14px,env(safe-area-inset-top))!important;bottom:calc(14px + env(safe-area-inset-bottom))!important;width:calc(var(--dayp) - 24px - env(safe-area-inset-right))!important;max-height:none!important;transform:none!important}
 /* 화면을 덮는 하위 화면(스토어·구독·고급 설정·ECHO·사진 모아보기 …) — 내용은 가운데 760 */
-html.wide .ann-card,html.wide .store-card,html.wide .pg-screen{box-sizing:border-box;padding-left:max(0px,calc((100% - var(--cap))/2));padding-right:max(0px,calc((100% - var(--cap))/2))}
+:is(html.wide,html.tab) .ann-card,:is(html.wide,html.tab) .store-card,:is(html.wide,html.tab) .pg-screen{box-sizing:border-box;padding-left:max(0px,calc((100% - var(--cap))/2));padding-right:max(0px,calc((100% - var(--cap))/2))}
 </style>
 <script>
 /* viewport 높이 측정 — 갤럭시/아이폰 모두 같은 기준으로 계산 (dvh 의존성 제거) */
@@ -10132,6 +10152,7 @@ function renderRooms(rooms,countMap){
   if(!rooms.length){renderEmpty();return}
   const _editBtn=(rooms.length>=1)?`<button class="r-reorder-btn${_roomEditMode?' on':''}" onclick="event.stopPropagation();toggleRoomEdit()">${_roomEditMode?'완료':'편집'}</button>`:'';
   let html=_premNudgeHTML()+`<div class="r-section-row"><span class="r-section-title">내 방</span><span class="r-section-count">· ${rooms.length}</span>${_editBtn}</div>`;
+  html+='<div class="r-grid">';
   rooms.forEach(r=>{
     const cnt=countMap[r.id]||1;
     const safeName=escapeHtml(r.name||'(이름 없음)');
@@ -10154,6 +10175,7 @@ function renderRooms(rooms,countMap){
       </div>
     `;
   });
+  html+='</div>';
   c.innerHTML=html;
   try{ _applyCustomCardBgs(c); }catch(_){}   // 커스텀 테마 카드 배경은 크기를 재서 정확히 적용
   if(rooms.length<1) _roomEditMode=false;  // 방 0개면 편집모드 없음(1개는 마스코트 편집 위해 허용)
@@ -10193,7 +10215,7 @@ function _roomPD(e){
   const card=e.target.closest&&e.target.closest('.r-card[data-roomid]');
   if(!card)return;
   // 편집 모드는 홀드 없이 움직이면 바로 드래그(_roomPM에서 시작)
-  _roomDrag={card,roomId:card.getAttribute('data-roomid'),startY:e.clientY,pid:e.pointerId,active:false,moved:false};
+  _roomDrag={card,roomId:card.getAttribute('data-roomid'),startX:e.clientX,startY:e.clientY,pid:e.pointerId,active:false,moved:false};
 }
 function _roomDragStart(){
   const d=_roomDrag; if(!d)return;
@@ -10201,7 +10223,8 @@ function _roomDragStart(){
   const els=Array.prototype.slice.call(c.querySelectorAll('.r-card[data-roomid]'));
   if(els.length<2){ _roomDrag=null; return; }   // 방 1개면 순서변경 불가
   document.body.classList.add('room-reordering');   // 측정 전에 흔들림 정지 → 위치 안정
-  d.cards=els.map(el=>({el,roomId:el.getAttribute('data-roomid'),top:el.getBoundingClientRect().top}));
+  d.cards=els.map(el=>{ const b=el.getBoundingClientRect(); return {el,roomId:el.getAttribute('data-roomid'),top:b.top,left:b.left}; });
+  d.two=Math.abs(d.cards[1].left-d.cards[0].left)>4;   // 태블릿 두 줄 배치
   d.dragIndex=d.cards.findIndex(x=>x.el===d.card);
   d.targetIndex=d.dragIndex;
   d.h=(d.cards.length>1)?(d.cards[1].top-d.cards[0].top):d.card.getBoundingClientRect().height;
@@ -10214,12 +10237,13 @@ function _roomDragStart(){
 function _roomPM(e){
   const d=_roomDrag; if(!d||e.pointerId!==d.pid)return;
   if(!d.active){
-    if(Math.abs(e.clientY-d.startY)>4){ _roomDragStart(); if(!_roomDrag)return; }  // 편집 모드: 움직이면 즉시 드래그 시작
+    if(Math.abs(e.clientY-d.startY)>4||Math.abs(e.clientX-d.startX)>4){ _roomDragStart(); if(!_roomDrag)return; }  // 편집 모드: 움직이면 즉시 드래그 시작
     else return;
   }
   e.preventDefault();
   d.moved=true;
   const dy=e.clientY-d.startY;
+  if(d.two){ _roomMove2(d,e.clientX-d.startX,dy); return; }
   d.card.style.transform='translateY('+dy+'px) scale(1.03)';
   let ti=d.dragIndex+Math.round(dy/d.h);
   ti=Math.max(0,Math.min(d.cards.length-1,ti));
@@ -10233,6 +10257,22 @@ function _roomPM(e){
       x.el.style.transform=shift?('translateY('+shift+'px)'):'';
     });
   }
+}
+/* 두 줄 배치 — 끌고 있는 카드에서 가장 가까운 칸이 놓을 자리, 나머지는 한 칸씩 밀린 자리로 [2026-12-23] */
+function _roomMove2(d,dx,dy){
+  d.card.style.transform='translate('+dx+'px,'+dy+'px) scale(1.03)';
+  const me=d.cards[d.dragIndex], x=me.left+dx, y=me.top+dy;
+  let ti=d.dragIndex, best=Infinity;
+  d.cards.forEach((c,i)=>{ const q=(c.left-x)*(c.left-x)+(c.top-y)*(c.top-y); if(q<best){ best=q; ti=i; } });
+  if(ti===d.targetIndex) return;
+  d.targetIndex=ti;
+  d.cards.forEach((c,i)=>{
+    if(c.el===d.card) return;
+    let to=i;
+    if(d.dragIndex<ti && i>d.dragIndex && i<=ti) to=i-1;
+    else if(d.dragIndex>ti && i>=ti && i<d.dragIndex) to=i+1;
+    c.el.style.transform=to===i?'':('translate('+(d.cards[to].left-c.left)+'px,'+(d.cards[to].top-c.top)+'px)');
+  });
 }
 function _roomPU(e){ if(_roomDrag&&e.pointerId===_roomDrag.pid)_roomFinish(true); }
 function _roomFinish(commit){
@@ -13691,7 +13731,7 @@ function adjustCalRowHeights(){
   if(cells.length<42)return;
   const rows=[];
   // 넓은 화면은 낮은 노트북에서도 6주가 한눈에 들어오게 가장 낮은 줄 높이를 줄인다(남으면 아래에서 다시 늘림)
-  const baseH=document.documentElement.classList.contains('wide')?72:92;
+  const _hc=document.documentElement.classList, baseH=_hc.contains('wide')?72:92;
   for(let r=0;r<6;r++){
     let maxH=baseH;
     for(let c=0;c<7;c++){
@@ -13716,8 +13756,8 @@ function adjustCalRowHeights(){
     else rows[r-1]+=tagH;
   }
   grid.style.paddingTop=padTop?padTop+'px':'';
-  // 넓은 화면(가로 태블릿·PC) — 남는 높이를 낮은 줄부터 채워 달력이 바닥까지 닿게 한다(2.0 GridVm.stretchTo) [2026-12-22]
-  if(document.documentElement.classList.contains('wide')){
+  // 넓은 화면(가로 태블릿·PC)·세로 태블릿 — 남는 높이를 낮은 줄부터 채워 달력이 바닥까지 닿게 한다(2.0 GridVm.stretchTo) [2026-12-22]
+  if(_hc.contains('wide')||_hc.contains('tab')){
     const room=grid.clientHeight-padTop-(parseFloat(getComputedStyle(grid).paddingBottom)||0);
     let left=room, n=6; const sorted=rows.slice().sort((a,b)=>b-a);
     for(const h of sorted){ if(h>left/n){ left-=h; n--; } else break; }
@@ -33494,7 +33534,7 @@ function _applyRoomCharDecor(ct){
   var _charWm = ct.mascot && !ct.charInScene && !_bgScene && !ct.plain;
   var _clouds = (_bgScene||ct.custom||ct.plain) ? '' : '<div class="rc-cloud rc-cloud1"></div><div class="rc-cloud rc-cloud2"></div>';
   d.innerHTML=(_bgUrl?('<div class="rc-bg'+(_bgScene?' rc-bg-scene':'')+(ct.custom?' rc-bg-custom':'')+'"></div>'):'')+_clouds+(_charWm?'<div class="rc-char"></div>':'');
-  if(_bgUrl){ var bgEl=d.querySelector('.rc-bg'); if(bgEl && ct.artAlpha){ bgEl.classList.add('uri-art'); bgEl.style.setProperty('--art-alpha',ct.artAlpha); bgEl.style.setProperty('--art-y',ct.artY); if(/^themes\/folio\/.+_배경\.jpg$/.test(_bgUrl)) bgEl.style.setProperty('--art-wide','url("'+encodeURI(_bgUrl.replace('_배경.jpg','_배너.webp'))+'")'); } if(bgEl) bgEl.style.backgroundImage='url("'+_bgUrl+'")'; }
+  if(_bgUrl){ var bgEl=d.querySelector('.rc-bg'); if(bgEl && ct.artAlpha){ bgEl.classList.add('uri-art'); bgEl.style.setProperty('--art-alpha',ct.artAlpha); bgEl.style.setProperty('--art-y',ct.artY); if(ct.artY==='0%') bgEl.classList.add('art-top'); if(/^themes\/folio\/.+_배경\.jpg$/.test(_bgUrl)) bgEl.style.setProperty('--art-wide','url("'+encodeURI(_bgUrl.replace('_배경.jpg','_배너.webp'))+'")'); } if(bgEl) bgEl.style.backgroundImage='url("'+_bgUrl+'")'; }
   if(ct.mascot){ var c=d.querySelector('.rc-char'); if(c) c.style.backgroundImage='url("'+ct.mascot+'")'; document.body.style.setProperty('--rc-char-url','url("'+ct.mascot+'")'); document.body.classList.add('rc-haschar'); }
   // 커스텀 테마 — 배경 진하기는 사용자가 정한 값, 스티커는 %좌표로 배치(화면 크기 무관)
   if(ct.custom){
