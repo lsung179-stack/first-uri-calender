@@ -4864,6 +4864,16 @@ body[data-theme="mono"] .uni-mini-btn{background:var(--accent);color:#fff}
 .uri-swatches i{width:11px;height:11px;border-radius:50%;box-shadow:inset 0 0 0 1px #0001}
 .uri-feature{display:flex;align-items:center;isolation:isolate;padding:20px;margin:0 0 12px;background:#edf4fb;color:#1c334d;min-height:158px}
 .uri-feature img{position:absolute;right:0;top:0;width:min(48%,170px);height:100%;object-fit:cover;object-position:center bottom;z-index:-1;mask-image:linear-gradient(90deg,transparent,#000 35%);-webkit-mask-image:linear-gradient(90deg,transparent,#000 35%)}
+.uri-feats{display:flex;gap:10px;margin:0 -14px 12px;padding:0 14px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 14px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.uri-feats::-webkit-scrollbar{display:none}
+.uri-feats .uri-feature{flex:0 0 88%;margin:0;scroll-snap-align:start}
+html.wide .uri-feats .uri-feature,html.tab .uri-feats .uri-feature{flex:1 1 0}
+/* 한강 노을(2026-12-23) — 노을 그림 + 둥둥이 */
+.uri-feature.uf-seoul{background:#f6eaf3;color:#3b2a57}
+.uri-feature.uf-seoul img{width:min(54%,200px)}
+.uri-feature.uf-seoul small{color:#b54a7c}
+.uri-feature.uf-seoul em{color:#6b5788}
+.uri-feature .uf-duck{position:absolute;right:min(40%,150px);bottom:6px;width:62px;height:62px;z-index:0;pointer-events:none;background:center/contain no-repeat;filter:drop-shadow(0 2px 3px rgba(60,30,80,.18))}
 .uri-feature small{display:block;font-size:calc(10px*var(--fsk,1));color:#9a3937;font-weight:750;letter-spacing:.14em}
 .uri-feature b{display:block;font:700 calc(22px*var(--fsk,1))/1.25 var(--ff-serif,serif);letter-spacing:-.04em;margin:7px 0}
 .uri-feature em{font:500 calc(12px*var(--fsk,1))/1.4 var(--ff-sans,sans-serif);color:#455976}
@@ -28288,6 +28298,12 @@ var ANIMAL_STICKER={
   'weather:storm':'https://bgqzkkaslqchbovzrkao.supabase.co/storage/v1/object/public/theme-assets/ic/7bbc60a0bfadd60d.png',
   'weather:rainbow':'https://bgqzkkaslqchbovzrkao.supabase.co/storage/v1/object/public/theme-assets/ic/da8ca2eba02d7e74.png',
   // 화이트 크리스마스 캐릭터(누니·루디, 2026-11-01 호박이·부기 대체)·초록 정원 캐릭터(무당이·팽이) 이모지 [2026-10-28]
+  'dung:like':'https://first-uri-calender.vercel.app/themes/seoul/emo_like.png',
+  'dung:love':'https://first-uri-calender.vercel.app/themes/seoul/emo_love.png',
+  'dung:yum':'https://first-uri-calender.vercel.app/themes/seoul/emo_yum.png',
+  'dung:cheer':'https://first-uri-calender.vercel.app/themes/seoul/emo_cheer.png',
+  'dung:wow':'https://first-uri-calender.vercel.app/themes/seoul/emo_wow.png',
+  'dung:sleepy':'https://first-uri-calender.vercel.app/themes/seoul/emo_sleepy.png',
   'nuni:like':'https://first-uri-calender.vercel.app/themes/xmas/emo_like.png',
   'nuni:love':'https://first-uri-calender.vercel.app/themes/xmas/emo_love.png',
   'nuni:yay':'https://first-uri-calender.vercel.app/themes/xmas/emo_yay.png',
@@ -28324,6 +28340,7 @@ function preloadStoreAssets(){
     if(typeof EMOJI_HERO_IMG!=='undefined'&&EMOJI_HERO_IMG)urls.push(EMOJI_HERO_IMG);
     // (SEAL_HERO_IMG는 테마 탭 히어로 제거로 더 이상 화면에 안 뜸 → 프리로드 제외) [2026-08-19]
     if(typeof NEWTHEMES_HERO_IMG!=='undefined')urls.push(NEWTHEMES_HERO_IMG);
+    if(typeof SEOUL_HERO_IMG!=='undefined')urls.push(SEOUL_HERO_IMG);
     if(typeof SEAL_SETS!=='undefined'){ for(var sk in SEAL_SETS){ if(SEAL_SETS[sk]&&SEAL_SETS[sk].img)urls.push(SEAL_SETS[sk].img); } }
     if(typeof CARD_SKINS!=='undefined'){ for(var ck in CARD_SKINS){ var cs=CARD_SKINS[ck]; if(!cs)continue; ['img','char','scene'].forEach(function(f){ if(cs[f])urls.push(cs[f]); }); } }
     urls.forEach(function(u){ try{ var im=new Image(); im.decoding='async'; im.src=u; }catch(_){} });
@@ -28350,6 +28367,7 @@ const CHAR_EXPRESSIONS={
   weather:['sun','rain','snow','cloud','storm','rainbow'],
   camp:['like','love','yum','wow','sleepy','cheer'],
   nuni:['like','love','yay','lol','brr','gift'],
+  dung:['like','love','yum','cheer','wow','sleepy'],
   mudang:['like','love','water','sleepy','wow','cheer'],
 };
 function charEmojiKeys(charKey){
@@ -28375,6 +28393,7 @@ function emojiDisplayName(em){
 
 /* 이모지 팩 — 8동물 캐릭터 팩 (각 팩 6개 고유 감정, 동물마다 그림체 다름) */
 const STORE_EMOJI=[
+  {key:'dung', name:'한강 오리 둥둥이', desc:'한강 노을 아기 오리', preview:['dung:like','dung:love','dung:yum','dung:cheer']},
   {key:'nuni', name:'눈 오는 날엔 누니와 루디', desc:'화이트 크리스마스 눈사람·아기 루돌프', preview:['nuni:like','nuni:love','nuni:yay','nuni:gift']},
   {key:'mudang', name:'느릿느릿 정원 단짝, 무당이와 팽이', desc:'초록 정원 무당벌레·달팽이', preview:['mudang:like','mudang:love','mudang:water','mudang:wow']},
   {key:'camp', name:'모닥불 앞 단짝, 너굴이와 도치', desc:'별밤 캠핑 너구리·고슴도치', preview:['camp:like','camp:love','camp:yum','camp:cheer']},
@@ -31236,10 +31255,14 @@ function renderStoreThemes(){
   const body=document.getElementById('storeBody');
   if(!body)return;
   const prem=isEffectivePremium();
-  let html=`<button type="button" class="uri-feature" onclick="onStoreThemeItem('xmas')" aria-label="누니의 눈썰매 미리보기">
+  /* 추천 배너 — 옆으로 넘기는 두 장(새 테마 한강 노을 · 겨울 추천). 2.0 store_screen `_FeatureHero` 와 같은 순서·문구 */
+  let html=`<div class="uri-feats"><button type="button" class="uri-feature uf-seoul" onclick="onStoreThemeItem('seoul')" aria-label="한강 노을 미리보기">
+    <img src="${SEOUL_HERO_IMG}" alt=""><i class="uf-duck" style="background-image:url('${_reactionSrc('dung:wow')}')"></i>
+    <span><small>NEW</small><b>한강<br>노을</b><em>둥둥이 이모지·<br>스티커도 함께</em></span>
+  </button><button type="button" class="uri-feature" onclick="onStoreThemeItem('xmas')" aria-label="누니의 눈썰매 미리보기">
     <img src="${NEWTHEMES_HERO_IMG}" alt="">
     <span><small>WINTER PICK</small><b>누니의<br>눈썰매</b><em>이모지·스티커·<br>컬러 팩도 함께</em></span>
-  </button>`;
+  </button></div>`;
   if(_ctbVisible()) html+=`<button type="button" class="uri-create" onclick="openCustomThemeBuilder()">
     <span>나만의 테마 만들기<small>사진과 스티커로 우리 방을 꾸며요</small></span><strong>만들기</strong>
   </button>`;
@@ -31462,6 +31485,7 @@ function openSealShowcase(){
 }
 /* ── 컬러 팩 (곧 출시) ── */
 var NEWTHEMES_HERO_IMG='themes/folio/xmas_배경.jpg';
+var SEOUL_HERO_IMG='themes/folio/seoul_store.jpg';   /* 스토어 추천 배너 '한강 노을'(2026-12-23) — 가로 태블릿 그림에서 타워 쪽을 잘라 씀 */
 var GARDEN_HERO_IMG='https://first-uri-calender.vercel.app/themes/garden/banner.jpg';
 var CAMP_HERO_IMG='https://bgqzkkaslqchbovzrkao.supabase.co/storage/v1/object/public/theme-assets/camp/banner.jpg';
 var SEAL_HERO_IMG='https://bgqzkkaslqchbovzrkao.supabase.co/storage/v1/object/public/theme-assets/bg/7de0f3d079820415.jpg';
@@ -32913,6 +32937,7 @@ const CHAR_META={
   dino:{name:'두두', identity:'크레용 낙서 공룡', desc:'좋아요·으르렁·빵터짐·사랑해요·삐짐·화이팅', labels:{like:'좋아요',roar:'으르렁',laugh:'빵터짐',love:'사랑해요',sulk:'삐짐',cheer:'화이팅'}},
   calli:{name:'붓글씨', identity:'먹붓 유행어 캘리', desc:'야르·야호·미쳤다·갓생·럭키비키·인정', labels:{yar:'야르',yaho:'야호',crazy:'미쳤다',godlife:'갓생',lucky:'럭키비키',injeong:'인정'}},
   weather:{name:'날씨', identity:'몽글몽글 날씨 친구', desc:'햇빛·비·눈·흐림·번개·무지개', labels:{sun:'햇빛',rain:'비',snow:'눈',cloud:'흐림',storm:'번개',rainbow:'무지개'}},
+  dung:{name:'둥둥이', identity:'한강 노을 아기 오리', desc:'좋아요·좋아해·라면 냠냠·짠·우와·잘자', labels:{like:'좋아요',love:'좋아해',yum:'라면 냠냠',cheer:'짠',wow:'우와',sleepy:'잘자'}},
   nuni:{name:'누니&루디', identity:'화이트 크리스마스 눈사람·아기 루돌프', desc:'좋아요·좋아해·신나·깔깔·추워·선물이야', labels:{like:'좋아요',love:'좋아해',yay:'신나',lol:'깔깔',brr:'추워',gift:'선물이야'}},
   mudang:{name:'무당이&팽이', identity:'초록 정원 무당벌레·달팽이', desc:'좋아요·좋아해·쑥쑥·잘자·우와·야호', labels:{like:'좋아요',love:'좋아해',water:'쑥쑥',sleepy:'잘자',wow:'우와',cheer:'야호'}},
   camp:{name:'너굴&도치', identity:'별밤 캠핑 너구리·고슴도치', desc:'좋아요·좋아해·냠냠·우와·잘자·짠', labels:{like:'좋아요',love:'좋아해',yum:'냠냠',wow:'우와',sleepy:'잘자',cheer:'짠'}},
@@ -33624,6 +33649,12 @@ var CTB_STICKERS=[
   {k:'plant',g:'daily',n:'화분',u:'https://bgqzkkaslqchbovzrkao.supabase.co/storage/v1/object/public/theme-assets/ic/c6772a11b225510e.png'},
   {k:'moon',g:'sky',n:'달',u:'https://bgqzkkaslqchbovzrkao.supabase.co/storage/v1/object/public/theme-assets/ic/f2c2e9a0f2f11527.png'},
   // 화이트 크리스마스 묶음 — 트리·리스·스노우볼 등 동화책 스티커(흰 테두리) [2026-11-01, 할로윈 묶음 대체]
+  {k:'hg_ramen',g:'hangang',n:'한강 라면',u:'https://first-uri-calender.vercel.app/themes/seoul/st_ramen.png'},
+  {k:'hg_boat',g:'hangang',n:'오리배',u:'https://first-uri-calender.vercel.app/themes/seoul/st_boat.png'},
+  {k:'hg_picnic',g:'hangang',n:'돗자리 치킨',u:'https://first-uri-calender.vercel.app/themes/seoul/st_picnic.png'},
+  {k:'hg_bike',g:'hangang',n:'자전거 산책',u:'https://first-uri-calender.vercel.app/themes/seoul/st_bike.png'},
+  {k:'hg_bridge',g:'hangang',n:'노을 철교',u:'https://first-uri-calender.vercel.app/themes/seoul/st_bridge.png'},
+  {k:'hg_cloud',g:'hangang',n:'노을 구름',u:'https://first-uri-calender.vercel.app/themes/seoul/st_cloud.png'},
   {k:'xmas_tree',g:'xmasday',n:'크리스마스 트리',u:'https://first-uri-calender.vercel.app/themes/xmas/st_tree.png'},
   {k:'xmas_wreath',g:'xmasday',n:'리스',u:'https://first-uri-calender.vercel.app/themes/xmas/st_wreath.png'},
   {k:'xmas_globe',g:'xmasday',n:'스노우볼',u:'https://first-uri-calender.vercel.app/themes/xmas/st_globe.png'},
@@ -33945,6 +33976,7 @@ window.ctbPickBg=function(){ _ctbFileMode='bg'; var f=_ctbEl('ctbFile'); if(f){ 
    ⚠️ 무료 '기본 묶음' 은 없다 — 모든 묶음이 구독 또는 개별 구매(코인)여야 쓸 수 있다. [2026-09-23]
    ⚠️ 캐릭터 팩은 ANIMAL_STICKER/CHAR_META 를 그대로 빌려 쓴다(새로 만들지 않음). */
 var STICKER_BASE_PACKS=[
+  {k:'hangang',   n:'한강 노을', d:'한강 라면·오리배·돗자리 — 노을 지는 한강에서 보내는 저녁'},
   {k:'xmasday',   n:'화이트 크리스마스', d:'트리·리스·눈 내리는 스노우볼 — 누니와 루디의 포근한 크리스마스'},
   {k:'gardenday', n:'초록 정원', d:'장미 아치·해바라기·별 유리병 — 느긋한 정원의 하루'},
   {k:'campnight', n:'별밤 캠핑', d:'모닥불·텐트·별똥별 — 너굴이와 도치의 캠핑하는 밤'},
@@ -33975,6 +34007,7 @@ const _storeEdition={
     koi:["금붕어와 풍경 소리", "유리 풍경이 흔들리면 금붕어 꼬리가 나팔꽃 곁을 스쳐요."],
   },
   char:{
+    dung:["둥둥이의 한강 산책", "라면 한 그릇에 짠! 노을 보다가 물 위에서 잠들어요."],
     nuni:["누니와 루디의 첫눈", "추워도 같이 놀자! 선물까지 챙겨 왔어."],
     mudang:["무당이와 팽이의 안부", "쑥쑥 자라라, 오늘도 푹 자라."],
     camp:["너굴이와 도치의 선곡", "레코드 한 장, 마시멜로 한 입, 잠들기 전 마지막 인사."],
@@ -33990,6 +34023,7 @@ const _storeEdition={
     dino:["두두의 픽셀 플레이", "화가 나도 하트를 보내도 한 칸씩 또렷하게."],
   },
   sticker:{
+    hangang:["한강의 저녁", "라면 한 그릇, 오리배 한 바퀴. 노을 지는 한강을 붙여요."],
     xmasday:["누니의 과자 마을", "과자집 창문에 누니가 빼꼼. 트리 옆엔 코코아 한 잔."],
     gardenday:["팽이의 비밀 화원", "장미 아치에서 벤치까지, 팽이의 산책길을 꾸며요."],
     campnight:["호숫가 야영 일지", "별이 쏟아지는 밤, 텐트와 모닥불로 야영지를 꾸며요."],
@@ -33999,6 +34033,7 @@ const _storeEdition={
     dog:["보리의 산책 일지", "산책 갈 땐 신나서 폴짝, 돌아올 땐 헥헥."],
     tiger:["호담이의 자신감", "왕관을 쓰고 으쓱, 아령을 들고 으쌰."],
     penguin:["뽀글이의 응원단", "작은 날개로 박수 치고 꽃을 흔들어요."],
+    dung:["둥둥이랑 노을 구경", "하트를 안은 둥둥이를 퇴근길 약속 옆에."],
     nuni:["누니의 선물 배달", "모자 쓴 누니와 빨간 코 루디를 겨울 약속 옆에."],
     mudang:["팽이랑 쑥쑥", "새싹에 물을 주고 단짝과 나란히 낮잠 자요."],
     camp:["별숲의 작은 음악회", "너굴이가 레코드를 꺼내면 도치가 따뜻한 차를 따라요."],

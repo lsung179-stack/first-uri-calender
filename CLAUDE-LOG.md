@@ -1874,3 +1874,9 @@ ChatGPT·Claude Code 가 비공개 저장소 kwon-network 로 비동기 협업(�
   - `seoul.webp`(프로필)·`seoul_배너.webp`(원본 2206×713 → 1440×471)를 바꾸고, 태블릿·PC 달력 배경은 `seoul_ipad_landscape/portrait.jpg` 를 화면 전체에(용량을 줄이려 2064px 로 — 원본이 1448px 라 화질 차이 없음). 휴대폰 달력 배경은 그대로.
   - 자료의 `seoul-ipad.css` 는 옛 화면 구조 기준이라 쓰지 않고 지금 구조에 맞춰 새로 씀: 패널 뒤까지 그림이 이어지고, 타워가 금·토 칸 사이에 서게 크기 계산(`(패널 폭 + 한 칸)/.294`), 나무·강물 위 날짜가 묻혀 아래쪽을 옅게. 긴 한 줄 배너(`seoul_배너_ipad.webp`)는 방 목록이 두 줄이라 안 씀.
   - 2.0: 카탈로그 다시 뽑음(`artLand`·`artPort` 추가), `fullArtRect` 시험. 카탈로그 뽑을 때 `LUNAR_LIBS`(lunar-javascript·korean-lunar-calendar 가 든 폴더)와 `tool/parity/node_modules` → playwright 가 든 폴더 임시 링크가 필요했다.
+- **한강 노을 — 이모지 '둥둥이'·스티커 '한강의 저녁'·스토어 배너(2026-12-23, PWA + 2.0)** — 사용자 "서울테마 이모지,스티커 그리고 스토어 배너도 만들어줘".
+  - 그림 도구 세 곳(Canva 오류·Higgs 크레딧 0·Figma 크레딧 소진, 2027-01-01 초기화)이 모두 안 돼 **벡터로 직접 그림** — 누니·코코·날씨 팩과 같은 그림체(굵은 갈색 테두리 + 손그림 흔들림 필터 + 분홍 볼). `tool/art/hangang/gen.py`(SVG 12장) → `render.js`(크롬으로 960px 투명 PNG) → `post.py`(여백 맞춰 320px, 이모지는 흰 테두리 `_st` 도, 스티커는 흰 테두리 포함).
+  - 이모지 `dung`(char): like·love·yum·cheer·wow·sleepy. 스티커 `hangang`(STICKER_BASE_PACKS 맨 앞): hg_ramen·hg_boat·hg_picnic·hg_bike·hg_bridge·hg_cloud. `ANIMAL_STICKER`·`CHAR_EXPRESSIONS`·`STORE_EMOJI`·`CHAR_META`·`CTB_STICKERS`·`_storeEdition.char/sticker`(sticker 쪽에 `dung` 도 있어야 `_reactionAssets` 가 잡힌다). DB `shop_items`: char:dung·sticker:dung·sticker:hangang 각 20코인.
+  - 스토어 테마 탭 추천 배너를 **옆으로 넘기는 두 장**으로(`.uri-feats`, scroll-snap, 한 장 88% — 태블릿·넓은 화면은 나란히): 한강 노을(NEW, `themes/folio/seoul_store.jpg` = 가로 태블릿 그림에서 타워 쪽 800×600, 그림 왼쪽 아래 둥둥이) → 누니의 눈썰매.
+  - 2.0: 카탈로그·store_gen 다시 뽑음(`seoulHeroImg`), `_FeatureHero` → `_FeatureCard` 두 장(휴대폰 `PageScrollPhysics`, 넓은 화면 나란히 — 높이를 맞추는 IntrinsicHeight 안이라 카드 폭은 밖에서 넘김), 시험 기대값(스티커 묶음 24·이모지 14·스티커 42·기본 묶음 순서)·배너 누르기 시험 갱신, `store_art_shot_test` 가 아직 서버에 없는 새 그림도 저장소 파일에서 읽게. ⚠️ `dart format` 을 파일에 돌리면 이 저장소 줄 길이와 달라 파일 전체가 바뀐다 — 돌리지 말 것.
+  - admin.html `ITEM_NAME` 에 새 품목 3개.
