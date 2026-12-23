@@ -4945,6 +4945,10 @@ html.tab #roomsScreen .r-header,html.tab .todo-screen-inner>*,html.tab .settings
 /* 그날 일정 패널 카드 — 크림색 고정 대신 테마 바탕색을 옅게 */
 html.wide-panel body:not([data-theme="camp"]) #dpCard .dp-item{background:color-mix(in srgb,var(--bg) 60%,var(--card))}
 html.wide-panel body.scr-cal .rc-decor .rc-bg.rc-bg-scene.uri-art[style*="--art-wide"]{--mk:linear-gradient(transparent,#0008 34%,#000 70%),linear-gradient(90deg,#000 calc(var(--artw) - 60px),transparent var(--artw));-webkit-mask-image:var(--mk);mask-image:var(--mk);-webkit-mask-composite:source-in;mask-composite:intersect}
+/* 태블릿 전용 전체 화면 그림(한강 노을, 2026-12-23 ChatGPT) — 가로는 타워(그림 왼쪽에서 70.6%)가 금·토 칸 사이에 서게 오른쪽 끝 기준으로 키운다 */
+html.tab body .rc-decor .rc-bg.rc-bg-scene.art-full{background-image:var(--art-p)!important;background-repeat:no-repeat;background-size:cover;background-position:center bottom;--mk:linear-gradient(#0008,#0006 25%,#0009 50%,#0008 63%,#0006 72%,#0007 88%,#000a);-webkit-mask-image:var(--mk);mask-image:var(--mk)}
+html.wide body .rc-decor .rc-bg.rc-bg-scene.art-full{background-image:var(--art-l)!important;background-repeat:no-repeat;background-size:max(100vw,133.4vh) auto;background-position:right 80%;--mk:linear-gradient(#0008,#0006 27%,#0009 55%,#0007 70%,#0006 82%,#0009);-webkit-mask-image:var(--mk);mask-image:var(--mk)}
+html.wide-panel body.scr-cal .rc-decor .rc-bg.rc-bg-scene.art-full{background-size:max(100vw,133.4vh,calc((var(--dayp) + (100vw - var(--rail) - var(--dayp))/7)/.294)) auto}
 html.wide .rs-layer{left:var(--rail);right:var(--dayp)}
 /* 오른쪽 그날 일정 = 날짜 시트를 붙박이로(열고 닫지 않는다) */
 html.wide-panel body.scr-cal #dpOverlay{display:none}
@@ -33172,6 +33176,7 @@ for(const k of Object.keys(_folioY)){
   ct.profileArt=img; // 원래 mascot은 탭 아이콘·아이콘 고르기에 계속 사용
   if(!ct.plain){
     ct.bgScene='themes/folio/'+k+'_배경.jpg';
+    if(k==='seoul'){ ct.artLand='themes/folio/seoul_ipad_landscape.jpg'; ct.artPort='themes/folio/seoul_ipad_portrait.jpg'; }   // 태블릿·PC 전용 전체 화면 그림(가로·세로) — 있으면 바닥 배너 대신 화면을 채운다
     ct.artAlpha=({seoul:.86,camp:.54,garden:.32,xmas:.30})[k]||.34;
   }
   SEAL_SETS[k].img=img;
@@ -33534,7 +33539,7 @@ function _applyRoomCharDecor(ct){
   var _charWm = ct.mascot && !ct.charInScene && !_bgScene && !ct.plain;
   var _clouds = (_bgScene||ct.custom||ct.plain) ? '' : '<div class="rc-cloud rc-cloud1"></div><div class="rc-cloud rc-cloud2"></div>';
   d.innerHTML=(_bgUrl?('<div class="rc-bg'+(_bgScene?' rc-bg-scene':'')+(ct.custom?' rc-bg-custom':'')+'"></div>'):'')+_clouds+(_charWm?'<div class="rc-char"></div>':'');
-  if(_bgUrl){ var bgEl=d.querySelector('.rc-bg'); if(bgEl && ct.artAlpha){ bgEl.classList.add('uri-art'); bgEl.style.setProperty('--art-alpha',ct.artAlpha); bgEl.style.setProperty('--art-y',ct.artY); if(ct.artY==='0%') bgEl.classList.add('art-top'); if(/^themes\/folio\/.+_배경\.jpg$/.test(_bgUrl)) bgEl.style.setProperty('--art-wide','url("'+encodeURI(_bgUrl.replace('_배경.jpg','_배너.webp'))+'")'); } if(bgEl) bgEl.style.backgroundImage='url("'+_bgUrl+'")'; }
+  if(_bgUrl){ var bgEl=d.querySelector('.rc-bg'); if(bgEl && ct.artAlpha){ bgEl.classList.add('uri-art'); bgEl.style.setProperty('--art-alpha',ct.artAlpha); bgEl.style.setProperty('--art-y',ct.artY); if(ct.artY==='0%') bgEl.classList.add('art-top'); if(ct.artLand){ bgEl.classList.add('art-full'); bgEl.style.setProperty('--art-l','url("'+ct.artLand+'")'); bgEl.style.setProperty('--art-p','url("'+ct.artPort+'")'); } else if(/^themes\/folio\/.+_배경\.jpg$/.test(_bgUrl)) bgEl.style.setProperty('--art-wide','url("'+encodeURI(_bgUrl.replace('_배경.jpg','_배너.webp'))+'")'); } if(bgEl) bgEl.style.backgroundImage='url("'+_bgUrl+'")'; }
   if(ct.mascot){ var c=d.querySelector('.rc-char'); if(c) c.style.backgroundImage='url("'+ct.mascot+'")'; document.body.style.setProperty('--rc-char-url','url("'+ct.mascot+'")'); document.body.classList.add('rc-haschar'); }
   // 커스텀 테마 — 배경 진하기는 사용자가 정한 값, 스티커는 %좌표로 배치(화면 크기 무관)
   if(ct.custom){
