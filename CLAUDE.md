@@ -25,10 +25,11 @@
 
 ## 테마 그림 관리 (2026-12-18 — ChatGPT 디자인, PWA·2.0 적용)
 - 두두는 `a_dino` 두두의 점프 퀘스트, `dino` 두두의 픽셀 플레이·두두의 게임 보드를 사용한다. 세로 배경·가로 배너·프로필과 반응·스티커 12점을 같은 픽셀 그림으로 유지한다.
-- 방 프로필·목록 18종은 `themes/folio/<키>.webp`, 가로 방 배너 18종은 `<키>_배너.webp`를 읽는다. `_folioBanner`와 `.uri-wide`는 긴 카드에서 왼쪽 60%의 풍경을 늘린다. 오른쪽 40%에 주요 캐릭터를 넣고 글자 주변의 장식은 `_bannerTint`로 조절한다.
-- 달력 17종은 `<키>_배경.jpg`를 쓰며 `_folioY`가 세로 정렬을 정한다. 심플 블랙&화이트는 흰 달력을 유지하고 방 프로필과 배너에만 개선한 고양이를 쓴다. 이전 원본 `mono-seal.png`·`mono-card.jpg`는 보존한다.
+- 방 프로필·목록 19종은 `themes/folio/<키>.webp`, 가로 방 배너 19종은 `<키>_배너.webp`를 읽는다. `_folioBanner`와 `.uri-wide`는 긴 카드에서 왼쪽 60%의 풍경을 늘린다. 오른쪽 40%에 주요 캐릭터를 넣고 글자 주변의 장식은 `_bannerTint`로 조절한다.
+- 달력 18종은 `<키>_배경.jpg`를 쓰며 `_folioY`가 세로 정렬을 정한다. 심플 블랙&화이트는 흰 달력을 유지하고 방 프로필과 배너에만 개선한 고양이를 쓴다. 이전 원본 `mono-seal.png`·`mono-card.jpg`는 보존한다.
 - `_storeEdition`(index.html)이 테마·이모지·스티커 이름·설명의 원본이다 — 2.0 은 따로 적지 않고 카탈로그를 다시 뽑아 받는다(아래). 이전 이름은 검색용이다. 상품명에 날짜나 일정 명령으로 해석될 표현이 있는지 확인한다.
 - 반응 96점과 스티커 132점은 `themes/friends/`에서 읽는다. `_reactionSrc`는 반응 키, `_displaySticker`는 원본 주소를 받는다. 같은 원본을 공유하더라도 스티커는 흰 테두리가 있는 별도 PNG다. 사진과 직접 만든 스티커 주소는 그대로 쓴다. 저장·권한 확인에는 원본 URL을 유지한다.
+- 🌆 **한강 노을(`seoul`, 2026-12-23, 옛 이름 '서울' 로도 검색됨)** — ChatGPT 원본(비공개 본부 저장소 `docs/uri-calendar/assets/seoul_jamsil_배경.jpg`, 해 질 녘 한강 너머 잠실·롯데월드타워·철교 위 전철)을 다듬음: 달력 배경은 아래 강물을 옅게(날짜가 읽히게), 가로 배너는 왼쪽을 거울처럼 이어 붙여 넓힘, 프로필은 타워 가운데. 진하기 `artAlpha` .86(사진 같은 그림이라 다른 테마보다 진함). **전용 아이콘 세트·mascot 이 없다**(`noIcons:true` — 기본 선 아이콘을 테마 색으로, 나만의 테마 '아이콘' 목록에선 뺌, mascot 을 넣으면 고른 탭 자리에 사진이 뜬다). 전용 스티커·이모지·컬러 팩은 없음. 내리려면 `SEAL_SET_ORDER`·`CARD_SKIN_PREM` 에서 빼고 `shop_items` active=false.
 - `ROOM_CHAR_THEME.mascot`과 기존 탭·기능 아이콘을 그대로 둔다. 새 그림은 `profileArt`에 분리한다. 세트 키, 보유 내역, 구독·코인 조건을 유지한다.
 - **2.0 은 그림을 앱에 넣지 않고 같은 웹 주소**(`https://first-uri-calender.vercel.app/themes/folio|friends/…`, 한글 파일 이름은 인코딩)를 쓴다. 그림·이름을 바꾸면 uri-calendar-app 에서 `node tool/parity/catalog_dump.mjs` → `.catalog_run.mjs`(카탈로그 — 상대 주소 `themes/…` 를 웹 주소로 바꾸고 `_reactionAssets`·`_stickerAssets`·`_folioY`·`_bannerTint` 까지 담음) + `python3 tool/store/gen_store_data.py`(히어로 그림). 2.0 쪽: `reactionSrc`·`displaySticker`·`folioBanner`·`SkinCT.artAlpha/artY/profileArt`(store_logic), `FolioBanner`(card_skin), `SkinSceneImage(artAlpha:)`(room_backdrop), 씰 `/folio/` 는 원을 꽉 채움(seal_view), 스토어 테마 탭 `_FeatureHero`·`_CreateRow`·`_ThemeCollection`(store_screen). 그림 확인 `tool/visual/store_art_shot_test.dart`, 위젯 `WG_ART=1 bash tool/widgets/render/run.sh`(위젯 씰은 `/folio/` 면 원으로 잘라 구움 — `wgRasterizeUrl(circle:)`). 안내 캡처와 누르는 위치는 PWA `guide/`·2.0 `assets/guide/` 에 함께 갱신한다.
 
@@ -128,7 +129,7 @@
 
 
 ## 프리미엄 / 광고 로직 지도 (index.html 함수명)
-- **사진 변경 → 방 프로필(2026-12-21)** — `openAvatarPicker`에서 공식 캐릭터 18종 미리보기. `applyAvatarPick`은 테마 단품 소유와 별개로 프리미엄만 허용하며 적용 직전 `my_premium_status`를 확인한다. 기존 관리자 체험 규칙은 유지한다. `saveProfileAvatar`로 기존 사진과 동일하게 200px JPEG를 저장한다. 이후 구독이 끝나도 기존 사진은 유지한다. 내 사진 선택과 카카오 복구는 무료다. **'내 사진 선택'은 창을 닫지 않고** 휴대폰 사진 메뉴를 그 위에 띄운다 — 취소·실패면 창으로 돌아오고, 바꾸면 닫힌다(2026-12-22, PWA `onProfilePhotoSelect`·`pick.device`, 2.0 `_pickDevice`·`changeProfilePhoto(onPicked:)`). **2.0 도 같은 창**(uri-calendar-app `lib/features/settings/ui/avatar_picker.dart` `showAvatarPicker`·`avatarArts`, 저장 `settings_actions.dart` `saveProfileAvatar`·`applyArtAvatar`, 구독 화면 '캐릭터 프로필' 줄) — 동작·문구를 바꾸면 두 곳 함께.
+- **사진 변경 → 방 프로필(2026-12-21)** — `openAvatarPicker`에서 방 프로필 그림 19종 미리보기. `applyAvatarPick`은 테마 단품 소유와 별개로 프리미엄만 허용하며 적용 직전 `my_premium_status`를 확인한다. 기존 관리자 체험 규칙은 유지한다. `saveProfileAvatar`로 기존 사진과 동일하게 200px JPEG를 저장한다. 이후 구독이 끝나도 기존 사진은 유지한다. 내 사진 선택과 카카오 복구는 무료다. **'내 사진 선택'은 창을 닫지 않고** 휴대폰 사진 메뉴를 그 위에 띄운다 — 취소·실패면 창으로 돌아오고, 바꾸면 닫힌다(2026-12-22, PWA `onProfilePhotoSelect`·`pick.device`, 2.0 `_pickDevice`·`changeProfilePhoto(onPicked:)`). **2.0 도 같은 창**(uri-calendar-app `lib/features/settings/ui/avatar_picker.dart` `showAvatarPicker`·`avatarArts`, 저장 `settings_actions.dart` `saveProfileAvatar`·`applyArtAvatar`, 구독 화면 '캐릭터 프로필' 줄) — 동작·문구를 바꾸면 두 곳 함께.
 - 상태: `_isPremium`(= `_serverPremium`), `_serverPremium`/`_serverPremiumInfo`(서버 기준), `_rcPremiumActive`(기기 RevenueCat 기준 — 판정엔 미사용).
 - `_recomputePremium()` → `_isPremium = _serverPremium` (**서버가 유일한 진실**). 기기 엔타이틀먼트로 프리미엄 부여 금지.
 - `loadPremiumStatus()` → RPC `my_premium_status` 호출 → `_serverPremium` 설정.

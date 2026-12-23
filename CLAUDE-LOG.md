@@ -1858,3 +1858,10 @@ ChatGPT·Claude Code 가 비공개 저장소 kwon-network 로 비동기 협업(�
 
 - **[2026-12-22] 2.0 가상 아이패드 확인 빌드**(uri-calendar-app `ad73341`) — 사용자 "패드랑 탭은 없는대" → "가상 아이패드 확인 작업 추가해줘". Codemagic 워크플로 `ipad-simulator-check`: 진짜 앱 첫 화면 + 예시 데이터 앱(`tool/ipad/demo_main.dart`, 서버 연결 없음)을 13인치·미니에서 가로·세로로 켜고 돌리고 찍음, 쓰던 글 유지·공유/사진 창도 확인. 실패·화면 넘침이 있으면 빨간불. 스토어 앱 코드는 안 바뀜. 여기선 예시 앱 단계(flutter-tester)·보조 스크립트만 확인, 맥에서 도는 부분은 첫 Codemagic 실행으로 확인해야 함.
   - 같은 날 11인치·기본 아이패드도 추가(uri-calendar-app `3c54636`) — 사용자 "시간을 늘리더라도 확실하게 해야지". 네 크기, 시간 한도 120분.
+
+- **새 테마 '한강 노을'(`seoul`) — ChatGPT 가 만든 한강·잠실 그림으로(2026-12-23, PWA + 2.0)** — 사용자 "서울 배경으로 한 테마 하나 만들어줘 진지하게 엄청 이쁘고 아름답게" → 후보(궁궐·한강 밤·북촌, 낮·겨울판)를 보여 준 뒤 "지피티가 만들어둔거 사용해". 원본 = 본부 저장소 `origin/codex/seoul-jamsil-background`(`5b00cc0`) `docs/uri-calendar/assets/seoul_jamsil_배경.jpg` 887×1774.
+  - 그림: `themes/folio/seoul_배경.jpg`(강물 쪽을 연보라로 옅게 — 원본 그대로면 아래 두 줄 날짜가 물에 묻힘), `seoul_배너.webp`(960×314, 왼쪽 거울 이어 붙이기 + 글자 자리 옅게), `seoul.webp`(512 정사각).
+  - 연결(index.html): `THEMES.seoul`(하늘빛 흰 바탕·남보라 포인트)·`SEAL_SETS`·`CARD_SKINS`·`SEAL_SET_ORDER`/`CARD_SKIN_PREM` 맨 앞·`ROOM_CHAR_THEME.seoul`(`noIcons`)·`_folioY` 100·`artAlpha` .86·`_bannerTint`·`_storeEdition`, 방 목록 프리미엄 안내 카드 씰 앞자리, `_ctbIconOptions` 는 `noIcons` 를 뺀다. 코인 30(`shop_items`, 마이그레이션 `20261223_shop_items_seoul_theme.sql` 라이브), admin `ITEM_NAME`.
+  - 고친 것: 처음에 mascot 을 넣었더니 고른 탭 아이콘 자리에 사진이 통째로 들어감(`rc-haschar`) → mascot 뺌. 연한 글씨색(mute·aL)을 배경에서 읽히게 진하게.
+  - 확인: 휴대폰 390·320, PC 1440, 스토어·미리보기·방 목록·방 프로필·사진 변경·설정·날짜 시트 그림. ECHO '한강 노을 테마로 바꿔줘'·'서울 테마로'·'모든 방 테마 한강 노을로' 해석 정상.
+  - 2.0: 팔레트 `_p('seoul')`, 카탈로그 다시 뽑음, `ctbIconOptions` noIcons 제외 — 다음 빌드 2.0.11 부터 보임(그림은 웹 주소).
