@@ -1913,3 +1913,4 @@ ChatGPT·Claude Code 가 비공개 저장소 kwon-network 로 비동기 협업(�
 - 사용자 "빌드 대신 시작 좀 해줄 수 없나 시간이 너무 낭비되는대" → `codemagic.yaml` 세 워크플로에 `triggering`(push, `build/*`·`ios/*`·`android/*`·`ipad/*`)을 넣고 `build/2.0.11` 브랜치를 올림. 앱 코드는 `85d78dc` 그대로.
 - 태그 방식은 이 환경에서 태그 올리기가 막혀(403) 브랜치로 바꿈. Codemagic API 는 네트워크에서 막혀 있고 열쇠도 없음.
 - GitHub 확인 기록엔 Codemagic 표시가 없어 실제로 시작됐는지 확인 못 함(웹훅 연결 여부를 볼 권한 없음).
+- 결과: 사용자 화면에서 새 빌드가 안 보임(최신이 6일 전 2.0.9 Android #12) → 브랜치 신호는 동작 안 함. Codemagic API 도 저장한 열쇠가 401 로 거절. 사용자가 직접 Start 하기로 함.
