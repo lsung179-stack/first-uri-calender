@@ -16697,7 +16697,7 @@ function _extROToast(){ toast('연동된 일정이에요 · 원본 앱에서 고
    구글(2026-12-20): app_config.ext_google_on='true' 면 모두, 아니면 관리자만 — Edge Function gcal-oauth, 웹에서 시작하면
    구글 동의 뒤 https://first-uri-calender.vercel.app/?ext=google&result=…&account=… 로 돌아온다(_extReturnTry).
    2.0 과 같은 문구·같은 순서 — 바꾸면 uri-calendar-app ext_account_section.dart 도 함께. */
-let _extCaldavOn=false, _extGoogleOn=false;
+let _extCaldavOn=true, _extGoogleOn=false;   // 모두에게 열려 있어 기본이 '보임' — 서버가 'false' 라고 답할 때만 숨긴다(읽기 한 번 실패로 줄이 사라지지 않게, 2026-12-25)
 function _extGoogleVisible(){ return _extGoogleOn||isAdmin(); }
 let _ext=null;
 const EXT_LABEL={naver:'네이버',icloud:'iCloud',google:'구글'};
@@ -29536,7 +29536,7 @@ async function loadCoinState(){
       _adRewardCfg={ios:cfg.admob_rewarded_ios||'', android:cfg.admob_rewarded_android||'',
         coins:parseInt(cfg.ad_reward_coins,10)||1, cap:parseInt(cfg.ad_reward_daily_cap,10)||10};
       _inviteRewardCoins=parseInt(cfg.invite_reward_coins,10)||30;
-      _extCaldavOn=cfg.ext_caldav_on==='true'; _extGoogleOn=cfg.ext_google_on==='true'; try{ _extSyncRow(); }catch(_){}
+      _extCaldavOn=cfg.ext_caldav_on!=='false'; _extGoogleOn=cfg.ext_google_on==='true'; try{ _extSyncRow(); }catch(_){}
     }
     if(!adst.error&&adst.data){ _adRewardToday=Number(adst.data.today)||0; if(adst.data.cap) _adRewardCfg.cap=Number(adst.data.cap); if(adst.data.coins) _adRewardCfg.coins=Number(adst.data.coins); }
     if(!bal.error) _coinBalance=Number(bal.data)||0;
@@ -37727,6 +37727,7 @@ function openUnifiedSettings(){
   setText('uniRoomName',_currentRoom.name||'—');
   setText('uniRoomCode',_currentRoom.code||'—');
   try{ _syncRoomPaletteUI(); }catch(_){}
+  try{ _extSyncRow(); }catch(_){}   // '캘린더 연동' 줄 — 설정을 열 때마다 다시 맞춘다
   try{ renderRoomThemeGrid(); }catch(e){}
   showEl('uniRoomNameEditRow',false);
   try{ renderRoomMemberList(); }catch(e){}

@@ -1939,3 +1939,10 @@ ChatGPT·Claude Code 가 비공개 저장소 kwon-network 로 비동기 협업(�
 - **그림** `themes/folio/seoul*` 6장 삭제. 짝꿍 이모지 `dung`·스티커 `hangang`(`themes/seoul/`·`themes/friends/`)은 남김.
 - **DB**: `shop_items` skin/seoul active=false(`supabase/migrations/20261225_shop_items_seoul_off.sql`, 라이브 적용).
 - 확인: 2.0 전체 시험 1,879개 통과, 웹 스토어 화면 오류 0, 스토어·태블릿 그림 확인.
+
+## 2026-12-25 PWA 설정에 '캘린더 연동' 줄이 안 보이던 것
+- 제보: "Pwa에는 안 보이는대". 서버 스위치 `ext_caldav_on` 은 'true' 였다.
+- 줄이 숨김으로 시작하고, 앱을 켤 때 한 번 도는 `loadMyDbUnlocks` → `loadCoinState` 가 성공해야만 보이게 돼 있었다. 산 물건 목록(`user_unlocks`)이나 설정값 읽기가 한 번 실패하면 그 뒤로 계속 안 보였다(관리자도 같음). 가짜 서버로 읽기 실패를 만들어 재현했다. 제보한 기기에서 실제로 읽기가 실패했는지는 확인하지 못했다.
+- 고침: `_extCaldavOn` 기본값 true, 서버가 'false' 라고 답할 때만 숨김. `openUnifiedSettings` 가 열릴 때마다 `_extSyncRow()` 를 부른다.
+- 확인: 일반·관리자 × 정상·읽기 실패 네 경우 모두 보임, 스위치를 끄면 일반 사용자에게 숨겨짐, 화면 오류 0.
+- '캘린더 불러오기'(무료, 한 번 가져오기)는 웹에서 휴대폰 캘린더를 읽을 수 없어 2.0 앱에만 있다.
