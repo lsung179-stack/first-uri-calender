@@ -1931,3 +1931,11 @@ ChatGPT·Claude Code 가 비공개 저장소 kwon-network 로 비동기 협업(�
 
 ## 2026-12-25 — 한국 스토어 무료 체험 문구 점검(기록만, 코드 변경 없음)
 - 사용자 제보: 구독 화면이 '해지하지 않으면 자동 결제'라고 안내하는데 한국 스토어는 첫 유료 결제에 추가 동의를 받는다. 애플 공지(한국어)를 읽고 구글은 도움말 검색 결과로 확인(본문은 이 환경에서 못 엶). 같은 내용이 2.0·PWA·체험 종료 하루 전 푸시에 있어 고칠 곳을 CLAUDE.md 프리미엄 절에 적음. 2.0.11 은 다시 빌드하지 않음.
+
+## 2026-12-25 — '한강 노을' 테마(`seoul`) 삭제 (PWA + 2.0)
+- 사용자 "한강 노을 테마는 그냥 삭제해줘" — 그림에 롯데월드타워가 식별돼 유료 제공 전 권리 확인이 필요하다는 판단에서. 쓰는 방·나만의 테마·구매 모두 0건 확인 뒤 삭제.
+- **PWA**: `THEMES`·`SEAL_SETS`·`CARD_SKINS`·`SEAL_SET_ORDER`·`CARD_SKIN_PREM`·`ROOM_CHAR_THEME`·`_folioY`·`_bannerTint`·`_storeEdition` 의 `seoul`, 추천 배너 두 장 넘기기(`.uri-feats`·`SEOUL_HERO_IMG`) → 누니의 눈썰매 한 장, 태블릿 전체 화면 그림(`.art-full`·`artLand/artPort`), `noIcons`. 방 목록 안내 카드 그림은 예전대로 크리스마스·정원·캠핑.
+- **2.0**: 카탈로그·`store_gen` 다시 뽑음(달라진 것은 seoul 8곳뿐), 팔레트, `_FeatureHero` 한 장으로(`_FeatureCard`·`_TwoCardSnap` 제거), `_FullArt`·`fullArtRect`·`towerX` 제거.
+- **그림** `themes/folio/seoul*` 6장 삭제. 짝꿍 이모지 `dung`·스티커 `hangang`(`themes/seoul/`·`themes/friends/`)은 남김.
+- **DB**: `shop_items` skin/seoul active=false(`supabase/migrations/20261225_shop_items_seoul_off.sql`, 라이브 적용).
+- 확인: 2.0 전체 시험 1,879개 통과, 웹 스토어 화면 오류 0, 스토어·태블릿 그림 확인.

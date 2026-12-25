@@ -4864,16 +4864,6 @@ body[data-theme="mono"] .uni-mini-btn{background:var(--accent);color:#fff}
 .uri-swatches i{width:11px;height:11px;border-radius:50%;box-shadow:inset 0 0 0 1px #0001}
 .uri-feature{display:flex;align-items:center;isolation:isolate;padding:20px;margin:0 0 12px;background:#edf4fb;color:#1c334d;min-height:158px}
 .uri-feature img{position:absolute;right:0;top:0;width:min(48%,170px);height:100%;object-fit:cover;object-position:center bottom;z-index:-1;mask-image:linear-gradient(90deg,transparent,#000 35%);-webkit-mask-image:linear-gradient(90deg,transparent,#000 35%)}
-.uri-feats{display:flex;gap:10px;margin:0 -14px 12px;padding:0 14px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 14px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-.uri-feats::-webkit-scrollbar{display:none}
-.uri-feats .uri-feature{flex:0 0 88%;margin:0;scroll-snap-align:start}
-html.wide .uri-feats .uri-feature,html.tab .uri-feats .uri-feature{flex:1 1 0}
-/* 한강 노을(2026-12-23) — 노을 그림 + 둥둥이 */
-.uri-feature.uf-seoul{background:#f6eaf3;color:#3b2a57}
-.uri-feature.uf-seoul img{width:min(54%,200px)}
-.uri-feature.uf-seoul small{color:#b54a7c}
-.uri-feature.uf-seoul em{color:#6b5788}
-.uri-feature .uf-duck{position:absolute;right:min(40%,150px);bottom:6px;width:62px;height:62px;z-index:0;pointer-events:none;background:center/contain no-repeat;filter:drop-shadow(0 2px 3px rgba(60,30,80,.18))}
 .uri-feature small{display:block;font-size:calc(10px*var(--fsk,1));color:#9a3937;font-weight:750;letter-spacing:.14em}
 .uri-feature b{display:block;font:700 calc(22px*var(--fsk,1))/1.25 var(--ff-serif,serif);letter-spacing:-.04em;margin:7px 0}
 .uri-feature em{font:500 calc(12px*var(--fsk,1))/1.4 var(--ff-sans,sans-serif);color:#455976}
@@ -4955,10 +4945,6 @@ html.tab #roomsScreen .r-header,html.tab .todo-screen-inner>*,html.tab .settings
 /* 그날 일정 패널 카드 — 크림색 고정 대신 테마 바탕색을 옅게 */
 html.wide-panel body:not([data-theme="camp"]) #dpCard .dp-item{background:color-mix(in srgb,var(--bg) 60%,var(--card))}
 html.wide-panel body.scr-cal .rc-decor .rc-bg.rc-bg-scene.uri-art[style*="--art-wide"]{--mk:linear-gradient(transparent,#0008 34%,#000 70%),linear-gradient(90deg,#000 calc(var(--artw) - 60px),transparent var(--artw));-webkit-mask-image:var(--mk);mask-image:var(--mk);-webkit-mask-composite:source-in;mask-composite:intersect}
-/* 태블릿 전용 전체 화면 그림(한강 노을, 2026-12-23 ChatGPT) — 가로는 타워(그림 왼쪽에서 70.6%)가 금·토 칸 사이에 서게 오른쪽 끝 기준으로 키운다 */
-html.tab body .rc-decor .rc-bg.rc-bg-scene.art-full{background-image:var(--art-p)!important;background-repeat:no-repeat;background-size:cover;background-position:center bottom;--mk:linear-gradient(#0008,#0006 25%,#0009 50%,#0008 63%,#0006 72%,#0007 88%,#000a);-webkit-mask-image:var(--mk);mask-image:var(--mk)}
-html.wide body .rc-decor .rc-bg.rc-bg-scene.art-full{background-image:var(--art-l)!important;background-repeat:no-repeat;background-size:max(100vw,133.4vh) auto;background-position:right 80%;--mk:linear-gradient(#0008,#0006 27%,#0009 55%,#0007 70%,#0006 82%,#0009);-webkit-mask-image:var(--mk);mask-image:var(--mk)}
-html.wide-panel body.scr-cal .rc-decor .rc-bg.rc-bg-scene.art-full{background-size:max(100vw,133.4vh,calc((var(--dayp) + (100vw - var(--rail) - var(--dayp))/7)/.294)) auto}
 html.wide .rs-layer{left:var(--rail);right:var(--dayp)}
 /* 오른쪽 그날 일정 = 날짜 시트를 붙박이로(열고 닫지 않는다) */
 html.wide-panel body.scr-cal #dpOverlay{display:none}
@@ -10114,7 +10100,7 @@ function _premNudgeOn(){
 }
 function _premNudgeHTML(){
   if(!_premNudgeOn()) return '';
-  var seals=['seoul','xmas','garden'].map(function(k){ var st=SEAL_SETS[k]; return st&&st.img?'<img src="'+st.img+'" alt="">':''; }).join('');
+  var seals=['xmas','garden','camp'].map(function(k){ var st=SEAL_SETS[k]; return st&&st.img?'<img src="'+st.img+'" alt="">':''; }).join('');
   return '<div class="r-prem-nudge" onclick="onPremNudgeGo()"><div class="rpn-seals">'+seals+'</div>'
     +'<div class="rpn-t"><b>테마 전부 7일 무료</b><span>새 테마 2종·스티커·이모지까지</span></div>'
     +'<span class="rpn-go">써 보기</span>'
@@ -11904,9 +11890,6 @@ THEMES.camp={bg:'#1b3464',card:'#243f74',text:'#f2f4fa',sub:'#b4c0dc',mute:'#7d8
 THEMES.xmas={bg:'#fbf6ee',card:'#ffffff',text:'#3a2620',sub:'#86695b',mute:'#c4ad9e',accent:'#c8323a',aL:'#e0777b',aP:'#f6dedb',gold:'#c9a24a',border:'rgba(200,50,58,.20)',borderL:'rgba(200,50,58,.10)',sun:'#c8323a',sat:'#2f6b4f',dotRGB:'200,50,58'};
 /* 초록 정원 — 크림 바탕·짙은 청록 포인트(정원 아이콘 외곽선 색과 맞춤) [2026-10-28] */
 THEMES.garden={bg:'#fbf8ee',card:'#ffffff',text:'#1f3d35',sub:'#5f7d73',mute:'#a5bdb3',accent:'#2f9c80',aL:'#77cbb4',aP:'#dcefe5',gold:'#c9952a',border:'rgba(47,156,128,.24)',borderL:'rgba(47,156,128,.12)',sun:'#d9604a',sat:'#4a86c8',dotRGB:'47,156,128'};
-/* 한강 노을 — 해 질 녘 한강과 잠실. 하늘빛 흰 바탕·남보라 포인트, 일요일은 노을 분홍 [2026-12-23] */
-THEMES.seoul={bg:'#fbf8fc',card:'#ffffff',text:'#26284a',sub:'#5b5f85',mute:'#8284aa',accent:'#5a62a8',aL:'#7f87c8',aP:'#e6e7f6',gold:'#d08a5e',border:'rgba(90,98,168,.22)',borderL:'rgba(90,98,168,.11)',sun:'#c8405a',sat:'#3f5fb8',dotRGB:'90,98,168',
-  'tabbar-bg':'rgba(255,255,255,.94)','tab-on-bg':'rgba(90,98,168,.10)'};
 THEMES.koi={bg:'#fdf3ef',card:'#ffffff',text:'#331e15',sub:'#8a5c4a',mute:'#c9a695',accent:'#d85f45',aL:'#e88c72',aP:'#f8d7ca',gold:'#b08742',border:'rgba(216,95,69,.24)',borderL:'rgba(216,95,69,.12)',sun:'#c8503a',sat:'#4880c0',dotRGB:'216,95,69'};
 
 /* 일정 색상 12가지 — 6 원색(선명) + 6 파스텔(부드러움). key는 호환성을 위해 유지 */
@@ -21523,7 +21506,6 @@ const SEAL_SETS={
   tulip:{name:'튤립',zoom:1.3,img:'https://bgqzkkaslqchbovzrkao.supabase.co/storage/v1/object/public/theme-assets/bg/1e2491ea86a1dc61.png',svg:'<defs><radialGradient id="sg_tu" cx="34%" cy="28%" r="80%"><stop offset="0" stop-color="#f4dfa0"/><stop offset="1" stop-color="#e5bd62"/></radialGradient></defs><circle cx="24" cy="24" r="24" fill="url(#sg_tu)"/><circle cx="24" cy="24" r="21.7" fill="none" stroke="#9c742c" stroke-opacity=".33" stroke-width="1.4"/><circle cx="24" cy="24" r="20.5" fill="none" stroke="#fff" stroke-opacity=".38" stroke-width=".8"/><path d="M24 15v20M15.5 19.5C17.5 25.5 20 30 24 33.5M32.5 19.5C30.5 25.5 28 30 24 33.5" fill="none" stroke="#6f9c53" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(19.2 36.5) rotate(32) scale(1)"><path d="M0 0Q2.6 -3.825 0 -8.5Q-2.6 -3.825 0 0Z" fill="#7ca75f" stroke="#527a3a" stroke-width="0.55" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 -1.275V-7.225" stroke="#527a3a" stroke-width=".5" fill="none"/></g><g transform="translate(28.8 36.5) rotate(-32) scale(1)"><path d="M0 0Q2.6 -3.825 0 -8.5Q-2.6 -3.825 0 0Z" fill="#7ca75f" stroke="#527a3a" stroke-width="0.55" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 -1.275V-7.225" stroke="#527a3a" stroke-width=".5" fill="none"/></g><g transform="translate(24 12.2) rotate(0) scale(1)"><path d="M-3 .5C-3-3.4-1.6-5.6 0-5.6 1.6-5.6 3-3.4 3 .5 2 1.9 1 2.6 0 2.6-1 2.6-2 1.9-3 .5Z" fill="#e2903f" stroke="#bd6b24" stroke-width="0.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M-1.2-4.9C-.6-5.5.6-5.5 1.2-4.9L.8 1.9H-.8Z" fill="#bd6b24" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(14.8 17.2) rotate(-16) scale(1)"><path d="M-3 .5C-3-3.4-1.6-5.6 0-5.6 1.6-5.6 3-3.4 3 .5 2 1.9 1 2.6 0 2.6-1 2.6-2 1.9-3 .5Z" fill="#d96a85" stroke="#b04a63" stroke-width="0.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M-1.2-4.9C-.6-5.5.6-5.5 1.2-4.9L.8 1.9H-.8Z" fill="#b04a63" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(33.2 17.2) rotate(16) scale(1)"><path d="M-3 .5C-3-3.4-1.6-5.6 0-5.6 1.6-5.6 3-3.4 3 .5 2 1.9 1 2.6 0 2.6-1 2.6-2 1.9-3 .5Z" fill="#e8b83f" stroke="#c29024" stroke-width="0.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M-1.2-4.9C-.6-5.5.6-5.5 1.2-4.9L.8 1.9H-.8Z" fill="#c29024" stroke-linecap="round" stroke-linejoin="round"/></g><circle cx="10.5" cy="29.5" r="0.8" fill="#fdf3da"/><circle cx="37.5" cy="29.5" r="0.8" fill="#fdf3da"/><circle cx="24" cy="41.5" r="0.8" fill="#fdf3da"/>'},
   snow:{name:'눈꽃',zoom:1.33,img:'https://bgqzkkaslqchbovzrkao.supabase.co/storage/v1/object/public/theme-assets/bg/2200f1a6f4750334.png',svg:'<defs><radialGradient id="sg_sn" cx="34%" cy="28%" r="80%"><stop offset="0" stop-color="#d9e9f7"/><stop offset="1" stop-color="#a9c8e4"/></radialGradient></defs><circle cx="24" cy="24" r="24" fill="url(#sg_sn)"/><circle cx="24" cy="24" r="21.7" fill="none" stroke="#5a80a8" stroke-opacity=".33" stroke-width="1.4"/><circle cx="24" cy="24" r="20.5" fill="none" stroke="#fff" stroke-opacity=".38" stroke-width=".8"/><g transform="translate(24 24) rotate(0) scale(1.18)"><g transform="translate(0 0) rotate(0) scale(1)"><path d="M0 0V-13.5" stroke="#fff" stroke-width="1.5" fill="none" stroke-linecap="round"/><path d="M0 -5l-2.7-2.2M0 -5l2.7-2.2M0 -9.3l-2.3-1.9M0 -9.3l2.3-1.9" stroke="#fff" stroke-width="1.1" fill="none" stroke-linecap="round"/><circle cx="0" cy="-13.5" r="0.9" fill="#fff"/></g><g transform="translate(0 0) rotate(60) scale(1)"><path d="M0 0V-13.5" stroke="#fff" stroke-width="1.5" fill="none" stroke-linecap="round"/><path d="M0 -5l-2.7-2.2M0 -5l2.7-2.2M0 -9.3l-2.3-1.9M0 -9.3l2.3-1.9" stroke="#fff" stroke-width="1.1" fill="none" stroke-linecap="round"/><circle cx="0" cy="-13.5" r="0.9" fill="#fff"/></g><g transform="translate(0 0) rotate(120) scale(1)"><path d="M0 0V-13.5" stroke="#fff" stroke-width="1.5" fill="none" stroke-linecap="round"/><path d="M0 -5l-2.7-2.2M0 -5l2.7-2.2M0 -9.3l-2.3-1.9M0 -9.3l2.3-1.9" stroke="#fff" stroke-width="1.1" fill="none" stroke-linecap="round"/><circle cx="0" cy="-13.5" r="0.9" fill="#fff"/></g><g transform="translate(0 0) rotate(180) scale(1)"><path d="M0 0V-13.5" stroke="#fff" stroke-width="1.5" fill="none" stroke-linecap="round"/><path d="M0 -5l-2.7-2.2M0 -5l2.7-2.2M0 -9.3l-2.3-1.9M0 -9.3l2.3-1.9" stroke="#fff" stroke-width="1.1" fill="none" stroke-linecap="round"/><circle cx="0" cy="-13.5" r="0.9" fill="#fff"/></g><g transform="translate(0 0) rotate(240) scale(1)"><path d="M0 0V-13.5" stroke="#fff" stroke-width="1.5" fill="none" stroke-linecap="round"/><path d="M0 -5l-2.7-2.2M0 -5l2.7-2.2M0 -9.3l-2.3-1.9M0 -9.3l2.3-1.9" stroke="#fff" stroke-width="1.1" fill="none" stroke-linecap="round"/><circle cx="0" cy="-13.5" r="0.9" fill="#fff"/></g><g transform="translate(0 0) rotate(300) scale(1)"><path d="M0 0V-13.5" stroke="#fff" stroke-width="1.5" fill="none" stroke-linecap="round"/><path d="M0 -5l-2.7-2.2M0 -5l2.7-2.2M0 -9.3l-2.3-1.9M0 -9.3l2.3-1.9" stroke="#fff" stroke-width="1.1" fill="none" stroke-linecap="round"/><circle cx="0" cy="-13.5" r="0.9" fill="#fff"/></g><circle cx="0" cy="0" r="2.1" fill="#fff" stroke="#9cc0de" stroke-width="0.5"/></g><g transform="translate(9.5 12.5) rotate(0) scale(0.9)"><path d="M0 -1.6L.45 -.45 1.6 0 .45 .45 0 1.6 -.45 .45 -1.6 0 -.45 -.45Z" fill="rgba(255,255,255,.9)" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(38 34) rotate(0) scale(0.9)"><path d="M0 -1.6L.45 -.45 1.6 0 .45 .45 0 1.6 -.45 .45 -1.6 0 -.45 -.45Z" fill="rgba(255,255,255,.9)" stroke-linecap="round" stroke-linejoin="round"/></g><circle cx="37" cy="11" r="0.75" fill="#fff"/><circle cx="10" cy="36" r="0.75" fill="#fff"/>'},
   camellia:{name:'동백',zoom:1.43,img:'https://bgqzkkaslqchbovzrkao.supabase.co/storage/v1/object/public/theme-assets/bg/a83288cb6d4566c8.png',svg:'<defs><radialGradient id="sg_ca" cx="34%" cy="28%" r="80%"><stop offset="0" stop-color="#f7efdf"/><stop offset="1" stop-color="#e9d8b6"/></radialGradient></defs><circle cx="24" cy="24" r="24" fill="url(#sg_ca)"/><circle cx="24" cy="24" r="21.7" fill="none" stroke="#a2793d" stroke-opacity=".33" stroke-width="1.4"/><circle cx="24" cy="24" r="20.5" fill="none" stroke="#fff" stroke-opacity=".38" stroke-width=".8"/><g transform="translate(11.5 33.5) rotate(-125) scale(1)"><path d="M0 0Q2.8 -3.375 0 -7.5Q-2.8 -3.375 0 0Z" fill="#4d7350" stroke="#33553a" stroke-width="0.55" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 -1.125V-6.375" stroke="#33553a" stroke-width=".5" fill="none"/></g><g transform="translate(35.5 34.5) rotate(125) scale(1)"><path d="M0 0Q2.6 -3.15 0 -7Q-2.6 -3.15 0 0Z" fill="#4d7350" stroke="#33553a" stroke-width="0.55" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 -1.05V-5.95" stroke="#33553a" stroke-width=".5" fill="none"/></g><g transform="translate(35 12) rotate(55) scale(1)"><path d="M0 0Q2.3 -2.7 0 -6Q-2.3 -2.7 0 0Z" fill="#4d7350" stroke="#33553a" stroke-width="0.55" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 -0.8999999999999999V-5.1" stroke="#33553a" stroke-width=".5" fill="none"/></g><g transform="translate(23.4 23.4) rotate(0) scale(1)"><circle cx="3.429011037612589e-16" cy="-5.6" r="4.4" fill="#cf4b4b" stroke="#a12f2f" stroke-width="0.6"/><circle cx="4.3765146455453845" cy="-3.4937257415725624" r="4.4" fill="#cf4b4b" stroke="#a12f2f" stroke-width="0.6"/><circle cx="5.460836384111154" cy="1.2406715866690166" r="4.4" fill="#cf4b4b" stroke="#a12f2f" stroke-width="0.6"/><circle cx="2.4372941564850352" cy="5.041785119852283" r="4.4" fill="#cf4b4b" stroke="#a12f2f" stroke-width="0.6"/><circle cx="-2.4196801932911014" cy="5.0502621478686365" r="4.4" fill="#cf4b4b" stroke="#a12f2f" stroke-width="0.6"/><circle cx="-5.456472362797317" cy="1.2597259043256428" r="4.4" fill="#cf4b4b" stroke="#a12f2f" stroke-width="0.6"/><circle cx="-4.388683361024705" cy="-3.478427569558536" r="4.4" fill="#cf4b4b" stroke="#a12f2f" stroke-width="0.6"/><circle cx="0" cy="0" r="5.3" fill="#da5f57" stroke="#a12f2f" stroke-width="0.55"/><circle cx="0" cy="0" r="2.6" fill="#eec269" stroke="#c79b3f" stroke-width="0.4"/><circle cx="1.9" cy="0" r="0.85" fill="#eec269"/><circle cx="0.9500000000000002" cy="1.6454482671904334" r="0.85" fill="#eec269"/><circle cx="-0.9499999999999995" cy="1.6454482671904336" r="0.85" fill="#eec269"/><circle cx="-1.9" cy="2.326828918379971e-16" r="0.85" fill="#eec269"/><circle cx="-0.9500000000000008" cy="-1.645448267190433" r="0.85" fill="#eec269"/><circle cx="0.9500000000000002" cy="-1.6454482671904334" r="0.85" fill="#eec269"/></g><circle cx="11" cy="15.5" r="0.85" fill="#d98b8b"/><circle cx="38.5" cy="23.5" r="0.85" fill="#d98b8b"/>'},
-  seoul:{name:'서울',zoom:1,img:'themes/folio/seoul.webp'},
   xmas:{name:'화이트 크리스마스',zoom:0.92,img:'https://first-uri-calender.vercel.app/themes/xmas/seal.png'},
   garden:{name:'초록 정원',zoom:0.92,img:'https://first-uri-calender.vercel.app/themes/garden/seal.png'},
   camp:{name:'별밤 캠핑',zoom:0.92,img:'https://bgqzkkaslqchbovzrkao.supabase.co/storage/v1/object/public/theme-assets/camp/seal.png'},
@@ -21561,7 +21543,7 @@ SEAL_SETS.a_dino={name:'두두',zoom:1.05,img:'https://bgqzkkaslqchbovzrkao.supa
 SEAL_SETS.c_gaegu={name:'개구쟁이',zoom:1.2,img:'https://bgqzkkaslqchbovzrkao.supabase.co/storage/v1/object/public/theme-assets/bg/2abc25ef321468c5.png'};
 SEAL_SETS.c_simsul={name:'심술이',zoom:1.2,img:'https://bgqzkkaslqchbovzrkao.supabase.co/storage/v1/object/public/theme-assets/bg/ec9bea4763ae544a.png'};
 SEAL_SETS.c_kkalkal={name:'깔깔이',zoom:1.2,img:'https://bgqzkkaslqchbovzrkao.supabase.co/storage/v1/object/public/theme-assets/bg/b30d18785edd29ea.png'};
-const SEAL_SET_ORDER=['seoul', 'xmas', 'garden', 'camp', 'mono', 'a_cat', 'a_rabbit', 'a_bear', 'a_fox', 'a_monkey', 'a_mouse', 'a_chicken', 'a_dino', 'c_gaegu', 'nabi', 'moon', 'daisy', 'star', 'koi'];   // 보리·호담·소녀·소년·눈꽃 제거(2026-07-23, 사용자 요청). 데이터는 잔존(레거시 저장값 렌더용)   // 구 전통 5종(plum·lotus·crane·camellia·chrysw)은 데이터만 잔존(레거시 저장값 렌더용)
+const SEAL_SET_ORDER=['xmas', 'garden', 'camp', 'mono', 'a_cat', 'a_rabbit', 'a_bear', 'a_fox', 'a_monkey', 'a_mouse', 'a_chicken', 'a_dino', 'c_gaegu', 'nabi', 'moon', 'daisy', 'star', 'koi'];   // 보리·호담·소녀·소년·눈꽃 제거(2026-07-23, 사용자 요청). 데이터는 잔존(레거시 저장값 렌더용)   // 구 전통 5종(plum·lotus·crane·camellia·chrysw)은 데이터만 잔존(레거시 저장값 렌더용)
 /* ── 방 카드 배경 스킨 (members.card_skin, 마이그레이션 add_members_card_skin) — 무료 7 + 프리미엄 8 ── */
 const CARD_SKINS={
   butter:{name:'버터',free:true}, blush:{name:'블러쉬',free:true}, mint:{name:'민트',free:true},
@@ -21575,7 +21557,6 @@ const CARD_SKINS={
   tulip:{name:'튤립',img:'https://bgqzkkaslqchbovzrkao.supabase.co/storage/v1/object/public/theme-assets/bg/803238425456891b.jpg'},
   snow:{name:'눈꽃',img:'https://bgqzkkaslqchbovzrkao.supabase.co/storage/v1/object/public/theme-assets/bg/054406568dddd0b0.jpg'},
   camellia:{name:'동백',img:'https://bgqzkkaslqchbovzrkao.supabase.co/storage/v1/object/public/theme-assets/bg/eed5c9d5f920d6fc.jpg'},
-  seoul:{name:'서울',img:'themes/folio/seoul.webp'},
   xmas:{name:'화이트 크리스마스',img:'https://first-uri-calender.vercel.app/themes/xmas/card.jpg'},
   garden:{name:'초록 정원',img:'https://first-uri-calender.vercel.app/themes/garden/card.jpg'},
   camp:{name:'별밤 캠핑',dark:true,img:'https://bgqzkkaslqchbovzrkao.supabase.co/storage/v1/object/public/theme-assets/camp/card.jpg'},
@@ -21626,7 +21607,7 @@ CARD_SKINS.a_dino={name:'두두',img:'https://bgqzkkaslqchbovzrkao.supabase.co/s
 CARD_SKINS.c_gaegu={name:'개구쟁이',img:'https://bgqzkkaslqchbovzrkao.supabase.co/storage/v1/object/public/theme-assets/bg/7a6187969f8bd5c9.jpg'};
 CARD_SKINS.c_simsul={name:'심술이',img:'https://bgqzkkaslqchbovzrkao.supabase.co/storage/v1/object/public/theme-assets/bg/e63cb6a448474daf.jpg'};
 CARD_SKINS.c_kkalkal={name:'깔깔이',img:'https://bgqzkkaslqchbovzrkao.supabase.co/storage/v1/object/public/theme-assets/bg/72597fcc24f0167c.jpg'};
-const CARD_SKIN_PREM=['seoul', 'xmas', 'garden', 'camp', 'mono', 'a_cat', 'a_rabbit', 'a_bear', 'a_fox', 'a_monkey', 'a_mouse', 'a_chicken', 'a_dino', 'c_gaegu', 'nabi', 'moon', 'daisy', 'star', 'koi'];   // 보리·호담·소녀·소년·눈꽃 제거(2026-07-23, 사용자 요청). CARD_SKINS 데이터는 잔존
+const CARD_SKIN_PREM=['xmas', 'garden', 'camp', 'mono', 'a_cat', 'a_rabbit', 'a_bear', 'a_fox', 'a_monkey', 'a_mouse', 'a_chicken', 'a_dino', 'c_gaegu', 'nabi', 'moon', 'daisy', 'star', 'koi'];   // 보리·호담·소녀·소년·눈꽃 제거(2026-07-23, 사용자 요청). CARD_SKINS 데이터는 잔존
 function _cardSkinCls(k){ if(_isCustomSkin(k)) return ' rcs-img'; const sk=k&&CARD_SKINS[k]; if(!sk)return ''; if(sk.char) return ' rcs-char'+(sk.dark?' rcs-dark':''); if(sk.img) return ' rcs-img'+(_folioBanner(k)?' uri-wide':'')+(sk.dark?' rcs-dark':''); return ' rcs-'+k+(sk.dark?' rcs-dark':''); }
 function _cardSkinStyle(k){ if(_isCustomSkin(k)){ var cu=_customThemeOf(k); return (cu&&cu.bg_url)?(' style="'+_ctCardBgStyle({url:cu.bg_url,x:cu.card_x,y:cu.card_y})+'"'):''; }
   const sk=k&&CARD_SKINS[k]; if(!sk)return '';
@@ -28340,7 +28321,6 @@ function preloadStoreAssets(){
     if(typeof EMOJI_HERO_IMG!=='undefined'&&EMOJI_HERO_IMG)urls.push(EMOJI_HERO_IMG);
     // (SEAL_HERO_IMG는 테마 탭 히어로 제거로 더 이상 화면에 안 뜸 → 프리로드 제외) [2026-08-19]
     if(typeof NEWTHEMES_HERO_IMG!=='undefined')urls.push(NEWTHEMES_HERO_IMG);
-    if(typeof SEOUL_HERO_IMG!=='undefined')urls.push(SEOUL_HERO_IMG);
     if(typeof SEAL_SETS!=='undefined'){ for(var sk in SEAL_SETS){ if(SEAL_SETS[sk]&&SEAL_SETS[sk].img)urls.push(SEAL_SETS[sk].img); } }
     if(typeof CARD_SKINS!=='undefined'){ for(var ck in CARD_SKINS){ var cs=CARD_SKINS[ck]; if(!cs)continue; ['img','char','scene'].forEach(function(f){ if(cs[f])urls.push(cs[f]); }); } }
     urls.forEach(function(u){ try{ var im=new Image(); im.decoding='async'; im.src=u; }catch(_){} });
@@ -31255,14 +31235,10 @@ function renderStoreThemes(){
   const body=document.getElementById('storeBody');
   if(!body)return;
   const prem=isEffectivePremium();
-  /* 추천 배너 — 옆으로 넘기는 두 장(새 테마 한강 노을 · 겨울 추천). 2.0 store_screen `_FeatureHero` 와 같은 순서·문구 */
-  let html=`<div class="uri-feats"><button type="button" class="uri-feature uf-seoul" onclick="onStoreThemeItem('seoul')" aria-label="한강 노을 미리보기">
-    <img src="${SEOUL_HERO_IMG}" alt=""><i class="uf-duck" style="background-image:url('${_reactionSrc('dung:wow')}')"></i>
-    <span><small>NEW</small><b>한강<br>노을</b><em>둥둥이 이모지·<br>스티커도 함께</em></span>
-  </button><button type="button" class="uri-feature" onclick="onStoreThemeItem('xmas')" aria-label="누니의 눈썰매 미리보기">
+  let html=`<button type="button" class="uri-feature" onclick="onStoreThemeItem('xmas')" aria-label="누니의 눈썰매 미리보기">
     <img src="${NEWTHEMES_HERO_IMG}" alt="">
     <span><small>WINTER PICK</small><b>누니의<br>눈썰매</b><em>이모지·스티커·<br>컬러 팩도 함께</em></span>
-  </button></div>`;
+  </button>`;
   if(_ctbVisible()) html+=`<button type="button" class="uri-create" onclick="openCustomThemeBuilder()">
     <span>나만의 테마 만들기<small>사진과 스티커로 우리 방을 꾸며요</small></span><strong>만들기</strong>
   </button>`;
@@ -31485,7 +31461,6 @@ function openSealShowcase(){
 }
 /* ── 컬러 팩 (곧 출시) ── */
 var NEWTHEMES_HERO_IMG='themes/folio/xmas_배경.jpg';
-var SEOUL_HERO_IMG='themes/folio/seoul_store.jpg';   /* 스토어 추천 배너 '한강 노을'(2026-12-23) — 가로 태블릿 그림에서 타워 쪽을 잘라 씀 */
 var GARDEN_HERO_IMG='https://first-uri-calender.vercel.app/themes/garden/banner.jpg';
 var CAMP_HERO_IMG='https://bgqzkkaslqchbovzrkao.supabase.co/storage/v1/object/public/theme-assets/camp/banner.jpg';
 var SEAL_HERO_IMG='https://bgqzkkaslqchbovzrkao.supabase.co/storage/v1/object/public/theme-assets/bg/7de0f3d079820415.jpg';
@@ -33161,8 +33136,6 @@ let _currentRoomTheme=null;
 /* 방 카드 스킨(캐릭터) → 자동 테마 + 마스코트 꾸미기 매핑.
    대표 1종(두두 공룡)만 우선 구현 — 다른 캐릭터는 여기에 추가하면 자동 확장. */
 const ROOM_CHAR_THEME={
-  // 한강 노을 — 해 질 녘 한강 건너 잠실, 철교 위 전철(ChatGPT 원본 kwon-network docs/uri-calendar/assets/seoul_jamsil_배경.jpg). 사진 같은 그림이라 전용 아이콘 없이 기본 선 아이콘을 테마 색으로 쓴다(rc-seoul 아이콘 CSS·mascot 없음 — mascot 을 넣으면 고른 탭 자리에 사진이 들어간다) [2026-12-23]
-  seoul:{theme:'seoul', cls:'rc-seoul', bgScene:'themes/folio/seoul_배경.jpg', charInScene:true, noIcons:true},
   // 화이트 크리스마스 — 눈 내리는 작은 마을 광장, 루디가 누니 어깨에 올라 큰 트리에 마지막 장식을 다는 크리스마스이브. 뒤로 파란 겨울 하늘·눈 덮인 설산·먼 마을 교회·눈 숲 [2026-11-01, 사용자 '뒷배경도 꾸며봐' — scene4.jpg]
   xmas:{theme:'xmas', cls:'rc-xmas', mascot:'https://first-uri-calender.vercel.app/themes/xmas/seal.png', bgScene:'https://first-uri-calender.vercel.app/themes/xmas/scene4.jpg', charInScene:true},
   // 초록 정원 — 해 질 녘 언덕 위 작은 온실, 꽃밭에 별이 내려앉는 장면(언덕 아래에서 올려다봄) [2026-10-28]
@@ -33194,22 +33167,21 @@ const ROOM_CHAR_THEME={
 };
 /* 기존 키·무료/보유 판정은 유지. 새 그림이 있는 세트만 변경한다. */
 // mono는 프로필과 방 배너만 교체하고 달력은 원래대로 흰색이다.
-const _folioY={seoul:100,xmas:100,garden:100,camp:100,mono:0,a_cat:100,a_rabbit:0,a_bear:100,a_fox:100,a_monkey:0,a_mouse:100,a_chicken:100,a_dino:100,c_gaegu:0,nabi:0,moon:0,daisy:100,star:100,koi:100};
+const _folioY={xmas:100,garden:100,camp:100,mono:0,a_cat:100,a_rabbit:0,a_bear:100,a_fox:100,a_monkey:0,a_mouse:100,a_chicken:100,a_dino:100,c_gaegu:0,nabi:0,moon:0,daisy:100,star:100,koi:100};
 for(const k of Object.keys(_folioY)){
   const ct=ROOM_CHAR_THEME[k], img='themes/folio/'+k+'.webp';
   ct.artY=_folioY[k]+'%';
   ct.profileArt=img; // 원래 mascot은 탭 아이콘·아이콘 고르기에 계속 사용
   if(!ct.plain){
     ct.bgScene='themes/folio/'+k+'_배경.jpg';
-    if(k==='seoul'){ ct.artLand='themes/folio/seoul_ipad_landscape.jpg'; ct.artPort='themes/folio/seoul_ipad_portrait.jpg'; }   // 태블릿·PC 전용 전체 화면 그림(가로·세로) — 있으면 바닥 배너 대신 화면을 채운다
-    ct.artAlpha=({seoul:.86,camp:.54,garden:.32,xmas:.30})[k]||.34;
+    ct.artAlpha=({camp:.54,garden:.32,xmas:.30})[k]||.34;
   }
   SEAL_SETS[k].img=img;
   SEAL_SETS[k].zoom=1;
   CARD_SKINS[k].img=img;
 }
 // 가장자리 장식은 살리고 방 이름이 놓이는 부분만 같은 색으로 부드럽게 덮는다.
-const _bannerTint={seoul:'#eadfec',xmas:'#ccdefb',garden:'#e4f6c4',mono:'#faf3ed',a_cat:'#ffedcf',a_rabbit:'#ffdee5',a_bear:'#ffef9e',a_monkey:'#dcf7cd',a_mouse:'#e9d2ff',a_chicken:'#ffdcc6',c_gaegu:'#ffd1e4',nabi:'#ffdbdc',star:'#e1d5ff'};
+const _bannerTint={xmas:'#ccdefb',garden:'#e4f6c4',mono:'#faf3ed',a_cat:'#ffedcf',a_rabbit:'#ffdee5',a_bear:'#ffef9e',a_monkey:'#dcf7cd',a_mouse:'#e9d2ff',a_chicken:'#ffdcc6',c_gaegu:'#ffd1e4',nabi:'#ffdbdc',star:'#e1d5ff'};
 function _folioBanner(k){
   if(!Object.prototype.hasOwnProperty.call(_folioY,k))return '';
   return 'url(themes/folio/'+k+'_배너.webp) right center / min(100%, 330px) 100% no-repeat '+(_bannerTint[k]||'transparent');
@@ -33564,7 +33536,7 @@ function _applyRoomCharDecor(ct){
   var _charWm = ct.mascot && !ct.charInScene && !_bgScene && !ct.plain;
   var _clouds = (_bgScene||ct.custom||ct.plain) ? '' : '<div class="rc-cloud rc-cloud1"></div><div class="rc-cloud rc-cloud2"></div>';
   d.innerHTML=(_bgUrl?('<div class="rc-bg'+(_bgScene?' rc-bg-scene':'')+(ct.custom?' rc-bg-custom':'')+'"></div>'):'')+_clouds+(_charWm?'<div class="rc-char"></div>':'');
-  if(_bgUrl){ var bgEl=d.querySelector('.rc-bg'); if(bgEl && ct.artAlpha){ bgEl.classList.add('uri-art'); bgEl.style.setProperty('--art-alpha',ct.artAlpha); bgEl.style.setProperty('--art-y',ct.artY); if(ct.artY==='0%') bgEl.classList.add('art-top'); if(ct.artLand){ bgEl.classList.add('art-full'); bgEl.style.setProperty('--art-l','url("'+ct.artLand+'")'); bgEl.style.setProperty('--art-p','url("'+ct.artPort+'")'); } else if(/^themes\/folio\/.+_배경\.jpg$/.test(_bgUrl)) bgEl.style.setProperty('--art-wide','url("'+encodeURI(_bgUrl.replace('_배경.jpg','_배너.webp'))+'")'); } if(bgEl) bgEl.style.backgroundImage='url("'+_bgUrl+'")'; }
+  if(_bgUrl){ var bgEl=d.querySelector('.rc-bg'); if(bgEl && ct.artAlpha){ bgEl.classList.add('uri-art'); bgEl.style.setProperty('--art-alpha',ct.artAlpha); bgEl.style.setProperty('--art-y',ct.artY); if(ct.artY==='0%') bgEl.classList.add('art-top'); if(/^themes\/folio\/.+_배경\.jpg$/.test(_bgUrl)) bgEl.style.setProperty('--art-wide','url("'+encodeURI(_bgUrl.replace('_배경.jpg','_배너.webp'))+'")'); } if(bgEl) bgEl.style.backgroundImage='url("'+_bgUrl+'")'; }
   if(ct.mascot){ var c=d.querySelector('.rc-char'); if(c) c.style.backgroundImage='url("'+ct.mascot+'")'; document.body.style.setProperty('--rc-char-url','url("'+ct.mascot+'")'); document.body.classList.add('rc-haschar'); }
   // 커스텀 테마 — 배경 진하기는 사용자가 정한 값, 스티커는 %좌표로 배치(화면 크기 무관)
   if(ct.custom){
@@ -33691,7 +33663,7 @@ function _ctbColorOptions(){
 function _ctbIconOptions(){
   var out=[{key:'', name:'기본', img:''}];
   (typeof CARD_SKIN_PREM!=='undefined'?CARD_SKIN_PREM:[]).forEach(function(k){
-    var t=ROOM_CHAR_THEME[k]; if(!t||!t.cls||t.noIcons)return;
+    var t=ROOM_CHAR_THEME[k]; if(!t||!t.cls)return;
     out.push({key:k, name:_setDisplayName(k), img:t.mascot||''});
   });
   return out;
@@ -33987,7 +33959,6 @@ var STICKER_BASE_PACKS=[
 // 표시 이름과 리소스만 교체한다. 보유 판정과 저장은 기존 키·URL을 사용한다.
 const _storeEdition={
   theme:{
-    seoul:["한강 노을", "해 질 녘 한강 너머 잠실, 철교 위로 전철이 지나가요."],
     xmas:["누니의 눈썰매", "누니와 루디가 첫눈 위에 썰매 자국을 남겨요."],
     garden:["잎사귀 한 정거장", "무당이와 팽이가 은방울꽃 아래서 쉬어 가요."],
     camp:["별숲 레코드", "체크 담요를 나눠 덮고 너굴이와 도치가 좋아하는 곡을 들어요."],
