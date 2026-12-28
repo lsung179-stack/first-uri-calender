@@ -7694,6 +7694,8 @@ const SUPABASE_ANON_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYm
     if(r) sessionStorage.setItem('uricalv2.pendingRoom',r);
     const d=u.searchParams.get('date');
     if(d) sessionStorage.setItem('uricalv2.pendingDate',d);
+    // 캘린더 연결 오류 알림을 눌러 들어옴 — 아래에서 주소가 먼저 정리되므로 여기서 보관(_extReturnTry 가 연다)
+    if(u.searchParams.get('open')==='ext') sessionStorage.setItem('uricalv2.extOpen',String(Date.now()));
   }catch(e){}
 })();
 
@@ -16847,8 +16849,19 @@ const EXT_RET='uricalv2.extReturn';
     history.replaceState(null,'',location.pathname+(q?'?'+q:'')+location.hash);
   }catch(_){}
 })();
+// 연결 오류 알림(푸시 '/?room=…&open=ext')을 눌러 들어옴 — 표시는 맨 위 스크립트가 보관했고, 여기서는 주소만 정리. 방 목록을 읽으면 '캘린더 연동' 을 연다
+const EXT_OPEN='uricalv2.extOpen';
+(function(){
+  try{
+    const p=new URLSearchParams(location.search); if(p.get('open')!=='ext') return;
+    p.delete('open'); const q=p.toString();
+    history.replaceState(null,'',location.pathname+(q?'?'+q:'')+location.hash);
+  }catch(_){}
+})();
 /** 방 목록을 읽은 뒤 — 돌아온 결과를 알려 주고, 성공이면 바로 캘린더 고르기 */
 async function _extReturnTry(){
+  let o=0; try{ o=+sessionStorage.getItem(EXT_OPEN)||0; if(o&&_currentUser) sessionStorage.removeItem(EXT_OPEN); }catch(_){}
+  if(o&&_currentUser&&Date.now()-o<10*60*1000){ await openExt(); return; }
   let j=null; try{ j=JSON.parse(sessionStorage.getItem(EXT_RET)||'null'); sessionStorage.removeItem(EXT_RET); }catch(_){}
   if(!j||!_currentUser||Date.now()-(j.at||0)>10*60*1000) return;
   const msg={denied:'구글 연결을 취소했어요',scope:"구글 화면에서 '캘린더 보기' 권한에 체크해 주세요",expired:'연결 시간이 지났어요 · 다시 해 주세요'}[j.r];
@@ -19766,6 +19779,8 @@ function _notifTypeIcon(type){
   if(t==='event_deleted'||t==='event_left') return wrap(S+'<polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>', 'rgba(192,57,43,.13)');
   // 친구 초대 보상
   if(t==='invite_reward') return wrap(S+'<circle cx="12" cy="12" r="9"/><path d="M14.5 9.5c-.4-.9-1.4-1.5-2.5-1.5-1.5 0-2.5.8-2.5 2s1.1 1.7 2.5 2 2.5.8 2.5 2-1 2-2.5 2c-1.1 0-2.1-.6-2.5-1.5M12 6.5V8M12 16v1.5"/></svg>', 'rgba(200,150,40,.16)');
+  // 외부 캘린더 연결 오류
+  if(t==='ext_error') return wrap(S+'<circle cx="12" cy="12" r="10"/><line x1="12" y1="7" x2="12" y2="13"/><line x1="12" y1="16.5" x2="12" y2="16.6"/></svg>', 'rgba(192,57,43,.13)');
   // 멤버 입장
   if(t==='member_joined') return wrap(S+'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>', 'rgba(91,140,90,.14)');
   // 할일 완료
@@ -19847,6 +19862,8 @@ async function onNotifClick(notifId){
   }
   // 친구 초대 보상 알림 → 코인 창
   if(n.type==='invite_reward'){ try{ openCoinShop(); }catch(_){} return; }
+  // 외부 캘린더 연결 오류 → '캘린더 연동' 화면(거기서 다시 로그인)
+  if(n.type==='ext_error'){ setTimeout(()=>{ try{ openExt(); }catch(_){} },200); return; }
   // 알림 발송자 멤버 탭으로 진입 (없으면 'all' fallback)
   const targetMember=n.actor_user_id||'all';
 
@@ -35761,6 +35778,7 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
               tryEnterPendingRoom();
             }
           }
+          if(u.searchParams.get('open')==='ext') setTimeout(()=>{ try{ openExt(); }catch(_){} },700);
         }catch(err){console.warn('navigate 메시지 처리 실패:',err)}
       }
     });

@@ -15,7 +15,7 @@
 | 관리자 기능 쓰기 | 모든 관리자 함수가 관리자 id 확인(`is distinct from`), 로그인 안 한 사람 실행 불가 | `admin_*` 함수 |
 | 관리자 페이지 | 브라우저에서 카카오로 따로 로그인, 30분 무조작 시 로그아웃, 관리자 id 가 아니면 즉시 로그아웃 | `admin.html` |
 | 알림 스팸·피싱 | 같은 방 사람에게만, 최대 200명, 알림 주소는 앱 안 경로만, 제목·본문 길이 제한 | `send-push` v13, `sw.js` |
-| 서버 내부 함수 | service_role 키로 부른 요청만(푸시 발송·탈퇴 정리·보안 감시) | `push-cron`·`push-apns`·`storage-purge`·`fcm-health`·`sec-watch` |
+| 서버 내부 함수 | service_role 키로 부른 요청만(푸시 발송·탈퇴 정리·보안 감시) | `push-cron`·`push-apns`·`storage-purge`·`fcm-health`·`sec-watch`·`ext-alert` |
 | 웹 화면에 악성 코드 넣기(XSS) | DB 값은 `escapeHtml`, onclick 안 글자는 `_jsStr`, 색은 `_safeColor`, CSP 헤더, 외부 라이브러리 버전 고정 + 무결성 해시(SRI) | `index.html`, `vercel.json` |
 | 내부 화면 데이터(`hq_office`) | 쓰기 = Edge Function `hq-office-ingest` 가 GitHub Actions OIDC 토큰(공개키 서명·본부 저장소·main·작업 파일) 또는 Vercel OIDC 토큰(팀·프로젝트·production) 확인 뒤 service_role 로만, 읽기 = 관리자 id 만(`hq_office_snapshot`). 공유 비밀값 없음 | `app_private.hq_office`, 화면 `/office/`(전용 CSP·noindex) |
 | 맞춤 알림 보낸 기록(`reminder_log`) | 일정·할 일 id·회차 날짜·분·받는 사람 id 만(제목 없음). RLS 켬 + public/anon/authenticated 권한 없음 — push-cron(service_role)만 쓰고 읽음, 10일 지나면 pg_cron 이 지움. 알림 시간 값(`events/todos.reminders`)은 기존 일정 RLS 그대로 | 마이그레이션 `20261216_custom_reminders.sql` |
