@@ -2686,6 +2686,12 @@ body.ev-dragging .cal-cell{cursor:grabbing}
   display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;
   overflow:hidden;text-overflow:ellipsis;word-break:break-word;white-space:pre-wrap;
 }
+/* 연동한 원래 캘린더·메모 속 주소로 가는 작은 단추 */
+.dp-link{display:flex;width:fit-content;max-width:100%;align-items:center;gap:3px;margin-top:5px;padding:5px 8px;border:0;border-radius:6px;
+  background:rgba(61,133,212,.10);color:var(--sub);font:inherit;font-size:calc(10.5px*var(--fsk,1));font-weight:600;line-height:1.4;text-decoration:none;cursor:pointer}
+.dp-link span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.dp-link i{font-style:normal;flex:none}
+body[data-theme="camp"] .dp-link{background:rgba(255,255,255,.10)}
 .dp-photo-strip{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
 .dp-photo-thumb{
   width:84px;height:84px;border-radius:10px;overflow:hidden;
@@ -15490,10 +15496,12 @@ function renderDateSheetList(){
       <div class="dp-bar" style="background:${hex}"></div>
       <div class="dp-info">
         <div class="dp-title">${t}${virtualTag}</div>
+        ${isVirtual?'':_extBadgeHtml(ev)}
         ${memberChipsHtml}
         ${metaRow}
         ${otherRoomsHtml}
         ${memoHtml}
+        ${isVirtual?'':_memoLinkHtml(ev.memo)}
         ${photoHtml}
         ${reactionRow}
       </div>
@@ -16685,12 +16693,44 @@ function openAddEvent(){
 }
 // 연동한 캘린더 일정 = 읽기 전용 [2026-12-19] — 휴대폰 자동 연동·네이버·iCloud·구글 계정 연동으로 들어온 줄은
 // 다음 동기화가 원본대로 되돌리므로 여기서 고치지 못하게 한다(2.0 RoomExtLinks.isReadOnly 와 같은 규칙: mode=sync·enabled 인 연동).
-let _extLive=new Set();
+let _extLive=new Map();   // 연동 id → 연동 정보
 async function _loadExtLive(rid){
   try{ const {data}=await supa.rpc('room_ext_links',{p_room:rid}); if(!_currentRoom||_currentRoom.id!==rid) return;
-    _extLive=new Set((data||[]).filter(l=>l.mode==='sync'&&l.enabled).map(l=>l.id)); }catch(_){ }
+    _extLive=new Map((data||[]).filter(l=>l.mode==='sync'&&l.enabled).map(l=>[l.id,l])); }catch(_){ }
 }
 function _extRO(ev){ return !!(ev&&ev.ext_link_id&&_extLive.has(ev.ext_link_id)); }
+// 날짜 시트의 '🔗 네이버 · 캘린더 이름' — 내가 연동한 것이면 누르면 원래 캘린더로 [2026-12-30]
+// 주소 규칙은 2.0 lib/app/ext_links.dart 의 extCalendarUri·memoLink 와 같게 유지할 것
+function _extCalUrl(kind,dateKey){
+  const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(dateKey||'');
+  if(kind==='naver') return 'https://calendar.naver.com/';
+  if(kind==='google') return 'https://calendar.google.com/calendar/r'+(m?'/day/'+(+m[1])+'/'+(+m[2])+'/'+(+m[3]):'');
+  if(/iPhone|iPad|iPod/.test(navigator.userAgent)) return 'calshow:'+(m?Math.floor(new Date(+m[1],m[2]-1,+m[3],12).getTime()/1000)-978307200:'');
+  return kind==='icloud'?'https://www.icloud.com/calendar/':null;
+}
+function _extBadgeHtml(ev){
+  if(!_extRO(ev)) return '';
+  const l=_extLive.get(ev.ext_link_id);
+  const n={icloud:'iCloud',google:'구글',samsung:'삼성',naver:'네이버',local:'이 기기'}[l.source_kind]||'기타';
+  const go=l.user_id===_currentUser?.id&&_extCalUrl(l.source_kind,_selectedDate);
+  return `<button class="dp-link" onclick="event.stopPropagation();openExtCal('${escapeHtml(ev.ext_link_id)}')"><span>🔗 ${n}${l.calendar_name?' · '+escapeHtml(l.calendar_name):''}</span>${go?'<i>›</i>':''}</button>`;
+}
+function openExtCal(id){
+  const l=_extLive.get(id); if(!l) return;
+  const u=l.user_id===_currentUser?.id?_extCalUrl(l.source_kind,_selectedDate):null;
+  if(!u){ _extROToast(); return; }
+  if(u.startsWith('calshow:')) location.href=u; else window.open(u,'_blank','noopener,noreferrer');
+}
+// 메모에 든 첫 웹 주소(예: 네이버 예약 상세) — http·https 만, 아이디가 섞인 주소는 뺀다
+function _memoUrl(memo){
+  const m=/https?:\/\/[^\s<>"']+/i.exec(memo||''); if(!m) return null;
+  try{ const u=new URL(m[0].replace(/[.,;:!?)\]}]+$/,'')); return (u.username||u.password)?null:u; }catch(_){ return null; }
+}
+function _memoLinkHtml(memo){
+  const u=_memoUrl(memo); if(!u) return '';
+  const lb=/^(m\.)?booking\.naver\.com$/.test(u.hostname)?'네이버 예약 보기':'링크 열기 · '+u.hostname.replace(/^www\./,'');
+  return `<a class="dp-link" href="${escapeHtml(u.href)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()"><span>🔗 ${escapeHtml(lb)}</span><i>›</i></a>`;
+}
 function _extROToast(){ toast('연동된 일정이에요 · 원본 앱에서 고치면 자동으로 반영돼요'); }
 
 /* ── 네이버·iCloud 캘린더 계정 연결(PWA, 2026-12-19) ──
