@@ -1965,3 +1965,8 @@ ChatGPT·Claude Code 가 비공개 저장소 kwon-network 로 비동기 협업(�
 - 흐름: 밋밋한 달력(캐릭터가 뒤에서 빼꼼) → 테마 8개가 두 박자마다 바뀜(여우비·두두·고래·별숲·데이지·코코·금붕어·누니) → 스토어 둘러보기 → 미리 입혀 보기 → 방 5개가 하나씩 다른 테마로 → 이모지·스티커 → '어떤 테마가 제일 마음에 드세요? 댓글로'.
 - 도구 uri-calendar-app `029ea0d`: `tool/visual/theme_reel_capture_test.dart`(실제 앱 화면, 겨울 테마 영어 글꼴은 `THEME_REEL_FONT=<ttf>`)·`theme_reel_render.py`(`--stills`·`--thumb`). 촬영 틀 `pumpGuideApp(liveTheme: true)` = 방 테마를 바꾸면 앱 색도 실제처럼 바뀜.
 - 찍다가 찾은 2.0 문제 수정(다음 빌드부터): '누니의 눈썰매' 테마는 달 이름이 영어(January)라, 다른 달을 볼 때('오늘' 칩이 뜰 때) 390 폭 휴대폰에서 머리줄이 3.7px 넘침 → `ThreeColumnRow(shrinkMid:)` 로 양옆 버튼 대신 달 이름이 줄어듦. 시험 `test/month_header_xmas_fit_test.dart`. PWA 는 확인하지 않음.
+
+### 2026-12-30 네이버 캘린더 연동 — 일정이 하나도 안 들어오던 것 수정(서버만)
+- 제보: 네이버 예약 일정이 우리 캘린더에 안 보임. 확인: 연결한 12/19 부터 네이버 연동 2줄 모두 `ext_event_map` 0건인데 동기화는 매번 '성공', 바뀜 표(ctag)는 정상으로 읽음.
+- 원인: `fetchCalendarData` 가 검색 응답(calendar-query)에 일정 내용까지 들어 있다고만 가정 — 주소만 주거나 검색이 비는 서버면 0건을 성공으로 처리.
+- 수정(uri-calendar-app `cce64e2`, `caldav.ts`): 내용 없는 주소는 `calendar-multiget` 으로 다시 받기 · 네이버 검색이 비거나 실패하면 PROPFIND 목록으로 확인 · 주소는 있는데 내용이 하나도 없으면 `no_data` 오류(조용한 0건 금지) · REPORT 403 은 로그인 오류로 보지 않음. 로그엔 개수·태그 이름만(제목·주소 없음). 시험 63개.
