@@ -1970,3 +1970,4 @@ ChatGPT·Claude Code 가 비공개 저장소 kwon-network 로 비동기 협업(�
 - 제보: 네이버 예약 일정이 우리 캘린더에 안 보임. 확인: 연결한 12/19 부터 네이버 연동 2줄 모두 `ext_event_map` 0건인데 동기화는 매번 '성공', 바뀜 표(ctag)는 정상으로 읽음.
 - 원인: `fetchCalendarData` 가 검색 응답(calendar-query)에 일정 내용까지 들어 있다고만 가정 — 주소만 주거나 검색이 비는 서버면 0건을 성공으로 처리.
 - 수정(uri-calendar-app `cce64e2`, `caldav.ts`): 내용 없는 주소는 `calendar-multiget` 으로 다시 받기 · 네이버 검색이 비거나 실패하면 PROPFIND 목록으로 확인 · 주소는 있는데 내용이 하나도 없으면 `no_data` 오류(조용한 0건 금지) · REPORT 403 은 로그인 오류로 보지 않음. 로그엔 개수·태그 이름만(제목·주소 없음). 시험 63개.
+- 배포(함수 버전 8)·확인: 12/30 23:18 KST 첫 동기화에서 두 캘린더 8건 들어옴, 알림 정상. 로그로 원인 확정 — **네이버는 calendar-query 에 주소만 주고 calendar-data 는 multiget 으로만 준다**.
