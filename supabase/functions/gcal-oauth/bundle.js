@@ -1,7 +1,7 @@
 // ⚠️ 자동 생성 파일 — 고치지 말 것. 원본: uri-calendar-app supabase/functions/gcal-oauth + _shared/ext_server·ext_engine (명세 11).
-// 만들기: esbuild gcal-oauth/index.ts --bundle --format=esm --platform=neutral --external:jsr:*  (원본 커밋 3b231d4)
+// 만들기: esbuild gcal-oauth/index.ts --bundle --format=esm --platform=neutral --target=es2022 --external:jsr:*  (원본 커밋 7f4d4f6)
 // 배포된 Edge Function 'gcal-oauth' 는 이 파일을 커밋 주소로 고정해 불러온다(비밀값 없음 — 시크릿은 Supabase 에만).
-// ../../../../../../home/user/uri-calendar-app/supabase/functions/_shared/ext_server/google.ts
+// supabase/functions/_shared/ext_server/google.ts
 var GOOGLE_SCOPES = ["openid", "email", "https://www.googleapis.com/auth/calendar.readonly"];
 var CAL_SCOPE = "https://www.googleapis.com/auth/calendar.readonly";
 var API = "https://www.googleapis.com/calendar/v3";
@@ -158,7 +158,7 @@ async function changedSince(access, calendarId, sinceIso, f = fetch) {
   return (j.items ?? []).length > 0;
 }
 
-// ../../../../../../home/user/uri-calendar-app/supabase/functions/_shared/ext_engine/dart_compat.ts
+// supabase/functions/_shared/ext_engine/dart_compat.ts
 function isDartWhitespace(c) {
   return c >= 9 && c <= 13 || c === 32 || c === 133 || c === 160 || c === 5760 || c >= 8192 && c <= 8202 || c === 8232 || c === 8233 || c === 8239 || c === 8287 || c === 12288 || c === 65279;
 }
@@ -490,7 +490,7 @@ function dartStr(v) {
   return v === null || v === void 0 ? "null" : String(v);
 }
 
-// ../../../../../../home/user/uri-calendar-app/supabase/functions/_shared/ext_engine/date_key.ts
+// supabase/functions/_shared/ext_engine/date_key.ts
 var DAY_MS = 864e5;
 function pad2(n) {
   return n < 10 ? "0" + n : "" + n;
@@ -565,7 +565,7 @@ function formatWall(t) {
 }
 var utcIdentity = (t) => t;
 
-// ../../../../../../home/user/uri-calendar-app/supabase/functions/_shared/ext_engine/event_colors.ts
+// supabase/functions/_shared/ext_engine/event_colors.ts
 var eventColors = [
   { key: "c-vintage", hex: "#ea4d4d", name: "\uB808\uB4DC" },
   { key: "c-bronze", hex: "#ee9447", name: "\uC624\uB80C\uC9C0" },
@@ -581,7 +581,7 @@ var eventColors = [
   { key: "c-peach", hex: "#ffe87a", name: "\uBC84\uD130" }
 ];
 
-// ../../../../../../home/user/uri-calendar-app/supabase/functions/_shared/ext_engine/repeat_rules.ts
+// supabase/functions/_shared/ext_engine/repeat_rules.ts
 function repeatPayload(p = {}) {
   return {
     repeatType: p.repeatType ?? "none",
@@ -652,7 +652,7 @@ function rangeRepeatFields(d, firstD, o) {
   };
 }
 
-// ../../../../../../home/user/uri-calendar-app/supabase/functions/_shared/ext_engine/calendar_engine.ts
+// supabase/functions/_shared/ext_engine/calendar_engine.ts
 function toInt(v) {
   if (v == null) return null;
   if (typeof v === "number") return Math.trunc(v);
@@ -847,7 +847,7 @@ function rowVisibleOn(row, date, ws) {
   return dartTrim(row.title ?? "") !== "";
 }
 
-// ../../../../../../home/user/uri-calendar-app/supabase/functions/_shared/ext_engine/rrule_map.ts
+// supabase/functions/_shared/ext_engine/rrule_map.ts
 var DOW_CODES = { SU: 0, MO: 1, TU: 2, WE: 3, TH: 4, FR: 5, SA: 6 };
 var KNOWN = /* @__PURE__ */ new Set(["FREQ", "INTERVAL", "COUNT", "UNTIL", "BYDAY", "BYMONTHDAY", "BYMONTH", "BYSETPOS", "WKST"]);
 var FREQS = /* @__PURE__ */ new Set(["DAILY", "WEEKLY", "MONTHLY", "YEARLY"]);
@@ -1034,7 +1034,7 @@ function nthOccurrenceDate(origin, p, count, ws) {
   return null;
 }
 
-// ../../../../../../home/user/uri-calendar-app/supabase/functions/_shared/ext_engine/ext_plan.ts
+// supabase/functions/_shared/ext_engine/ext_plan.ts
 var extOpenEnd = "9999-12-31";
 var extMaxRangeDays = 180;
 function mapKey(extEventId, occ) {
@@ -1372,7 +1372,7 @@ function planCalendar(events, masters, ctx) {
   return dedupe(out);
 }
 
-// ../../../../../../home/user/uri-calendar-app/supabase/functions/_shared/ext_engine/ext_diff.ts
+// supabase/functions/_shared/ext_engine/ext_diff.ts
 function extMapRowFromJson(j) {
   const ids = j["event_ids"];
   const occ = j["ext_occ"];
@@ -1427,7 +1427,7 @@ function diffPlan(a) {
   return { creates, updates, deletes, unchanged };
 }
 
-// ../../../../../../home/user/uri-calendar-app/supabase/functions/_shared/ext_engine/ext_db.ts
+// supabase/functions/_shared/ext_engine/ext_db.ts
 var s = (v) => v == null ? null : String(v);
 var sd = (v, d) => v == null ? d : String(v);
 function extLinkFromJson(j) {
@@ -1454,7 +1454,7 @@ function* chunks(list, size = 200) {
   for (let i = 0; i < list.length; i += size) yield list.slice(i, i + size);
 }
 
-// ../../../../../../home/user/uri-calendar-app/supabase/functions/_shared/ext_engine/ext_sync.ts
+// supabase/functions/_shared/ext_engine/ext_sync.ts
 function extWindow(nowWall) {
   const p = partsOf(nowWall);
   return { from: keyOf(wallMs(p.y, p.m - 3, p.d)), to: keyOf(wallMs(p.y, p.m + 12, p.d)) };
@@ -1648,7 +1648,7 @@ function extErrorText(e) {
   return s2.length > 80 ? `${s2.substring(0, 80)}\u2026` : s2;
 }
 
-// ../../../../../../home/user/uri-calendar-app/supabase/functions/_shared/ext_server/gcal_source.ts
+// supabase/functions/_shared/ext_server/gcal_source.ts
 var fmtCache = /* @__PURE__ */ new Map();
 function fmt(tz) {
   let f = fmtCache.get(tz);
@@ -1770,7 +1770,7 @@ var GoogleCalendarSource = class {
   }
 };
 
-// ../../../../../../home/user/uri-calendar-app/supabase/functions/_shared/ext_server/server_db.ts
+// supabase/functions/_shared/ext_server/server_db.ts
 async function must(p) {
   const { data, error } = await p;
   if (error) throw error;
@@ -1862,7 +1862,7 @@ var ServerExtDb = class {
   }
 };
 
-// ../../../../../../home/user/uri-calendar-app/supabase/functions/_shared/ext_server/caldav.ts
+// supabase/functions/_shared/ext_server/caldav.ts
 var CALDAV_SERVERS = {
   naver: { base: "https://caldav.calendar.naver.com/", hosts: /(^|\.)naver\.com$/i, label: "\uB124\uC774\uBC84" },
   icloud: { base: "https://caldav.icloud.com/", hosts: /(^|\.)icloud\.com$/i, label: "iCloud" }
@@ -1951,12 +1951,13 @@ async function dav(c, f, method, url, body, depth) {
       cur = safeUrl(c.server, loc, cur);
       continue;
     }
-    if (res.status === 401 || res.status === 403) throw new CalDavAuthError();
+    if (res.status === 401 || res.status === 403 && method !== "REPORT") throw new CalDavAuthError();
     if (res.status !== 207 && res.status !== 200) throw new CalDavError(res.status, method);
     return { xml: await res.text(), url: cur };
   }
   throw new CalDavError(0, "redirect_loop");
 }
+var PF_LIST = `<?xml version="1.0" encoding="utf-8"?><d:propfind xmlns:d="DAV:"><d:prop><d:resourcetype/><d:getetag/></d:prop></d:propfind>`;
 var PF_CTAG = `<?xml version="1.0" encoding="utf-8"?><d:propfind xmlns:d="DAV:" xmlns:cs="http://calendarserver.org/ns/"><d:prop><cs:getctag/><d:sync-token/></d:prop></d:propfind>`;
 async function calendarTag(c, href, f = fetch) {
   const r = await dav(c, f, "PROPFIND", safeUrl(c.server, href, href), PF_CTAG, "0");
@@ -1965,17 +1966,70 @@ async function calendarTag(c, href, f = fetch) {
   return t || null;
 }
 var utcStamp = (ms) => new Date(ms).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+var MULTIGET_CHUNK = 50;
+var MULTIGET_MAX = 5e3;
+var xmlEscape = (s2) => s2.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+function xmlShape(xml, max = 300) {
+  return (xml.match(/<\/?[\w:-]+/g) ?? []).map((t) => t.replace(/^<(\/?)(?:[\w-]+:)?/, "$1")).join(" ").slice(0, max);
+}
+var dataOf = (rs) => rs.map((x) => xmlInner(x.props, "calendar-data")).filter((x) => x != null && x.trim() !== "").map(xmlText);
+async function multiget(c, url, hrefs, f) {
+  const out = [];
+  for (let i = 0; i < hrefs.length; i += MULTIGET_CHUNK) {
+    const list = hrefs.slice(i, i + MULTIGET_CHUNK).map((h) => `<d:href>${xmlEscape(h)}</d:href>`).join("");
+    const r = await dav(
+      c,
+      f,
+      "REPORT",
+      url,
+      `<?xml version="1.0" encoding="utf-8"?><c:calendar-multiget xmlns:d="DAV:" xmlns:c="urn:ietf:params:xml:ns:caldav"><d:prop><d:getetag/><c:calendar-data/></d:prop>${list}</c:calendar-multiget>`,
+      "1"
+    );
+    out.push(...dataOf(parseMultistatus(r.xml)));
+  }
+  return out;
+}
+async function listHrefs(c, url, f) {
+  const r = await dav(c, f, "PROPFIND", url, PF_LIST, "1");
+  const self = new URL(url).pathname.replace(/\/$/, "");
+  return parseMultistatus(r.xml).filter((x) => !/<(?:[\w-]+:)?collection[\s/>]/i.test(xmlInner(x.props, "resourcetype") ?? "")).map((x) => x.href).filter((h) => {
+    try {
+      return new URL(safeUrl(c.server, h, url)).pathname.replace(/\/$/, "") !== self;
+    } catch {
+      return false;
+    }
+  });
+}
 async function fetchCalendarData(c, href, fromUtc, toUtc, f = fetch) {
   const url = safeUrl(c.server, href, href);
   const q = (range) => `<?xml version="1.0" encoding="utf-8"?><c:calendar-query xmlns:d="DAV:" xmlns:c="urn:ietf:params:xml:ns:caldav"><d:prop><d:getetag/><c:calendar-data/></d:prop><c:filter><c:comp-filter name="VCALENDAR"><c:comp-filter name="VEVENT">${range ? `<c:time-range start="${utcStamp(fromUtc)}" end="${utcStamp(toUtc)}"/>` : ""}</c:comp-filter></c:comp-filter></c:filter></c:calendar-query>`;
-  let r;
-  try {
-    r = await dav(c, f, "REPORT", url, q(true), "1");
-  } catch (e) {
-    if (e instanceof CalDavAuthError) throw e;
-    r = await dav(c, f, "REPORT", url, q(false), "1");
+  let xml = "";
+  let failed = null;
+  for (const range of [true, false]) {
+    try {
+      xml = (await dav(c, f, "REPORT", url, q(range), "1")).xml;
+      failed = null;
+      break;
+    } catch (e) {
+      if (e instanceof CalDavAuthError) throw e;
+      failed = e;
+    }
   }
-  return parseMultistatus(r.xml).map((x) => xmlInner(x.props, "calendar-data")).filter((x) => x != null && x.trim() !== "").map(xmlText);
+  const found = failed ? [] : parseMultistatus(xml);
+  const texts = dataOf(found);
+  let hrefs = found.filter((x) => !(xmlInner(x.props, "calendar-data") ?? "").trim()).map((x) => x.href);
+  let listed = -1;
+  if (!found.length && (failed || c.server === "naver")) {
+    hrefs = await listHrefs(c, url, f);
+    listed = hrefs.length;
+  }
+  if (hrefs.length > MULTIGET_MAX) throw new CalDavError(0, "too_many");
+  if (hrefs.length) texts.push(...await multiget(c, url, hrefs, f));
+  if (!texts.length || c.server === "naver") {
+    console.log("caldav read", c.server, JSON.stringify({ query: failed ? "fail" : found.length, listed, asked: hrefs.length, got: texts.length, shape: texts.length ? void 0 : xmlShape(xml) }));
+  }
+  if (hrefs.length && !texts.length) throw new CalDavError(0, "no_data");
+  return texts;
 }
 function parseIcsProps(text) {
   const lines = text.replace(/\r\n[ \t]/g, "").replace(/\n[ \t]/g, "").split(/\r?\n/);
@@ -2325,6 +2379,7 @@ var CalDavCalendarSource = class {
     const texts = await fetchCalendarData(this.creds, this.href, wallToUtc(this.tz, fromWall), wallToUtc(this.tz, toWall), this.f);
     const r = icsToDevEvents(texts, calendarId, this.tz, fromWall, toWall);
     for (const [k, v] of r.masters) this.masters.set(k, v);
+    if (this.creds.server === "naver" || texts.length && !r.events.length) console.log("caldav parsed", this.creds.server, JSON.stringify({ files: texts.length, events: r.events.length }));
     return r.events;
   }
   // deno-lint-ignore require-await
@@ -2333,7 +2388,7 @@ var CalDavCalendarSource = class {
   }
 };
 
-// ../../../../../../home/user/uri-calendar-app/supabase/functions/_shared/ext_server/token_crypto.ts
+// supabase/functions/_shared/ext_server/token_crypto.ts
 var enc = new TextEncoder();
 var dec = new TextDecoder();
 function b64(bytes) {
@@ -2369,7 +2424,7 @@ function randomState() {
   return b64(crypto.getRandomValues(new Uint8Array(32))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 
-// ../../../../../../home/user/uri-calendar-app/supabase/functions/_shared/ext_server/sync_runner.ts
+// supabase/functions/_shared/ext_server/sync_runner.ts
 var MSG_PREMIUM_ENDED = "\uD504\uB9AC\uBBF8\uC5C4\uC774 \uB05D\uB098 \uC790\uB3D9 \uC5F0\uB3D9\uC744 \uBA48\uCDC4\uC5B4\uC694";
 var MSG_LEFT_ROOM = "\uBC29\uC5D0\uC11C \uB098\uAC00 \uC790\uB3D9 \uC5F0\uB3D9\uC744 \uBA48\uCDC4\uC5B4\uC694";
 var MSG_REVOKED = "\uAD6C\uAE00 \uACC4\uC815 \uC5F0\uACB0\uC774 \uB04A\uACBC\uC5B4\uC694 \xB7 \uB2E4\uC2DC \uC5F0\uACB0\uD574 \uC8FC\uC138\uC694";
@@ -2570,7 +2625,7 @@ async function syncServerLink(deps2, row, opts = {}) {
   }
 }
 
-// ../../../../../../home/user/uri-calendar-app/supabase/functions/_shared/ext_server/handlers.ts
+// supabase/functions/_shared/ext_server/handlers.ts
 var APP_RETURN = "com.lsung.uricalendar://ext-connected";
 var WEB_RETURN = "https://first-uri-calender.vercel.app/";
 var WEB_TAG = ".w";
@@ -2762,7 +2817,7 @@ async function oauthAction(env, req) {
   }
 }
 
-// ../../../../../../home/user/uri-calendar-app/supabase/functions/_shared/ext_server/deno_env.ts
+// supabase/functions/_shared/ext_server/deno_env.ts
 import { createClient } from "jsr:@supabase/supabase-js@2";
 var cached = null;
 async function loadEnv() {
@@ -2771,13 +2826,15 @@ async function loadEnv() {
   const service = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
   const clientId = Deno.env.get("GOOGLE_OAUTH_CLIENT_ID") ?? "";
   const clientSecret = Deno.env.get("GOOGLE_OAUTH_CLIENT_SECRET") ?? "";
+  const redirect = Deno.env.get("GOOGLE_OAUTH_REDIRECT_URI") ?? "";
+  const redirectUri = /^https:\/\/[^/]+\/.*\/callback$/.test(redirect) ? redirect : `${url}/functions/v1/gcal-oauth/callback`;
   const tokenKeyB64 = Deno.env.get("EXT_TOKEN_KEY") ?? "";
   const cronSecret = Deno.env.get("EXT_CRON_SECRET") ?? "";
   if (!url || !service || !tokenKeyB64) return null;
   const sb = createClient(url, service, { auth: { persistSession: false, autoRefreshToken: false } });
   cached = {
     sb,
-    google: clientId && clientSecret ? { clientId, clientSecret, redirectUri: `${url}/functions/v1/gcal-oauth/callback` } : null,
+    google: clientId && clientSecret ? { clientId, clientSecret, redirectUri } : null,
     tokenKey: await importTokenKey(tokenKeyB64),
     cronSecret,
     serviceKey: service,
@@ -2789,7 +2846,7 @@ async function loadEnv() {
   return cached;
 }
 
-// ../../../../../../home/user/uri-calendar-app/supabase/functions/gcal-oauth/index.ts
+// supabase/functions/gcal-oauth/index.ts
 var CORS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",

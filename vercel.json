@@ -1,4 +1,10 @@
 {
+  "rewrites": [
+    {
+      "source": "/auth/google/callback",
+      "destination": "https://bgqzkkaslqchbovzrkao.supabase.co/functions/v1/gcal-oauth/callback"
+    }
+  ],
   "headers": [
     {
       "source": "/((?!sw\\.js|office(?:/|$)).*)",

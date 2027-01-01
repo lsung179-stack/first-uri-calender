@@ -297,6 +297,7 @@ summary::after { transform: rotate(90deg) }
 details[open] summary::after { transform: rotate(0) }
 details[open] summary { color: var(--red) }
 details p { padding: 0 25px 25px 0; color: #5c5046 }
+details p a { text-decoration: underline; text-underline-offset: 3px }
 .coast { isolation: isolate; position: relative; color: white; padding-block: clamp(94px, 10vw, 180px) }
 .coast > img { object-position: 65% center }
 .coast::before {

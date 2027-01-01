@@ -42,6 +42,8 @@ self.addEventListener('fetch', (e) => {
   if (!req.url.startsWith('http')) return;
   if (req.url.includes('supabase.co')) return;
   if (req.url.includes('kakao')) return;
+  // 구글 캘린더 연결 뒤 돌아오는 주소 — 앱 주소로 다시 넘겨야 해서 브라우저가 직접 처리(캐시에도 남기지 않음)
+  if (new URL(req.url).pathname.startsWith('/auth/')) return;
 
   // HTML 문서(내비게이션 / index.html)는 항상 네트워크에서 새로 받아옴 —
   // HTTP 캐시까지 우회(cache:'reload')해서 코드 변경(스토어·테마 등)이 즉시 반영되게 함.
