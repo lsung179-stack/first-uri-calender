@@ -1981,3 +1981,4 @@ ChatGPT·Claude Code 가 비공개 저장소 kwon-network 로 비동기 협업(�
 - 걸림돌: 구글은 승인된 도메인을 모두 소유 확인해야 하는데 돌아오는 주소가 `supabase.co` 라 확인할 수 없음 → `vercel.json` 에 `/auth/google/callback` 넘기기, `sw.js` 는 `/auth/` 통과(서비스워커가 이동을 가로채면 앱 주소로 못 넘김), 함수는 시크릿 `GOOGLE_OAUTH_REDIRECT_URI` 가 있을 때만 새 주소(uri-calendar-app `7f4d4f6`).
 - 개인정보처리방침 3곳에 '12. 구글 캘린더 연동 정보의 처리' 추가(저장하는 정보·쓰는 곳·보이는 범위·삭제·제한적 사용, 시행일 2027-01-08). 새로 모으는 정보는 없고 하던 처리를 자세히 적은 것.
 - 홈페이지 질문 1개 추가(`#calendar-sync`), 부분 글꼴 `sans`·`bold` 에 새 글자 15개 추가(Pretendard Medium·Bold 에서 다시 뽑음).
+- 같은 날 콘솔에 새 리디렉션 주소를 추가한 것을 확인받고 Search Console 소유 확인 파일 `google38778f81a0454835.html` 을 올림.
